@@ -1,0 +1,197 @@
+---
+import Field from "../../layouts/Field.astro";
+import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT, PGP_PUBLIC_KEY, PGP_FINGERPRINT } from "../../data/profile.js";
+
+// Public Web3Forms access key, made to live in client HTML: it only allows
+// submitting this form and never exposes the destination address.
+const ACCESS_KEY = "3ebb2c5a-06db-4542-a8da-9c65f0d8e18f";
+
+// Web3Forms' own public hCaptcha site key. hCaptcha is switched on for this
+// form in the dashboard, so a message without a token is refused.
+const HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+
+const OPENPGP_SRC = "https://cdn.jsdelivr.net/npm/openpgp@5.11.3/dist/openpgp.min.js";
+const OPENPGP_SRI = "sha384-meIGn/s43odkPR2f+TEg/YjO3USCOe6sc/il0iIBsWuV9K8kfAH/7Nepy2ErHxV6";
+
+const status = OPEN_TO_WORK_TEXT[0].toUpperCase() + OPEN_TO_WORK_TEXT.slice(1);
+const { irc } = profile.contact;
+
+const title = "Contact | London C.";
+const description = "Send London C. a message. No account needed, with optional PGP encryption.";
+---
+
+<Field title={title} description={description}>
+  <main id="main" class="ct">
+    <header class="ct-head">
+      <h1>Get in touch</h1>
+      {OPEN_TO_WORK && <p class="status">{status}: <a href="/field/resume/">résumé</a></p>}
+      <p class="lead">This form goes straight to my inbox. You don't need an account.</p>
+    </header>
+
+    <div class="ct-grid">
+      <form
+        id="contact-form"
+        class="ct-form"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        data-openpgp-src={OPENPGP_SRC}
+        data-openpgp-sri={OPENPGP_SRI}
+        data-pgp-key={PGP_PUBLIC_KEY}
+      >
+        <input type="hidden" name="access_key" value={ACCESS_KEY} />
+        <input type="hidden" name="subject" value="New message from londo.me" />
+        <input type="hidden" name="from_name" value="londo.me" />
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <div class="fld">
+          <label for="name">name</label>
+          <input id="name" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
+        </div>
+        <div class="fld">
+          <label for="email">email</label>
+          <input id="email" name="email" type="email" required autocomplete="email" placeholder="jane@company.com" aria-describedby="email-hint" />
+          <span class="hint" id="email-hint">only used to reply</span>
+        </div>
+        <div class="fld">
+          <label for="message">message</label>
+          <textarea id="message" name="message" rows="7" required placeholder="What's on your mind?"></textarea>
+        </div>
+
+        {PGP_PUBLIC_KEY && (
+          <div class="pgp">
+            <label class="chk"><input type="checkbox" id="pgp-encrypt" aria-describedby="pgp-hint" /><span>encrypt my message with PGP</span></label>
+            <p class="hint" id="pgp-hint">
+              The message is encrypted in your browser with my public key, so only I can read it. Name &amp; email stay
+              readable so I can reply; put anything sensitive in the message itself.
+            </p>
+            <details class="key">
+              <summary>view my public key</summary>
+              <pre>{PGP_PUBLIC_KEY}</pre>
+            </details>
+          </div>
+        )}
+
+        {HCAPTCHA_SITEKEY && <div class="h-captcha" id="hcaptcha" data-sitekey={HCAPTCHA_SITEKEY}></div>}
+
+        <div class="send">
+          <button class="block" type="submit">send message</button>
+          <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <aside class="ct-side" aria-labelledby="other-h">
+        <h2 id="other-h">Prefer another channel?</h2>
+        <dl class="ways">
+          <dt>discord</dt>
+          <dd><span class="cpw" data-copy={profile.contact.discord}><code>{profile.contact.discord}</code><button type="button" class="cp">copy</button></span></dd>
+          <dt>irc</dt>
+          <dd><span><b>{irc.nick}</b> on {irc.network}</span></dd>
+          <dt>github</dt>
+          <dd><a href={profile.links.github}>github.com/{profile.handle}</a></dd>
+          {PGP_PUBLIC_KEY && (
+            <Fragment>
+              <dt>pgp key</dt>
+              <dd><a href="/pgp.asc">londo.me/pgp.asc</a></dd>
+            </Fragment>
+          )}
+          {PGP_FINGERPRINT && (
+            <Fragment>
+              <dt>fingerprint</dt>
+              <dd><code class="fp">{PGP_FINGERPRINT}</code></dd>
+            </Fragment>
+          )}
+        </dl>
+        <p class="irc">
+          on irc: <code>{irc.how}</code> from any client, or straight from <a href={irc.web_client}>web.libera.chat</a>, no
+          account needed. I stay connected, so it reaches me even when I'm away from the keyboard.
+        </p>
+      </aside>
+    </div>
+  </main>
+</Field>
+
+<style>
+  .ct { padding: 0 var(--pad); }
+  .ct-head { padding-top: clamp(28px, 5vw, 64px); }
+  .ct-head .lead { margin-top: 14px; }
+  .ct-grid {
+    display: grid; grid-template-columns: minmax(0, 40rem) minmax(16rem, 26rem);
+    justify-content: space-between; gap: 48px 64px; margin-top: clamp(32px, 5vw, 56px);
+  }
+
+  .ct-form { display: grid; gap: 20px; align-content: start; padding-top: 16px; border-top: 2px solid var(--fg); }
+  .fld { display: grid; gap: 6px; }
+  .fld label { font-size: 12px; font-weight: 700; }
+  .fld input, .fld textarea {
+    width: 100%; min-height: 44px; padding: 10px 12px;
+    background: transparent; border: 1px solid var(--fg); border-radius: 0; font-size: 14px;
+  }
+  .fld textarea { resize: vertical; min-height: 9rem; line-height: 1.55; }
+  .fld input::placeholder, .fld textarea::placeholder { color: var(--fg); opacity: 1; font-weight: 200; }
+  .hint { font-size: 12px; line-height: 1.5; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .pgp { display: grid; gap: 8px; padding: 14px 0; border-top: 1px dotted var(--fg); border-bottom: 1px dotted var(--fg); }
+  .chk { display: flex; align-items: center; gap: 12px; min-height: 32px; font-weight: 700; cursor: pointer; width: fit-content; }
+  .chk input {
+    appearance: none; flex: none; width: 20px; height: 20px; margin: 0;
+    border: 1px solid var(--fg); border-radius: 0; background: var(--bg); cursor: pointer;
+  }
+  .chk input:checked { background: var(--fg); box-shadow: inset 0 0 0 3px var(--bg); }
+  .key summary { width: fit-content; padding: 4px 0; text-decoration: underline 1px; text-underline-offset: .25em; cursor: pointer; font-size: 13px; }
+  .key summary:hover { background: var(--fg); color: var(--bg); text-decoration: none; }
+  .key pre { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--fg); font-size: 11px; line-height: 1.4; overflow-x: auto; white-space: pre; }
+
+  .h-captcha { min-height: 78px; }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+  .send .block:disabled { cursor: progress; }
+  .form-status:empty { display: none; }
+  .form-status { font-weight: 600; }
+  .form-status[data-state="ok"] { padding: 6px 10px; border: 1px solid var(--fg); }
+  .form-status[data-state="error"] { padding: 6px 10px; background: var(--fg); color: var(--bg); }
+
+  .ct-side h2 { font-size: clamp(18px, 1.8vw, 24px); }
+  .ways { margin-top: 18px; display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 10px 16px; align-items: baseline; }
+  .ways dt { font-size: 12px; }
+  .ways code { font-weight: 700; }
+  .fp { overflow-wrap: anywhere; }
+  .cpw { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .cpw .cp { min-height: 32px; }
+  .irc { margin-top: 22px; padding-top: 12px; border-top: 1px dotted var(--fg); font-size: 12px; line-height: 1.6; }
+  .irc code { font-weight: 700; }
+
+  @media (max-width: 899px) {
+    .ct-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 699px) {
+    .ways { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .ways dd { margin-bottom: 12px; }
+  }
+  @media (pointer: coarse) {
+    .ways a, .irc a, .ct-head a { display: inline-flex; align-items: center; min-height: 32px; }
+    .key summary { padding: 6px 0; }
+  }
+</style>
+
+<script>
+  import { initContactForm } from "../../scripts/contact-form.js";
+
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  const captcha = document.getElementById("hcaptcha");
+  const frame = document.documentElement.dataset.frame;
+  const dark = frame ? frame === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // the full widget is 303px wide, more than a small phone has room for
+  if (captcha && form.clientWidth < 310) captcha.dataset.size = "compact";
+
+  initContactForm({
+    form,
+    status: document.getElementById("form-status"),
+    submit: form.querySelector("button[type=submit]"),
+    encrypt: document.getElementById("pgp-encrypt"),
+    captcha,
+    openpgpSrc: form.dataset.openpgpSrc,
+    openpgpSri: form.dataset.openpgpSri,
+    publicKey: form.dataset.pgpKey,
+    captchaTheme: dark ? "dark" : "light",
+  });
+</script>

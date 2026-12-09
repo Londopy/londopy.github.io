@@ -1,0 +1,162 @@
+---
+import Field from "../../../layouts/Field.astro";
+import { getField, bandData, plural, ymd, awardText } from "../../../components/field/projects.js";
+import { barCount, weightCount, heightOf } from "../../../components/field/band.js";
+import { fieldLinks } from "../../../components/field/paths.js";
+import { projectDocs } from "../../../data/projectDocs.js";
+import { pipOf } from "../../../lib/api.js";
+
+export async function getStaticPaths() {
+  const { projects } = await getField();
+  return projects.map((p, i) => ({ params: { slug: p.name }, props: { i } }));
+}
+
+const { projects } = await getField();
+const { i } = Astro.props;
+const p = projects[i];
+const prev = projects[(i - 1 + projects.length) % projects.length];
+const next = projects[(i + 1) % projects.length];
+
+const body = projectDocs[p.name] ? fieldLinks(projectDocs[p.name]) : null;
+const pip = pipOf(p);
+const pypiDemo = !!p.demo?.includes("pypi.org");
+
+const legend = [
+  `${plural(barCount(p.stars), "bar")} from ${plural(p.stars, "star")}`,
+  `${plural(weightCount(p.langs.length), "bar weight")} from ${plural(p.langs.length, "language")}`,
+  `${plural(Math.max(0, p.tags.length - 1), "break")} from ${plural(p.tags.length, "tag")}`,
+  p.days == null
+    ? "full height and dotted: no push date on record"
+    : `${Math.round(heightOf(p.days) * 100)}% tall from ${plural(p.days, "day")} since the last push`,
+].join(", ");
+
+const filter = (key: string, value: string) => `/field/?${key}=${encodeURIComponent(value)}#index`;
+---
+
+<Field title={`${p.name} | London C.`} description={p.tagline} ogImage={`/og/${p.name}.png`}>
+  <main id="main">
+    <div class="pj-band"><canvas class="big" {...bandData(p)} aria-hidden="true"></canvas></div>
+    <p class="legend">{legend}</p>
+
+    <div class="pj-head">
+      <div class="pj-main">
+        <h1>{p.name}</h1>
+        <p class="line">{p.tagline}</p>
+        {p.award && <p class="award">{awardText(p.award)}</p>}
+        <div class="inst" data-copy={p.install.cmd}>
+          <span class="inst-k">{p.install.kind}</span><code>{p.install.cmd}</code><button type="button" class="cp">copy</button>
+        </div>
+        <p class="links pj-links">{p.links.map((l) => <a href={l.url}>{l.label}</a>)}</p>
+      </div>
+
+      <div class="readout on">
+        <p class="ro-t">band {i + 1} of {projects.length}</p>
+        <dl class="nums">
+          <div><dt>stars</dt><dd class="n">{p.stars}</dd></div>
+          <div><dt>languages</dt><dd class="n">{p.langs.length}</dd></div>
+          <div><dt>days since push</dt><dd class="n">{p.days ?? "n/a"}</dd></div>
+        </dl>
+        <dl class="ro">
+          <dt>languages</dt>
+          <dd class="lst">{p.langs.map((l) => <a href={filter("lang", l)}>{l}</a>)}</dd>
+          <dt>tags</dt>
+          <dd class="lst">{p.tags.map((t) => <a href={filter("tag", t)}>{t}</a>)}</dd>
+          <dt>created</dt>
+          <dd>{p.created ? <time datetime={ymd(p.created)}>{ymd(p.created)}</time> : "unknown"}</dd>
+          <dt>last push</dt>
+          <dd>{p.pushed ? <time datetime={ymd(p.pushed)}>{ymd(p.pushed)}</time> : "unknown"}</dd>
+          <dt>domain</dt>
+          <dd><a href={`/field/#${p.cluster}`}>{p.clusterTitle}</a></dd>
+        </dl>
+      </div>
+    </div>
+
+    <article class="doc">
+      {body ? (
+        <Fragment set:html={body} />
+      ) : (
+        <Fragment>
+          <h2>At a glance</h2>
+          <ul>
+            <li><strong>Language:</strong> {p.language}</li>
+            <li><strong>Tags:</strong> {p.tags.join(", ")}</li>
+            {pip && <li><strong>Install:</strong> <code>pip install {pip}</code></li>}
+          </ul>
+          <h2>Docs</h2>
+          <p>
+            Usage and examples are in the <a href={p.repo}>README on GitHub</a>{p.demo && !pypiDemo && (
+              <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
+            )}.
+          </p>
+        </Fragment>
+      )}
+    </article>
+
+    <nav class="pn" aria-label="Neighbouring projects in the field">
+      {[{ rel: "prev", label: "previous", q: prev }, { rel: "next", label: "next", q: next }].map(({ rel, label, q }) => (
+        <a href={`/field/projects/${q.name}/`} rel={rel}>
+          <span class="pn-k">{label}</span>
+          <b class="pn-n">{q.name}</b>
+          <canvas class="mini" {...bandData(q)} aria-hidden="true"></canvas>
+        </a>
+      ))}
+    </nav>
+  </main>
+</Field>
+
+<style>
+  .pj-band { margin: 0 var(--pad); padding-bottom: 4px; border-bottom: 1px solid var(--fg); }
+  .big { display: block; width: 100%; height: clamp(140px, 26svh, 300px); }
+
+  .pj-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem);
+    gap: 28px 64px; padding: clamp(22px, 3.4vh, 40px) var(--pad) 0;
+  }
+  h1 { font-size: clamp(36px, 6vw, 84px); overflow-wrap: anywhere; word-spacing: normal; }
+  .line { max-width: 62ch; text-wrap: pretty; }
+  .pj-links { margin-top: 16px; }
+  .readout .nums { margin-top: 12px; }
+  .readout .ro { margin-top: 18px; }
+  .lst { display: flex; flex-wrap: wrap; gap: 0 12px; }
+
+  .doc { max-width: 78ch; margin-top: clamp(56px, 7vw, 96px); padding: 0 var(--pad); font-size: 14px; line-height: 1.7; }
+  .doc :global(h2) { margin: 44px 0 14px; font-size: clamp(17px, 1.6vw, 21px); padding: 4px 10px 6px; }
+  .doc :global(h2:first-child) { margin-top: 0; }
+  .doc :global(h3) { margin: 28px 0 10px; font-size: 15px; font-weight: 800; }
+  .doc :global(p + p), .doc :global(ul + p), .doc :global(p + ul), .doc :global(pre + p), .doc :global(p + pre) { margin-top: 14px; }
+  .doc :global(li) { padding-left: 2ch; text-indent: -2ch; }
+  .doc :global(li + li) { margin-top: 6px; }
+  .doc :global(li)::before { content: "- "; }
+  .doc :global(code) { padding: 0 .3em; background: var(--fg); color: var(--bg); font-weight: 600; overflow-wrap: anywhere; }
+  .doc :global(pre) { padding: 12px 14px; border: 1px solid var(--fg); overflow-x: auto; font-size: 13px; line-height: 1.55; }
+  .doc :global(pre code) { padding: 0; background: none; color: inherit; font-weight: 400; }
+  .doc :global(strong) { font-weight: 700; }
+  .doc :global(em) { font-style: normal; text-decoration: underline dotted 1px; text-underline-offset: .3em; }
+
+  .pn {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
+    margin: clamp(64px, 8vw, 112px) var(--pad) 0; border-top: 1px solid var(--fg);
+  }
+  .pn a { display: grid; gap: 6px; padding: 16px 0 0; text-decoration: none; }
+  .pn a + a { padding-left: 20px; border-left: 1px solid var(--fg); }
+  .pn a:hover .pn-n { background: var(--fg); color: var(--bg); }
+  .pn a:hover { background: none; color: inherit; }
+  .pn-k { font-size: 12px; }
+  .pn-n { width: fit-content; max-width: 100%; font-size: clamp(18px, 2vw, 26px); font-weight: 700; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  .mini { display: block; width: min(100%, 220px); height: 40px; }
+
+  @media (max-width: 899px) {
+    .pj-head { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (pointer: coarse) {
+    .lst a, .ro a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }
+    .doc :global(a) { padding-block: 8px; }
+  }
+</style>
+
+<script>
+  import { paintCodes } from "../../../components/field/field.js";
+
+  paintCodes(document.querySelectorAll("canvas.big"), 12);
+  paintCodes(document.querySelectorAll("canvas.mini"), 2);
+</script>

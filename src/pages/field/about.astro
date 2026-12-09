@@ -1,0 +1,124 @@
+---
+import Field from "../../layouts/Field.astro";
+import { profile } from "../../data/profile.js";
+
+const title = "About | London C.";
+const description =
+  "London C. is an engineering student who writes software for climbing, emergency medicine, Windows, security and amateur radio.";
+---
+
+<Field title={title} description={description}>
+  <main id="main" class="ab">
+    <header class="ab-head">
+      <h1>About</h1>
+      <p class="lead">
+        I'm London, an engineering student at Cal Poly. When I'm not writing code I'm usually climbing, surfing or
+        skiing.
+      </p>
+    </header>
+
+    <section class="sheet part" aria-labelledby="start-h">
+      <h2 id="start-h">How the projects start</h2>
+      <div class="txt">
+        <p>
+          Most of them start with a question I couldn't let go of. How much force does a rope take in a fall? Why does
+          Windows blank some windows in a screen capture? Can I check a weight-based dose faster than with the field
+          guide? I write something to find out, and if it works I clean it up so other people can use it.
+        </p>
+        <p>
+          I don't stick to one stack. A lot of it is small Python libraries, some of it is desktop apps, and when speed
+          matters the core is in Rust.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet part" aria-labelledby="med-h">
+      <h2 id="med-h">Emergency medicine</h2>
+      <div class="txt">
+        <p>
+          I'm a Wilderness First Responder, and a lot of my work comes from pre-hospital care, where dosing math and
+          triage scores have to be right the first time. That's where
+          <a href="https://github.com/Londopy/drugdose">drugdose</a>,
+          <a href="https://github.com/Londopy/vitalscore">vitalscore</a> and
+          <a href="https://github.com/Londopy/Clinical_IQ">Clinical_IQ</a> came from.
+          <a href="https://github.com/Londopy/akribia">akribia</a> is a computational model of how the brain weighs
+          evidence in autism, ADHD and post-concussion syndrome.
+          <a href="/field/projects/DiresQ/">DiresQ</a> is a disaster-response app that tracks the responders rather
+          than the incidents. I built it with a teammate at a hackathon, and it later placed third in the Software
+          Development track at Reverie Hacks 2026.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet part" aria-labelledby="climb-h">
+      <h2 id="climb-h">Climbing and the outdoors</h2>
+      <div class="txt">
+        <p>
+          Climbing, surfing and skiing keep turning into physics problems.
+          <a href="https://github.com/Londopy/ropesim">ropesim</a> came from wanting to understand fall forces
+          properly, and <a href="/field/projects/whumpf/">whumpf</a> draws avalanche bulletins onto the terrain so you
+          can tell which slopes a warning means.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet part" aria-labelledby="sys-h">
+      <h2 id="sys-h">Systems and security</h2>
+      <div class="txt">
+        <p>
+          On Windows I like the low-level parts: DLL injection, tray daemons, undocumented corners of the API.
+          <a href="https://github.com/Londopy/capture-bypass">capture-bypass</a> is the biggest of those. I want to
+          work in OT and XIoT security, where knowing exactly how a device behaves is the job.
+          <a href="/field/projects/otinv/">otinv</a> is a start on that: it turns a small utility's network captures
+          into an asset inventory. Offensive tools like <a href="https://github.com/Londopy/kto">kto</a> ship with an
+          authorized-use note. <a href="/field/projects/nxtls/">nxtls</a> is cryptography and a TLS 1.3 client
+          written from the RFCs in my own language, tested against the published vectors and OpenSSL.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet part" aria-labelledby="radio-h">
+      <h2 id="radio-h">Amateur radio</h2>
+      <div class="txt">
+        <p>
+          Lately I've been working on digital modes for slow radio links:
+          <a href="/field/projects/netcast/">netcast</a> sends one Winlink message to a whole net with fountain codes,
+          <a href="/field/projects/hamzip/">hamzip</a> compresses messages with a small shared language model, and
+          <a href="/field/projects/ofm/">ofm</a> is an open sound card modem for FM. netcast and ofm haven't been
+          tested on the air yet, and their READMEs say so.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet part" aria-labelledby="touch-h">
+      <h2 id="touch-h">Get in touch</h2>
+      <div class="txt">
+        <p>
+          I'm looking for internships in security, systems or anything low-level. What I'm working on this month is
+          on the <a href="/field/now/">now page</a>.
+        </p>
+        <p class="links reach">
+          <a href="/field/contact/">Send a message</a>
+          <a href={profile.links.github}>github.com/{profile.handle}</a>
+          <span>Discord: <b>{profile.contact.discord}</b></span>
+        </p>
+      </div>
+    </section>
+  </main>
+</Field>
+
+<style>
+  .ab { padding: 0 var(--pad); }
+  .ab-head { padding-top: clamp(28px, 5vw, 64px); padding-bottom: clamp(28px, 4vw, 48px); border-bottom: 2px solid var(--fg); }
+  .ab-head .lead { margin-top: 18px; }
+  .part { margin-top: clamp(40px, 5vw, 64px); }
+  .part h2 { font-size: clamp(18px, 1.8vw, 24px); }
+  .txt { max-width: 70ch; font-size: 14px; line-height: 1.75; }
+  .txt p + p { margin-top: 14px; }
+  .reach { align-items: baseline; }
+
+  @media (pointer: coarse) {
+    .txt a { padding-block: 8px; }
+    .reach a { display: inline-flex; align-items: center; min-height: 32px; }
+  }
+</style>

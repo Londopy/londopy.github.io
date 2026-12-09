@@ -1,0 +1,223 @@
+---
+import "@fontsource/martian-mono/200.css";
+import "@fontsource/martian-mono/400.css";
+import "@fontsource/martian-mono/600.css";
+import "@fontsource/martian-mono/700.css";
+import "@fontsource/martian-mono/800.css";
+import "../styles/field.css";
+import Head from "../components/Head.astro";
+import { getField } from "../components/field/projects.js";
+import { toGuide } from "../components/field/paths.js";
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+const path = Astro.url.pathname;
+const guide = toGuide(path);
+const { projects } = await getField();
+const stars = JSON.stringify(Object.fromEntries(projects.map((p) => [p.name, p.stars])));
+
+const NAV = [
+  ["index", "/field/"],
+  ["résumé", "/field/resume/"],
+  ["about", "/field/about/"],
+  ["now", "/field/now/"],
+  ["contact", "/field/contact/"],
+  ["blog", "/blog/"],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      canonicalPath={guide}
+      themeLight="#ffffff"
+      themeDark="#000000"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const f = localStorage.getItem("londo-frame");
+        if (f === "dark" || f === "light") document.documentElement.dataset.frame = f;
+      } catch {
+        // storage blocked: the frame follows the system setting
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top">
+      <a class="me" href="/field/">Londopy</a>
+      <nav aria-label="Site">
+        <ul>
+          <li>
+            <button type="button" class="kbtn" data-palette-open aria-haspopup="dialog">search <kbd>/</kbd></button>
+          </li>
+          {NAV.map(([label, href]) => (
+            <li><a href={href} aria-current={href === path ? "page" : undefined}>{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <slot />
+
+    <footer class="foot">
+      <p><span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button></p>
+      <p class="keys">press <kbd>/</kbd> or <kbd>ctrl-k</kbd> to search</p>
+      <p>
+        <a href="https://github.com/Londopy">GitHub</a>
+        <a href="/blog/">blog</a>
+        <a href="/pgp.asc">PGP key</a>
+        <a href={guide}>Guidebook edition</a>
+      </p>
+      <p>London C. (Londopy), {new Date().getFullYear()}</p>
+    </footer>
+
+    <div class="pal-root" id="pal" hidden>
+      <div class="scrim" data-palette-close></div>
+      <div class="pal inv" role="dialog" aria-modal="true" aria-label="Search projects and pages">
+        <div class="pal-bar">
+          <label class="pal-k" for="pal-q">find</label>
+          <input id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder="a project, tag, language or page" />
+          <span class="pal-n" id="pal-n"></span>
+          <button type="button" class="pal-x" data-palette-close>close <kbd>esc</kbd></button>
+        </div>
+        <ul class="pal-list" id="pal-list" aria-label="Results"></ul>
+        <p class="pal-none" id="pal-none" hidden></p>
+        <p class="pal-help">up and down move, enter opens, ctrl-enter opens in a new tab, esc closes</p>
+      </div>
+    </div>
+
+    <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div><div class="xh-r"></div></div>
+    <div class="flash" id="flash" aria-hidden="true" hidden></div>
+    <script type="application/json" id="pal-stars" is:inline set:html={stars} />
+  </body>
+</html>
+
+<script>
+  import { createPalette } from "../scripts/palette.js";
+  import { trackPointer } from "../scripts/cursor.js";
+  import { wireCopy } from "../scripts/catalog.js";
+
+  const root = document.documentElement;
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const dark = matchMedia("(prefers-color-scheme: dark)");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const typing = (t: HTMLElement) => t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+
+  const invBtn = $("inv-btn");
+  const flash = $("flash");
+  const syncInv = () => invBtn.setAttribute("aria-pressed", String(!!root.dataset.frame));
+  const repaint = () => document.dispatchEvent(new Event("framechange"));
+
+  // the stored frame is relative to the system: matching it again clears it
+  function invert() {
+    const sys = dark.matches ? "dark" : "light";
+    const next = (root.dataset.frame || sys) === "dark" ? "light" : "dark";
+    try {
+      if (next === sys) localStorage.removeItem("londo-frame");
+      else localStorage.setItem("londo-frame", next);
+    } catch {
+      // storage blocked: the inversion holds for this visit
+    }
+    if (next === sys) delete root.dataset.frame;
+    else root.dataset.frame = next;
+    if (!still.matches) {
+      flash.style.background = next === "dark" ? "#000" : "#fff";
+      flash.hidden = false;
+      setTimeout(() => (flash.hidden = true), 130);
+    }
+    syncInv();
+    repaint();
+  }
+  invBtn.addEventListener("click", invert);
+  dark.addEventListener("change", () => {
+    if (!root.dataset.frame) repaint();
+  });
+  syncInv();
+
+  const pal = $("pal");
+  const palN = $("pal-n");
+  const palNone = $("pal-none");
+  const stars: Record<string, number> = JSON.parse($("pal-stars").textContent || "{}");
+
+  function cell(cls: string, text = "") {
+    const el = document.createElement("span");
+    el.className = cls;
+    el.textContent = text;
+    return el;
+  }
+
+  createPalette({
+    root: pal,
+    input: $("pal-q") as HTMLInputElement,
+    list: $("pal-list"),
+    prefix: "/field",
+    renderItem(item: { kind: string; title: string; subtitle: string }, { hits }: { hits: number[] }) {
+      const li = document.createElement("li");
+      li.className = "po";
+      const name = cell("po-n");
+      const at = new Set(hits);
+      [...item.title].forEach((ch, i) => name.append(at.has(i) ? Object.assign(document.createElement("b"), { textContent: ch }) : ch));
+      const n = item.kind === "project" ? stars[item.title] : undefined;
+      li.append(cell("po-k", item.kind), name, cell("po-d", item.subtitle), cell("po-s", n === undefined ? "" : plural(n, "star")));
+      return li;
+    },
+    onStatus({ loading, query, count }: { loading: boolean; query: string; count: number }) {
+      palN.textContent = loading ? "loading" : plural(count, "row");
+      palNone.hidden = loading || count > 0;
+      palNone.textContent = `No rows match "${query}". Try a language like rust, or a tag like windows.`;
+    },
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "i" && e.key !== "I") return;
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typing(e.target as HTMLElement) || !pal.hidden) return;
+    invert();
+  });
+
+  wireCopy();
+  function copyLabel(e: Event, text: string, ms: number) {
+    const t = e.target as HTMLElement;
+    const b = t.matches(".cp") ? t : t.querySelector(".cp");
+    if (!b) return;
+    b.textContent = text;
+    setTimeout(() => (b.textContent = "copy"), ms);
+  }
+  document.addEventListener("copied", (e) => copyLabel(e, "copied", 1400));
+  // the command is selected instead, for a manual copy
+  document.addEventListener("copy-failed", (e) => copyLabel(e, "ctrl-c", 1800));
+
+  const xh = $("xh");
+  const [xv, xhh, xr] = [...xh.children] as HTMLElement[];
+  const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
+  // whole device pixels keep the 1px lines crisp instead of smeared grey
+  const snap = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio;
+  trackPointer((e: PointerEvent) => {
+    const x = e.clientX;
+    const y = e.clientY;
+    xh.hidden = false;
+    xv.style.transform = `translateX(${snap(x)}px)`;
+    xhh.style.transform = `translateY(${snap(y)}px)`;
+    const left = x > innerWidth - 120;
+    const up = y > innerHeight - 36;
+    xr.style.transform = `translate(${left ? x - 10 : x + 10}px, ${up ? y - 18 : y + 8}px)${left ? " translateX(-100%)" : ""}`;
+    xr.textContent = `x${pad4(x)} y${pad4(y)}`;
+  });
+  const hideXh = () => (xh.hidden = true);
+  document.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget) hideXh();
+  });
+  addEventListener("blur", hideXh);
+</script>
