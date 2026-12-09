@@ -4,72 +4,84 @@
       "id": "systems",
       "emoji": "🖥️",
       "title": "Systems & Windows internals",
+      "crag": "Kernel Slabs",
       "blurb": "Rust tools for Windows: DLL injection, hooks, tray apps and shell swaps."
     },
     {
       "id": "security",
       "emoji": "🛡️",
       "title": "Security tooling",
+      "crag": "Red Team Buttress",
       "blurb": "Assessment tools for authorized use, OT asset inventory, and cryptography written from the RFCs."
     },
     {
       "id": "radio",
       "emoji": "📻",
       "title": "Amateur radio",
+      "crag": "Antenna Ridge",
       "blurb": "Digital modes and tools for slow radio links, mostly around Winlink and packet. Several haven't been tested on the air yet, and their READMEs say so."
     },
     {
       "id": "medicine",
       "emoji": "🚑",
       "title": "Pre-hospital & clinical medicine",
+      "crag": "Triage Wall",
       "blurb": "Calculators, decision support and models that came out of EMS work."
     },
     {
       "id": "climbing",
       "emoji": "🧗",
       "title": "Climbing, outdoors & physics",
+      "crag": "Fall Factor Crag",
       "blurb": "Rope and avalanche tools for climbing and skiing, plus a hardware replica of Apollo rope memory."
     },
     {
       "id": "geospatial",
       "emoji": "🌍",
       "title": "Geospatial, OSINT & ocean data",
+      "crag": "Contour Point",
       "blurb": "Terrain and OSINT tooling with a Rust core, and a dashboard of California ocean data."
     },
     {
       "id": "networking",
       "emoji": "🔌",
       "title": "Networking & privacy",
+      "crag": "Packet Gully",
       "blurb": "Daemons and monitors that keep traffic where it should go."
     },
     {
       "id": "devtools",
       "emoji": "🛠️",
       "title": "Dev tooling, libraries & languages",
+      "crag": "Compiler Cliffs",
       "blurb": "Small libraries on PyPI, a programming language of my own, and the tooling around it."
     },
     {
       "id": "claude-tooling",
       "emoji": "🧩",
       "title": "Agent tooling",
+      "crag": "Harness Wall",
       "blurb": "Single-file, stdlib-only tools that show what your coding agent does without saying so: which skills registered, which MCP servers fail and why, which settings file won, and who signed your commits. They work with Claude Code, Codex, Cursor, Gemini CLI, Copilot and other Agent Skills hosts."
     },
     {
       "id": "ai",
       "emoji": "🤖",
       "title": "AI & computer vision",
+      "crag": "Lens Cave",
       "blurb": "Real-time vision and text generation experiments."
     },
     {
       "id": "games",
       "emoji": "🎮",
       "title": "Consumer & games",
+      "crag": "Arcade Boulders",
       "blurb": "Tools for the games and apps I use, and a couple of games of my own."
     },
     {
       "id": "audio",
       "emoji": "🎧",
       "title": "Audio",
+      "crag": "Echo Canyon",
       "blurb": "An instrument you play with your hands, and a tool for comparing in-ear monitors."
     }
   ],

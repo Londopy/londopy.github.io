@@ -3,7 +3,7 @@ import Gear from "./Gear.astro";
 import Install from "./Install.astro";
 import RouteLinks from "./RouteLinks.astro";
 import { wall, WALL_VIEW } from "./topo.js";
-import { plural, firstSentence, awardText, datesOf } from "./routes.js";
+import { plural, firstSentence, awardText, datesOf, COLOR_NAMES } from "./routes.js";
 import type { Route } from "./routes.js";
 
 interface Props {
@@ -13,7 +13,6 @@ interface Props {
 const { routes } = Astro.props;
 const { svg, tops } = wall(routes);
 
-const COLOR_NAMES: Record<string, string> = { red: "red", blue: "blue", yellow: "yellow", green: "green", orange: "orange", ink: "black" };
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const desc =
@@ -26,7 +25,7 @@ const at = ([x, y]: number[]) =>
 
 <section class="wall" aria-labelledby="wall-h">
   <div class="wall-head">
-    <h2 id="wall-h">The main wall</h2>
+    <h2 id="wall-h">Front Face</h2>
     <p>{WORDS[routes.length] ?? routes.length} routes to start on, described left to right.</p>
   </div>
   <figure class="topo-hero">
@@ -35,7 +34,7 @@ const at = ([x, y]: number[]) =>
       viewBox={`${WALL_VIEW.x} ${WALL_VIEW.y} ${WALL_VIEW.w} ${WALL_VIEW.h}`}
       role="img"
       aria-labelledby="crag-t crag-d"
-      set:html={`<title id="crag-t">Topo of the main wall</title><desc id="crag-d">${esc(desc)}</desc>${svg}`}
+      set:html={`<title id="crag-t">Topo of the Front Face</title><desc id="crag-d">${esc(desc)}</desc>${svg}`}
     />
     {routes.map((r, i) => (
       <a class:list={["tn", `c-${r.color}`]} href={`#route-${r.name}`} data-hot={`wall:${r.n}`} style={at(tops[i])} aria-label={`Route ${r.n}, ${r.name}`}>{r.n}</a>

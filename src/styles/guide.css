@@ -383,6 +383,12 @@ kbd {
 .rt.is-hot, .has-cur:not(.has-hot) .rt.is-cur { --boost: 1; }
 .has-reticle .topo { cursor: none; }
 
+/* numbered markers for the steps of a route's beta, on its crag */
+.mk circle { fill: var(--paper); stroke: var(--ink); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.mk text { fill: var(--ink); font: 700 13px/1 var(--display); text-anchor: middle; }
+.mk.is-on circle { fill: var(--cf); stroke: var(--cc, var(--case)); stroke-width: 2.5px; }
+.mk.is-on text { fill: var(--co); }
+
 .glyph { display: block; width: 96px; height: 72px; overflow: visible; }
 
 /* the front: who, the main wall, the area map */
@@ -598,7 +604,8 @@ kbd {
 .s-title { margin: 0; font: 700 1.75rem/1.05 var(--display); }
 .s-title:focus { outline: none; }
 .s-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
-.s-count { margin: 6px 0 0; font-size: .875rem; color: var(--ink-2); }
+.s-sub { margin: 4px 0 0; font: 600 1.0625rem/1.25 var(--display); letter-spacing: .01em; color: var(--ink-2); }
+.s-count { margin: 4px 0 0; font-size: .875rem; color: var(--ink-2); }
 .s-approach { grid-column: 1 / -1; margin: 0; max-width: 62ch; }
 .s-approach b { font: 700 1.125rem/1 var(--display); letter-spacing: .01em; }
 
@@ -799,7 +806,7 @@ kbd {
 .pal-opt .num { grid-row: 1 / span 2; align-self: center; width: 26px; height: 26px; font-size: .875rem; }
 .pal-mark { grid-row: 1 / span 2; width: 26px; }
 .pal-name { font: 700 1.1875rem/1.3 var(--display); overflow-wrap: anywhere; }
-.pal-name .hit { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+.pal-name .hit, .pal-desc .hit { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
 .pal-lead { align-self: center; height: 0; border-bottom: 2px dotted var(--ink-2); transform: translateY(5px); }
 .pal-where { font-size: .875rem; color: var(--ink-2); text-align: right; }
 .pal-desc {

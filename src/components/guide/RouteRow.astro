@@ -27,10 +27,10 @@ const dates = datesOf(r);
   <div class="r-name">
     <a class="nm" href={r.href}><span class="sr">Route {r.n}, </span>{r.name}</a>
     <span class="stars">{plural(r.p.stars ?? 0, "star")}</span>
-    <span class="route-sector">{r.sector.title}</span>
+    <span class="route-sector">{r.sector.crag}</span>
   </div>
   {r.headline ? (
-    <p class="r-desc">{firstSentence(r.p.tagline)} <a href={`#route-${r.name}`}>Main wall, route {r.n}</a></p>
+    <p class="r-desc">{firstSentence(r.p.tagline)} <a href={`#route-${r.name}`}>Front Face, route {r.n}</a></p>
   ) : (
     <Fragment>
       <div class="r-desc">

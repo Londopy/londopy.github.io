@@ -12,11 +12,12 @@ const { s } = Astro.props;
 const wide = s.routes.length >= 4;
 ---
 
-<section class:list={["sector", wide ? "wide" : "short"]} id={s.id} aria-labelledby={`${s.id}-h`} data-runhead={s.title}>
+<section class:list={["sector", wide ? "wide" : "short"]} id={s.id} aria-labelledby={`${s.id}-h ${s.id}-sub`} data-runhead={s.crag}>
   <div class="s-head">
     <svg class="glyph topo" viewBox="0 0 120 90" aria-hidden="true" set:html={glyph(s)} />
     <div>
-      <h3 class="s-title" id={`${s.id}-h`} tabindex="-1">{s.title}</h3>
+      <h3 class="s-title" id={`${s.id}-h`} tabindex="-1">{s.crag}</h3>
+      <p class="s-sub" id={`${s.id}-sub`}>{s.title}</p>
       <p class="s-count">{plural(s.routes.length, "route")}</p>
     </div>
     <p class="s-approach"><b>Approach.</b> {s.blurb}</p>

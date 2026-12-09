@@ -1,10 +1,13 @@
 // The guidebook's one numbering of the projects, used by every page that shows
-// a route number: the featured projects are routes 1 to 6 on the main wall,
+// a route number: the featured projects are routes 1 to 6 on the Front Face,
 // then every other project sector by sector, in projects.json order.
 
 import { getSnapshot, languagesOf, pipOf } from "../../lib/api.js";
 
 export const COLORS = ["red", "blue", "yellow", "green", "orange", "ink"];
+// what each line colour is called in words
+/** @type {Record<string, string>} */
+export const COLOR_NAMES = { red: "red", blue: "blue", yellow: "yellow", green: "green", orange: "orange", ink: "black" };
 
 /** @typedef {Awaited<ReturnType<typeof getGuide>>} Guide */
 /** @typedef {Guide["routes"][number]} Route */
@@ -51,7 +54,7 @@ export function datesOf(r) {
   return parts.length ? `${parts.join(". ")}.` : "";
 }
 
-// the tagline's first sentence, for the short entries on the main wall
+// the tagline's first sentence, for short entries like those on the Front Face
 export const firstSentence = (s) => s.split(/(?<=\.) /)[0];
 
 // languages with how many routes use each, most used first
@@ -85,6 +88,9 @@ export function linksOf(p) {
   return out;
 }
 
-// the route lookup the palette needs on the client: name -> [number, colour, sector]
-export const paletteIndex = (routes) =>
-  Object.fromEntries(routes.map((r) => [r.name, [r.n, r.color, r.sector.title]]));
+// the lookups the palette needs on the client: route name -> [number, colour,
+// crag], and a sector's path (as the search index has it) -> its crag
+export const paletteIndex = (routes, sectors) => ({
+  routes: Object.fromEntries(routes.map((r) => [r.name, [r.n, r.color, r.sector.crag]])),
+  sectors: Object.fromEntries(sectors.map((s) => [`/#${s.id}`, s.crag])),
+});
