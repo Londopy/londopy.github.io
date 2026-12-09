@@ -1,0 +1,11 @@
+---
+interface Props {
+  cmd: string;
+}
+
+const { cmd } = Astro.props;
+---
+
+<button class="install" type="button" data-copy={cmd} aria-label={`Copy ${cmd}`}>
+  <code>{cmd}</code><span class="copy-label">Copy</span>
+</button>

@@ -1,0 +1,47 @@
+---
+import Gear from "./Gear.astro";
+import Install from "./Install.astro";
+import RouteLinks from "./RouteLinks.astro";
+import { plural, firstSentence, datesOf } from "./routes.js";
+import type { Route } from "./routes.js";
+
+interface Props {
+  r: Route;
+}
+
+const { r } = Astro.props;
+const dates = datesOf(r);
+---
+
+<li
+  class:list={["route", `c-${r.color}`, { "is-hl": r.headline }]}
+  data-hot={`${r.sector.id}:${r.n}`}
+  data-name={r.name}
+  data-cluster={r.sector.id}
+  data-langs={r.langs.join("|")}
+  data-tags={r.tags.join("|")}
+  data-stars={r.p.stars ?? 0}
+  data-pushed={r.p.pushed ?? ""}
+>
+  <span class="num" aria-hidden="true">{r.n}</span>
+  <div class="r-name">
+    <a class="nm" href={r.href}><span class="sr">Route {r.n}, </span>{r.name}</a>
+    <span class="stars">{plural(r.p.stars ?? 0, "star")}</span>
+    <span class="route-sector">{r.sector.title}</span>
+  </div>
+  {r.headline ? (
+    <p class="r-desc">{firstSentence(r.p.tagline)} <a href={`#route-${r.name}`}>Main wall, route {r.n}</a></p>
+  ) : (
+    <Fragment>
+      <div class="r-desc">
+        <p>{r.p.tagline}</p>
+        {dates && <p class="dates">{dates}</p>}
+      </div>
+      <div class="r-meta">
+        <Gear langs={r.langs} tags={r.tags} />
+        {r.pip && <Install cmd={`pip install ${r.pip}`} />}
+        <RouteLinks p={r.p} />
+      </div>
+    </Fragment>
+  )}
+</li>

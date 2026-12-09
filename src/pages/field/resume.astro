@@ -1,0 +1,332 @@
+---
+import Field from "../../layouts/Field.astro";
+import lock from "../../scripts/resume-lock.js?raw";
+import { resume } from "../../data/resume.js";
+import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../../data/profile.js";
+import { getSnapshot, pipOf } from "../../lib/api.js";
+import { resumeShow } from "../../lib/resume-show.js";
+
+const s = await getSnapshot();
+
+// the projects the resume names, with live stars and links from projects.json
+const projects = resume.projects.map((r) => {
+  const p = s.projects.find((q) => q.name === r.name);
+  if (!p) throw new Error(`resume.js lists "${r.name}", which isn't in projects.json`);
+  return { ...r, p };
+});
+
+// monthly PyPI downloads, from the pepy badges the profile README refreshes
+// nightly; shown for the packages people really install (DOWNLOADS_MIN+)
+const DOWNLOADS_MIN = 200;
+const downloads = new Map<string, number>();
+await Promise.all(
+  projects.map(async ({ p }) => {
+    const pkg = pipOf(p);
+    if (!pkg) return;
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/Londopy/Londopy/main/badges/${pkg}.json`, {
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) return;
+      const m = String((await res.json()).message ?? "").match(/^([\d.]+)(k?)\/month$/i);
+      if (m) downloads.set(p.name, Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1)));
+    } catch {
+      // offline or too slow: no count this build
+    }
+  })
+);
+
+// the most-starred projects my merged pull requests landed in
+const topMerged = [
+  ...new Map(
+    s.pulls
+      .filter((p) => p.state === "merged")
+      .sort((a, b) => (b.repoStars ?? 0) - (a.repoStars ?? 0))
+      .map((p) => [p.repo, p])
+  ).keys(),
+].slice(0, 6);
+
+const awards = s.projects
+  .filter((p) => p.award)
+  .map((p) => {
+    const a = p.award;
+    const medal = a.medal[0].toUpperCase() + a.medal.slice(1);
+    return `${medal} (${a.place})${a.track ? `, ${a.track} track` : ""}, ${a.event}, for ${p.name}`;
+  });
+
+const show = JSON.stringify(resumeShow(s, resume, projects.length, awards.length)).replace(/</g, "\\u003c");
+const bare = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const updated = new Date(s.generated).toLocaleDateString("en-US", {
+  month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+
+const title = "Résumé | London C.";
+const description =
+  "London C.'s résumé: engineering student at Cal Poly heading into OT / XIoT security. Projects, open source, awards and skills, on one printable page.";
+---
+
+<Field title={title} description={description}>
+  <main id="main" class="resume">
+    <script is:inline set:html={lock} />
+
+    <div class="bar">
+      <p class="upd">updated {updated} <span id="resume-status"></span></p>
+      <button type="button" class="tog" id="resume-again" hidden>regenerate</button>
+      <button type="button" class="block" id="print-resume">print / save as PDF</button>
+    </div>
+
+    <section class="show" id="show" aria-label="Résumé generator">
+      <p class="show-t" data-resume-title aria-hidden="true">~/resume</p>
+      <div class="show-idle" data-resume-idle>
+        <pre class="tty" aria-hidden="true"><b>$</b> ls
+resume.nx   data/
+<b>$</b> cat resume.pdf
+<span class="err">cat: resume.pdf: No such file or directory</span></pre>
+        <p class="show-copy">
+          This résumé hasn't been built yet. The site compiles it from its own data when you ask, which takes about
+          four seconds.
+        </p>
+        <div class="acts">
+          <button type="button" class="block" data-resume-go>generate résumé</button>
+          <button type="button" class="tog" data-resume-skip>skip the show</button>
+        </div>
+      </div>
+      <div class="show-run" data-resume-run hidden>
+        <button type="button" class="tog show-skip" data-resume-skip>skip</button>
+        <pre class="tty" data-resume-code aria-hidden="true"></pre>
+        <pre class="tty log" data-resume-log aria-hidden="true"></pre>
+      </div>
+      <p class="vh" data-resume-live aria-live="polite"></p>
+      <script type="application/json" id="show-data" is:inline set:html={show} />
+    </section>
+
+    <div class="paper-wrap">
+      <article class="paper" aria-labelledby="resume-name">
+        <header class="r-head">
+          <div>
+            <h1 id="resume-name" tabindex="-1">{profile.name}</h1>
+            <p class="r-headline">{resume.headline}</p>
+            {OPEN_TO_WORK && <p class="r-open">{OPEN_TO_WORK_TEXT}</p>}
+          </div>
+          <ul class="r-contact">
+            <li><a href="/field/">londo.me</a></li>
+            <li><a href="/blog/">londo.me/blog</a></li>
+            <li><a href={profile.links.github}>{bare(profile.links.github)}</a></li>
+            <li><a href="/field/contact/">londo.me/contact</a></li>
+            <li>discord {profile.contact.discord}</li>
+            <li>irc {profile.contact.irc.nick} @ {profile.contact.irc.network}</li>
+          </ul>
+        </header>
+
+        <p class="r-summary">{resume.summary}</p>
+
+        <section class="r-sec">
+          <h2>Education</h2>
+          {resume.education.map((e) => (
+            <div class="entry">
+              <div class="e-h">
+                <p class="e-t"><strong>{e.school}</strong><span>{e.degree}</span></p>
+                <p class="meta">{e.when}</p>
+              </div>
+              <p>{e.details.map((d) => `${d}.`).join(" ")}</p>
+            </div>
+          ))}
+        </section>
+
+        <section class="r-sec">
+          <h2>Experience</h2>
+          {resume.experience.map((x) => (
+            <div class="entry">
+              <div class="e-h">
+                <p class="e-t"><strong>{x.role}</strong><span>{x.org}</span></p>
+                {x.when && <p class="meta">{x.when}</p>}
+              </div>
+              <ul class="pts">{x.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="r-sec">
+          <h2>Projects</h2>
+          {projects.map(({ p, what, stack, points }) => (
+            <div class="entry">
+              <div class="e-h">
+                <p class="e-t">
+                  <a href={`/field/projects/${p.name}/`}><strong>{p.name}</strong></a><span>{what}</span><span class="stack">{stack}</span>
+                </p>
+                <p class="meta">
+                  <a href={p.repo}>{bare(p.repo)}</a>
+                  {p.stars >= 10 && <span>{p.stars} stars</span>}
+                  {(downloads.get(p.name) ?? 0) >= DOWNLOADS_MIN && <span>{downloads.get(p.name)}/month on PyPI</span>}
+                </p>
+              </div>
+              <ul class="pts">{points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="r-sec">
+          <h2>Open source</h2>
+          <p>
+            {s.prStats.count} pull requests to other people's projects, {s.prStats.merged} merged, including
+            {" "}{topMerged.join(", ")}. Mostly documentation and link fixes, with a few code changes.
+          </p>
+        </section>
+
+        <section class="r-sec">
+          <h2>Awards and certifications</h2>
+          <ul class="pts">
+            {awards.map((a) => <li>{a}</li>)}
+            <li>{profile.certifications.join(", ")}</li>
+          </ul>
+        </section>
+
+        <section class="r-sec">
+          <h2>Skills</h2>
+          <dl class="skills">
+            {resume.skills.map(([k, v]) => (
+              <div><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </section>
+      </article>
+    </div>
+
+    <p class="aside">
+      The full index is on the <a href="/field/">projects page</a>; to get in touch, use the <a href="/field/contact/">contact form</a>.
+    </p>
+  </main>
+</Field>
+
+<style>
+  .resume { padding: 0 var(--pad); }
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--fg); font-size: 12px;
+  }
+  .upd { flex: 1; min-width: 16rem; }
+  .bar .block { min-height: 40px; font-size: 13px; padding: 0 16px; }
+
+  .show { display: none; margin-top: 8px; border-top: 2px solid var(--fg); border-bottom: 1px solid var(--fg); }
+  :global(html[data-resume="locked"]) .show,
+  :global(html[data-resume="generating"]) .show { display: block; }
+  .show-t { padding: 8px 0; border-bottom: 1px dotted var(--fg); font-size: 12px; }
+  .show-idle, .show-run { position: relative; padding: 18px 0 22px; }
+  .tty { font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tty b { font-weight: 800; }
+  .err { padding: 0 .3em; background: var(--fg); color: var(--bg); }
+  .show-copy { margin: 18px 0 20px; max-width: 58ch; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; }
+  .show-copy + .acts { margin-top: 0; }
+  .show-skip { position: absolute; top: 14px; right: 0; }
+  .log { margin-top: 14px; padding-top: 12px; border-top: 1px dotted var(--fg); }
+  .log:empty { display: none; }
+  .tty :global(.nx-k) { font-weight: 800; }
+  .tty :global(.nx-s) { text-decoration: underline dotted 1px; text-underline-offset: .3em; }
+  .tty :global(.nx-n) { padding: 0 .2em; background: var(--fg); color: var(--bg); }
+  .tty :global(.nx-e) { font-weight: 700; text-decoration: underline 1px; text-underline-offset: .3em; }
+  .tty :global(.nx-c) { font-weight: 200; }
+  .tty :global(.pr), .tty :global(.ok), .tty :global(.spin) { font-weight: 800; }
+  .tty :global(.warn) { padding: 0 .3em; background: var(--fg); color: var(--bg); font-weight: 800; }
+  .tty :global(.dim) { font-weight: 200; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tty :global(.caret) { animation: blink 1s steps(1) infinite; }
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media screen {
+    :global(html[data-resume="locked"]) .bar,
+    :global(html[data-resume="locked"]) .paper-wrap,
+    :global(html[data-resume="locked"]) .aside,
+    :global(html[data-resume="generating"]) .bar,
+    :global(html[data-resume="generating"]) .paper-wrap,
+    :global(html[data-resume="generating"]) .aside { display: none; }
+  }
+
+  .paper-wrap { position: relative; margin-top: clamp(28px, 4vw, 48px); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-resume="rendering"]) .paper { animation: plot 1s steps(24, end) both; }
+    :global(html[data-resume="rendering"]) .paper-wrap::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 2px;
+      background: var(--fg); pointer-events: none; animation: pen 1s steps(24, end) both;
+    }
+  }
+  @keyframes plot { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+  @keyframes pen { from { top: 0; } to { top: 100%; } }
+
+  .paper { max-width: 62rem; font-size: 13px; line-height: 1.6; }
+  .r-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; }
+  h1 { font-size: clamp(36px, 5.4vw, 72px); word-spacing: normal; }
+  h1:focus { outline: none; }
+  .r-headline { margin-top: 10px; font-size: 15px; font-weight: 600; }
+  .r-open { display: inline-block; margin-top: 10px; padding: 2px 8px; background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 700; }
+  .r-contact { font-size: 12px; line-height: 1.7; }
+  .r-summary { margin-top: 20px; max-width: 70ch; font-size: 15px; line-height: 1.55; }
+  .r-sec { margin-top: 30px; }
+  .r-sec h2 { font-size: 14px; padding: 3px 8px 4px; letter-spacing: 0; }
+  .r-sec > h2 + * { margin-top: 12px; }
+  .entry + .entry { margin-top: 14px; }
+  .e-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 24px; padding-bottom: 6px; border-bottom: 1px dotted var(--fg); }
+  .e-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5ch; }
+  .e-t a { text-decoration: none; }
+  .stack { font-weight: 200; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0 1.5ch; font-size: 12px; }
+  .entry > p, .pts { margin-top: 6px; }
+  .pts li { padding-left: 2ch; text-indent: -2ch; }
+  .pts li::before { content: "- "; }
+  .pts li + li { margin-top: 3px; }
+  .skills { display: grid; gap: 4px; }
+  .skills div { display: grid; grid-template-columns: 13ch minmax(0, 1fr); gap: 14px; }
+  .skills dt { font-weight: 700; }
+  .aside { margin-top: 32px; font-size: 12px; }
+
+  @media (max-width: 699px) {
+    .show-skip { position: static; margin-bottom: 12px; }
+    .skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+  @media screen and (pointer: coarse) {
+    .r-contact a, .e-t a, .meta a, .aside a { display: inline-flex; align-items: center; min-height: 32px; }
+  }
+
+  @media print {
+    @page { size: letter; margin: 0.4in 0.45in; }
+    :global(:root) { --a: #000 !important; --b: #fff !important; }
+    :global(.skip), :global(.top), :global(.foot), :global(.pal-root), :global(.xh), :global(.flash),
+    .bar, .show, .aside { display: none !important; }
+    .resume { padding: 0; }
+    .paper-wrap { margin: 0; }
+    .paper { max-width: none; font-size: 7.6pt; line-height: 1.36; }
+    .paper a { text-decoration: none; }
+    h1 { font-size: 19pt; letter-spacing: -0.03em; }
+    .r-headline { margin-top: 3pt; font-size: 8.6pt; }
+    .r-open { margin-top: 4pt; padding: 0; background: none; color: #000; font-size: 7.6pt; text-decoration: underline 0.6pt; }
+    .r-contact { font-size: 7pt; line-height: 1.45; }
+    .r-head { gap: 6pt 24pt; }
+    .r-summary { margin-top: 7pt; max-width: none; font-size: 7.8pt; }
+    .r-sec { margin-top: 8pt; }
+    .r-sec h2 { padding: 0 0 1pt; background: none; color: #000; font-size: 8.2pt; border-bottom: 0.8pt solid #000; width: auto; display: block; }
+    .r-sec > h2 + * { margin-top: 4pt; }
+    .entry + .entry { margin-top: 5pt; }
+    .entry { break-inside: avoid; }
+    .e-h { border-bottom: 0; padding: 0; }
+    .meta { font-size: 6.9pt; }
+    .entry > p, .pts { margin-top: 1.5pt; }
+    .pts li + li { margin-top: 1pt; }
+    .skills { gap: 1.5pt; }
+    .skills div { grid-template-columns: 13ch minmax(0, 1fr); gap: 8pt; }
+  }
+</style>
+
+<script>
+  import { initResumeShow } from "../../scripts/resume-show.js";
+
+  const { code, fallback } = JSON.parse(document.getElementById("show-data")?.textContent || "{}");
+  initResumeShow({
+    root: document.getElementById("show"),
+    code,
+    fallback,
+    again: document.getElementById("resume-again"),
+    status: document.getElementById("resume-status"),
+    heading: document.getElementById("resume-name"),
+  });
+  document.getElementById("print-resume")?.addEventListener("click", () => window.print());
+</script>

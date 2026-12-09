@@ -1,0 +1,29 @@
+---
+interface Props {
+  section: string;
+  place: string;
+}
+
+const { section, place } = Astro.props;
+---
+
+<div class="runhead" aria-hidden="true">
+  <p class="rh-line"><span class="rh-left" id="rh-left">{section}</span><span class="rh-right">{place}</span></p>
+</div>
+
+<script>
+  // On pages with [data-runhead] parts, the left of the running head names the
+  // part crossing a line a quarter of the way down the screen.
+  const left = document.getElementById("rh-left")!;
+  const parts = [...document.querySelectorAll<HTMLElement>("[data-runhead]")];
+  if (parts.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((en) => en.isIntersecting);
+        if (hit) left.textContent = (hit.target as HTMLElement).dataset.runhead!;
+      },
+      { rootMargin: "-25% 0px -74% 0px" }
+    );
+    parts.forEach((p) => io.observe(p));
+  }
+</script>

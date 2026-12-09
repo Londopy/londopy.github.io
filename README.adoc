@@ -3,4 +3,4 @@
 
 Curated showcase of https://github.com/Londopy[@Londopy]'s open-source projects, grouped by domain and filterable by tag or language. Built with https://astro.build[Astro].
 
-🌐 Live at https://londo.me[*londo.me*]
+Live at https://londo.me[londo.me].

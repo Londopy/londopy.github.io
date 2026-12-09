@@ -1,0 +1,29 @@
+---
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+
+const NAV = [
+  { id: "routes", label: "Routes", href: "/routes/" },
+  { id: "key", label: "Key", href: "/key/" },
+  { id: "resume", label: "Résumé", href: "/resume/" },
+  { id: "about", label: "About", href: "/about/" },
+  { id: "now", label: "Now", href: "/now/" },
+  { id: "contact", label: "Contact", href: "/contact/" },
+  { id: "blog", label: "Blog", href: "/blog/" },
+];
+---
+
+<div class="masthead">
+  <a class="brand" href="/">Londopy</a>
+  <nav class="nav" aria-label="Site">
+    {NAV.map((n) => (
+      <a href={n.href} aria-current={n.id === current ? "page" : undefined}>{n.label}</a>
+    ))}
+  </nav>
+  <button class="find" type="button" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
+    Search <kbd>/</kbd>
+  </button>
+</div>

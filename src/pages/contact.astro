@@ -1,19 +1,15 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import Guide from "../layouts/Guide.astro";
 // open-to-work note + PGP key live in src/data/profile.js (shared with the API)
-import { OPEN_TO_WORK, OPEN_TO_WORK_TEXT, PGP_PUBLIC_KEY, PGP_FINGERPRINT } from "../data/profile.js";
+import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT, PGP_PUBLIC_KEY, PGP_FINGERPRINT } from "../data/profile.js";
 
-const title = "Contact — London C.";
+const title = "Contact | London C.";
 const description =
-  "Get in touch with London C. — send a message and it lands in my inbox. No account, no login. Optional PGP end-to-end encryption.";
+  "Send London C. a message. No account needed, with optional PGP encryption.";
 
-// Public Web3Forms access key. Designed to live in client HTML — it only
+// Public Web3Forms access key. Designed to live in client HTML: it only
 // allows submitting this form and never exposes the destination address.
 const ACCESS_KEY = "3ebb2c5a-06db-4542-a8da-9c65f0d8e18f";
-
-// --- optional features, activated by filling in a single public value ---
 
 // Spam captcha. The Web3Forms dashboard has hCaptcha switched on for this
 // form, which makes it mandatory: a message without a token is refused
@@ -26,10 +22,15 @@ const HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 const OPENPGP_SRC = "https://cdn.jsdelivr.net/npm/openpgp@5.11.3/dist/openpgp.min.js";
 const OPENPGP_SRI = "sha384-meIGn/s43odkPR2f+TEg/YjO3USCOe6sc/il0iIBsWuV9K8kfAH/7Nepy2ErHxV6";
 
+const status = OPEN_TO_WORK_TEXT[0].toUpperCase() + OPEN_TO_WORK_TEXT.slice(1);
+// printed in two halves of five groups, the way gpg shows it
+const fpGroups = PGP_FINGERPRINT.split(" ");
+const fpHalves = [fpGroups.slice(0, 5).join(" "), fpGroups.slice(5).join(" ")];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  name: "Contact — London C.",
+  name: "Contact | London C.",
   url: "https://londo.me/contact/",
   mainEntity: {
     "@type": "Person",
@@ -41,434 +42,194 @@ const jsonLd = {
 };
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
-  <Nav active="contact" />
-
-  <main class="container contact">
-    <header class="c-hero rise">
-      <p class="prompt mono" aria-hidden="true">
-        <span class="user">londopy</span><span class="at">@</span><span class="host">github</span><span class="path">:~$</span>
-        mail -s "hello" london
-      </p>
-      <h1>Get in touch</h1>
+<Guide title={title} description={description} jsonLd={jsonLd} section="Contact" current="contact">
+  <div class="wrap page contact">
+    <header class="page-head">
+      <h1 class="page-h">Get in touch</h1>
       {OPEN_TO_WORK && (
-        <p class="open-badge mono"><span class="pulse" aria-hidden="true"></span> {OPEN_TO_WORK_TEXT} · <a href="/resume/">résumé →</a></p>
+        <p class="c-open">{status}. <a href="/resume/">Read the résumé</a>.</p>
       )}
-      <p class="lede">
-        Recruiter, collaborator, or just want to talk shop — write a line and it
-        lands straight in my inbox. No account, no login, and your note goes only
-        to me.
-      </p>
+      <p class="page-lede">This form goes straight to my inbox. You don't need an account.</p>
     </header>
 
-    <form
-      id="contact-form"
-      class="c-form rise"
-      style="animation-delay: 0.05s"
-      action="https://api.web3forms.com/submit"
-      method="POST"
-    >
-      <input type="hidden" name="access_key" value={ACCESS_KEY} />
-      <input type="hidden" name="subject" value="New message from londo.me" />
-      <input type="hidden" name="from_name" value="londo.me" />
-      <!-- honeypot: real people leave this empty; bots fill it and get dropped -->
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="c-grid">
+      <form
+        id="contact-form"
+        class="c-form"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        data-openpgp-src={OPENPGP_SRC}
+        data-openpgp-sri={OPENPGP_SRI}
+        data-pgp-key={PGP_PUBLIC_KEY}
+      >
+        <input type="hidden" name="access_key" value={ACCESS_KEY} />
+        <input type="hidden" name="subject" value="New message from londo.me" />
+        <input type="hidden" name="from_name" value="londo.me" />
+        <!-- honeypot: real people leave this empty; bots fill it and get dropped -->
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-      <div class="field">
-        <label class="mono" for="name">name</label>
-        <input id="name" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
-      </div>
-
-      <div class="field">
-        <label class="mono" for="email">email</label>
-        <input id="email" name="email" type="email" required autocomplete="email" placeholder="jane@company.com" />
-        <span class="hint mono">so I can reply — never shown publicly</span>
-      </div>
-
-      <div class="field">
-        <label class="mono" for="message">message</label>
-        <textarea id="message" name="message" rows="6" required placeholder="What's on your mind?"></textarea>
-      </div>
-
-      {PGP_PUBLIC_KEY && (
-        <div class="pgp">
-          <label class="pgp-toggle mono">
-            <input type="checkbox" id="pgp-encrypt" />
-            <span aria-hidden="true">🔒</span> encrypt my message (PGP, end-to-end)
-          </label>
-          <p class="hint mono">
-            Your message is encrypted in your browser with my public key — only I
-            can read it. Name &amp; email stay readable so I can reply; put anything
-            sensitive in the message itself.
-          </p>
-          <details class="pgp-key">
-            <summary class="mono">view my public key{PGP_FINGERPRINT ? ` · ${PGP_FINGERPRINT}` : ""}</summary>
-            <pre class="mono">{PGP_PUBLIC_KEY}</pre>
-          </details>
+        <div class="f">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required autocomplete="name" placeholder="Jane Doe" />
         </div>
-      )}
 
-      {HCAPTCHA_SITEKEY && (
-        <div class="h-captcha" data-sitekey={HCAPTCHA_SITEKEY} data-theme="dark"></div>
-      )}
+        <div class="f">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="jane@company.com"
+            aria-describedby="email-hint"
+          />
+          <span class="hint" id="email-hint">Only used to reply.</span>
+        </div>
 
-      <div class="actions">
-        <button class="submit mono" type="submit">
-          <span class="dollar" aria-hidden="true">$</span> send message
-        </button>
-        <p id="form-status" class="status mono" role="status" aria-live="polite"></p>
-      </div>
-    </form>
+        <div class="f">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="7" required placeholder="What's on your mind?"></textarea>
+        </div>
 
-    <p class="alt mono">
-      prefer another channel? &nbsp;<span class="discord">discord <strong>_londo.</strong></span>
-      &nbsp;·&nbsp; <span class="irc">irc <strong>Londopy</strong> @ irc.libera.chat</span>
-      &nbsp;·&nbsp; <a href="https://github.com/Londopy">github.com/Londopy</a>
-    </p>
-    <p class="alt-hint mono">
-      on irc: <code>/msg Londopy</code> from any client, or straight from
-      <a href="https://web.libera.chat">web.libera.chat</a> — no account needed.
-      I stay connected, so it reaches me even when I'm away from the keyboard.
-    </p>
-  </main>
+        {PGP_PUBLIC_KEY && (
+          <div class="pgp">
+            <label class="pgp-toggle">
+              <input type="checkbox" id="pgp-encrypt" aria-describedby="pgp-hint" />
+              <span>Encrypt my message with PGP</span>
+            </label>
+            <p class="hint" id="pgp-hint">
+              The message is encrypted in your browser with my public key, so only I can read it. Name &amp; email stay
+              readable so I can reply; put anything sensitive in the message itself.
+            </p>
+            <details class="pgp-key">
+              <summary>View my public key</summary>
+              <pre>{PGP_PUBLIC_KEY}</pre>
+            </details>
+          </div>
+        )}
 
-  {HCAPTCHA_SITEKEY && <script src="https://js.hcaptcha.com/1/api.js?recaptchacompat=off" async defer></script>}
+        {HCAPTCHA_SITEKEY && <div class="h-captcha" id="hcaptcha" data-sitekey={HCAPTCHA_SITEKEY}></div>}
 
-  <Footer />
-</Base>
+        <div class="c-send">
+          <button class="btn btn-solid" type="submit">Send message</button>
+          <p id="form-status" class="c-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
 
-<script define:vars={{ OPENPGP_SRC, OPENPGP_SRI, PGP_PUBLIC_KEY }}>
-  const form = document.getElementById("contact-form");
-  const status = document.getElementById("form-status");
-  const pgpToggle = document.getElementById("pgp-encrypt");
+      <aside class="c-alt" aria-labelledby="alt-h">
+        <h2 class="alt-h" id="alt-h">Prefer another channel?</h2>
+        <dl class="alt-list">
+          <div><dt>Discord</dt><dd><code>{profile.contact.discord}</code></dd></div>
+          <div><dt>IRC</dt><dd><code>{profile.contact.irc.nick}</code> on {profile.contact.irc.network}</dd></div>
+          <div><dt>GitHub</dt><dd><a href={profile.links.github}>github.com/Londopy</a></dd></div>
+          <div>
+            <dt>PGP key</dt>
+            <dd>
+              <a href="/pgp.asc">/pgp.asc</a>
+              {PGP_FINGERPRINT && (
+                <span class="fp">
+                  <span class="sr">Fingerprint </span>
+                  <code>{fpHalves[0]}</code> <code>{fpHalves[1]}</code>
+                </span>
+              )}
+            </dd>
+          </div>
+        </dl>
+        <p class="alt-hint">
+          On IRC: <code>/msg {profile.contact.irc.nick}</code> from any client, or straight from
+          <a href="https://web.libera.chat">web.libera.chat</a>, no account needed. I stay connected, so it reaches me
+          even when I'm away from the keyboard.
+        </p>
+      </aside>
+    </div>
+  </div>
+</Guide>
 
-  // lazy-load the crypto library only when someone chooses to encrypt
-  let openpgpPromise = null;
-  function loadOpenPGP() {
-    if (window.openpgp) return Promise.resolve(window.openpgp);
-    if (openpgpPromise) return openpgpPromise;
-    openpgpPromise = new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = OPENPGP_SRC;
-      s.integrity = OPENPGP_SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = () => (window.openpgp ? res(window.openpgp) : rej(new Error("openpgp unavailable")));
-      s.onerror = () => rej(new Error("failed to load openpgp"));
-      document.head.appendChild(s);
-    });
-    return openpgpPromise;
-  }
-  // warm it up as soon as the sender opts in, so submit is instant
-  if (pgpToggle) pgpToggle.addEventListener("change", () => { if (pgpToggle.checked) loadOpenPGP().catch(() => {}); });
+<script>
+  import { initContactForm } from "../scripts/contact-form.js";
 
-  if (form && status) {
-    const btn = form.querySelector("button[type=submit]");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(form));
-      if (data.botcheck) { // honeypot tripped — drop it, pretend success
-        status.textContent = "message sent — thanks!";
-        status.className = "status mono ok";
-        form.reset();
-        return;
-      }
-
-      // the form requires the captcha; without a token Web3Forms refuses it
-      if (form.querySelector(".h-captcha") && !data["h-captcha-response"]) {
-        status.textContent = "tick the captcha first, then send.";
-        status.className = "status mono err";
-        return;
-      }
-
-      // optional end-to-end encryption. if it fails, send NOTHING.
-      if (pgpToggle && pgpToggle.checked && PGP_PUBLIC_KEY) {
-        status.textContent = "encrypting…";
-        status.className = "status mono";
-        try {
-          const openpgp = await loadOpenPGP();
-          const key = await openpgp.readKey({ armoredKey: PGP_PUBLIC_KEY });
-          const message = await openpgp.createMessage({ text: String(data.message || "") });
-          data.message = await openpgp.encrypt({ message, encryptionKeys: key });
-          data.subject = "[PGP encrypted] New message from londo.me";
-        } catch (err) {
-          status.textContent = "couldn't encrypt — nothing was sent. try again, or uncheck encryption.";
-          status.className = "status mono err";
-          return;
-        }
-      }
-
-      status.textContent = "sending…";
-      status.className = "status mono";
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(data),
-        });
-        const json = await res.json();
-        if (json.success) {
-          status.textContent = "message sent — I'll get back to you. thanks!";
-          status.className = "status mono ok";
-          form.reset();
-        } else {
-          // Web3Forms says why it refused (a bad key, a blocked domain, spam);
-          // show that rather than a shrug, so a failure can be fixed
-          const why = typeof json.message === "string" && json.message ? ` (${json.message})` : "";
-          status.textContent = `something went wrong${why} — reach me on GitHub instead.`;
-          status.className = "status mono err";
-          console.warn("web3forms refused the message:", res.status, json.message);
-        }
-      } catch {
-        status.textContent = "network error — please try again, or reach me on GitHub.";
-        status.className = "status mono err";
-      } finally {
-        if (btn) btn.disabled = false;
-        // a captcha token works once, so a retry needs a fresh one
-        if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (_) {}
-      }
-    });
-  }
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  initContactForm({
+    form,
+    status: document.getElementById("form-status"),
+    submit: form.querySelector("button[type=submit]"),
+    encrypt: document.getElementById("pgp-encrypt"),
+    captcha: document.getElementById("hcaptcha"),
+    openpgpSrc: form.dataset.openpgpSrc,
+    openpgpSri: form.dataset.openpgpSri,
+    publicKey: form.dataset.pgpKey,
+  });
 </script>
 
 <style>
-  .contact {
-    padding-top: 3.5rem;
-    max-width: 680px;
+  .c-open { display: inline-block; margin: 20px 0 0; padding: 8px 12px; border: 2px solid var(--ink); font-weight: 700; }
+
+  .c-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 36px; }
+  @media (min-width: 1000px) {
+    .c-grid { grid-template-columns: minmax(0, 40rem) minmax(260px, 24rem); justify-content: space-between; gap: 72px; }
   }
 
-  .c-hero {
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1.75rem;
+  .c-form { display: grid; gap: 22px; padding-top: 24px; border-top: 2px solid var(--ink); }
+  .hp { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+
+  .f { display: grid; gap: 6px; }
+  .f label { font: 700 1.25rem/1.3 var(--display); letter-spacing: .01em; }
+  .f input, .f textarea {
+    width: 100%;
+    padding: 10px 12px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 0;
   }
+  .f textarea { min-height: 10rem; resize: vertical; line-height: 1.5; }
+  .f input::placeholder, .f textarea::placeholder { color: var(--ink-2); opacity: 1; }
+  .f input:focus-visible, .f textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .hint { margin: 0; font-size: .875rem; color: var(--ink-2); }
 
-  .prompt {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .prompt .user { color: var(--accent); }
-  .prompt .at { color: var(--text-faint); }
-  .prompt .host { color: var(--text); }
-  .prompt .path { color: var(--text-faint); margin-right: 0.6em; }
-
-  h1 {
-    font-size: clamp(1.8rem, 4vw, 2.5rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    margin-bottom: 0.75rem;
-  }
-
-  .open-badge {
+  .pgp { display: grid; gap: 8px; padding: 16px 0; border-block: 1px solid var(--rule); }
+  .pgp-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; font-weight: 700; cursor: pointer; }
+  .pgp-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+  .pgp-key summary {
     display: inline-flex;
     align-items: center;
-    gap: 0.5em;
-    font-size: 0.78rem;
-    color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid rgba(var(--accent-rgb), 0.35);
-    border-radius: 999px;
-    padding: 0.25rem 0.7rem;
-    margin-bottom: 0.9rem;
-  }
-
-  .open-badge .pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5);
-    animation: pulse 2s ease-out infinite;
-  }
-
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5); }
-    70% { box-shadow: 0 0 0 7px rgba(var(--accent-rgb), 0); }
-    100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .open-badge .pulse { animation: none; }
-  }
-
-  .lede {
-    color: var(--text-dim);
-    font-size: 1.02rem;
-    line-height: 1.6;
-    max-width: 60ch;
-  }
-
-  .c-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.5rem 1.5rem 1.6rem;
-  }
-
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-
-  .field label {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-  }
-
-  .field label::before {
-    content: "> ";
-    color: var(--accent);
-  }
-
-  input[type="text"],
-  input[type="email"],
-  textarea {
-    font: inherit;
-    font-size: 0.95rem;
-    color: var(--text);
-    background: var(--bg-raised);
-    border: 1px solid var(--border-bright);
-    border-radius: 5px;
-    padding: 0.6rem 0.75rem;
-    width: 100%;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  textarea {
-    resize: vertical;
-    min-height: 7rem;
-    line-height: 1.55;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--text-faint);
-  }
-
-  input:focus,
-  textarea:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
-  }
-
-  .hint {
-    font-size: 0.72rem;
-    color: var(--text-faint);
-    line-height: 1.5;
-  }
-
-  /* honeypot — hidden from humans, present for bots */
-  .hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-
-  /* PGP encryption block */
-  .pgp {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    padding: 0.85rem 0.95rem;
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-  }
-
-  .pgp-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-    font-size: 0.82rem;
-    color: var(--text);
+    min-height: 32px;
+    font-size: .9375rem;
+    text-decoration: underline;
+    text-underline-offset: .22em;
     cursor: pointer;
   }
-
-  .pgp-toggle input { accent-color: var(--accent); width: 15px; height: 15px; }
-
-  .pgp-key summary {
-    cursor: pointer;
-    font-size: 0.74rem;
-    color: var(--text-dim);
-    width: fit-content;
-  }
-
-  .pgp-key summary:hover { color: var(--accent); }
-
+  .pgp-key summary:hover { text-decoration-thickness: 2px; text-decoration-color: var(--red); }
   .pgp-key pre {
-    margin-top: 0.5rem;
-    padding: 0.6rem 0.7rem;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    font-size: 0.62rem;
-    line-height: 1.35;
-    color: var(--text-faint);
-    overflow-x: auto;
-    white-space: pre;
+    margin: 8px 0 0;
+    padding: 12px 14px;
+    max-height: 16rem;
+    overflow: auto;
+    font-size: .8125rem;
+    line-height: 1.45;
+    background: var(--paper-2);
   }
 
-  .actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin-top: 0.25rem;
+  .h-captcha { min-height: 78px; }
+
+  .c-send { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .c-status { margin: 0; flex: 1 1 16rem; font-weight: 700; }
+  .c-status:empty { display: none; }
+  .c-status[data-state="ok"] { color: var(--t-green); }
+  .c-status[data-state="error"] { color: var(--t-red); }
+
+  .c-alt { padding-top: 24px; border-top: 2px solid var(--ink); align-self: start; }
+  .alt-h { margin: 0; font: 700 1.625rem/1.1 var(--display); }
+  .alt-list { margin: 16px 0 0; }
+  .alt-list div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule); }
+  .alt-list dt { font: 700 1.125rem/1.35 var(--display); letter-spacing: .01em; }
+  .alt-list dd { margin: 0; overflow-wrap: anywhere; }
+  @media (pointer: coarse) {
+    .alt-list dd > a { display: inline-flex; align-items: center; min-height: 32px; margin-block: -6px; }
   }
-
-  .submit {
-    font-size: 0.85rem;
-    color: var(--bg);
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 5px;
-    padding: 0.55rem 1.1rem;
-    cursor: pointer;
-    transition: filter 0.15s ease, opacity 0.15s ease;
-  }
-
-  .submit .dollar { opacity: 0.7; }
-  .submit:hover { filter: brightness(1.08); }
-  .submit:disabled { opacity: 0.6; cursor: default; }
-
-  .status { font-size: 0.82rem; color: var(--text-dim); }
-  .status.ok { color: var(--accent); }
-  .status.err { color: var(--lang-cpp); }
-
-  .alt {
-    margin-top: 1.5rem;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .alt .discord strong,
-  .alt .irc strong { color: var(--accent); font-weight: 500; }
-
-  .alt-hint {
-    margin-top: 0.55rem;
-    font-size: 0.76rem;
-    line-height: 1.65;
-    color: var(--text-faint);
-    max-width: 62ch;
-  }
-
-  .alt-hint code {
-    color: var(--accent);
-    background: var(--bg-raised);
-    border: 1px solid var(--border);
-    border-radius: 3px;
-    padding: 0.05em 0.35em;
-  }
+  .fp { display: block; margin-top: 4px; font-size: .875rem; color: var(--ink-2); }
+  .fp code { white-space: nowrap; }
+  .alt-hint { margin: 18px 0 0; font-size: .9375rem; color: var(--ink-2); }
+  .alt-hint code { color: var(--ink); }
 </style>

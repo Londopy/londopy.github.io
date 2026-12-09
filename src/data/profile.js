@@ -4,7 +4,7 @@
 
 // "Open to work" note on the contact page and in the API. Flip to false to hide it.
 export const OPEN_TO_WORK = true;
-export const OPEN_TO_WORK_TEXT = "open to internships — security & systems";
+export const OPEN_TO_WORK_TEXT = "open to internships in security and systems";
 
 // End-to-end PGP encryption. The ASCII-armored *public* key offers senders an
 // "encrypt" toggle on the contact page (the message is encrypted in their
@@ -28,9 +28,9 @@ export const PGP_FINGERPRINT = "F010 53B8 6FE7 D60A 0A1F B790 B11E 02F1 12FA F49
 export const profile = {
   name: "London C.",
   handle: "Londopy",
-  headline: "I build tools for climbing, medicine, Windows internals, and myself.",
+  headline: "Software for climbing, emergency medicine, Windows, security and amateur radio.",
   summary:
-    "Builder across pre-hospital medicine, Windows internals, climbing physics, and security. Rust and Python, mostly.",
+    "Engineering student writing software for climbing, emergency medicine, Windows, security and amateur radio, mostly in Rust and Python.",
   focus: "OT / XIoT security",
   certifications: [
     "SPRAT Level 1 rope access",

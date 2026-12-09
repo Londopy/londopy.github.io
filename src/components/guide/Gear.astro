@@ -1,0 +1,37 @@
+---
+// A route's rack (languages) and tags. On the home page they are filter
+// buttons; elsewhere they link to the home page with that filter set.
+interface Props {
+  langs: string[];
+  tags?: string[];
+  link?: boolean;
+}
+
+const { langs, tags = [], link = false } = Astro.props;
+const filterHref = (key: string, v: string) => `/?${key}=${encodeURIComponent(v)}#sectors`;
+---
+
+<p class="gear">
+  <span class="grp">
+    <span class="lbl">Rack</span>
+    {langs.map((l) =>
+      link ? (
+        <a class="chip chip-lang" href={filterHref("lang", l)} aria-label={`Routes in ${l}`}>{l}</a>
+      ) : (
+        <button class="chip chip-lang" type="button" data-filter-lang={l} aria-pressed="false" aria-label={`Filter by language ${l}`}>{l}</button>
+      )
+    )}
+  </span>
+  {tags.length > 0 && (
+    <span class="grp">
+      <span class="lbl">Tags</span>
+      {tags.map((t) =>
+        link ? (
+          <a class="chip" href={filterHref("tag", t)} aria-label={`Routes tagged ${t}`}>{t}</a>
+        ) : (
+          <button class="chip" type="button" data-filter-tag={t} aria-pressed="false" aria-label={`Filter by tag ${t}`}>{t}</button>
+        )
+      )}
+    </span>
+  )}
+</p>

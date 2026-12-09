@@ -4,74 +4,80 @@
       "id": "systems",
       "emoji": "🖥️",
       "title": "Systems & Windows internals",
-      "blurb": "Rust tooling that goes under the hood of Windows — injection, hooks, tray daemons."
+      "blurb": "Rust tools for Windows: DLL injection, hooks, tray apps and shell swaps."
     },
     {
       "id": "security",
       "emoji": "🛡️",
       "title": "Security tooling",
-      "blurb": "Assessment tools for authorized use, with the framing to match — and cryptography built up from the RFCs."
+      "blurb": "Assessment tools for authorized use, OT asset inventory, and cryptography written from the RFCs."
+    },
+    {
+      "id": "radio",
+      "emoji": "📻",
+      "title": "Amateur radio",
+      "blurb": "Digital modes and tools for slow radio links, mostly around Winlink and packet. Several haven't been tested on the air yet, and their READMEs say so."
     },
     {
       "id": "medicine",
       "emoji": "🚑",
       "title": "Pre-hospital & clinical medicine",
-      "blurb": "Calculators, decision support, and computational models built from the EMS track."
+      "blurb": "Calculators, decision support and models that came out of EMS work."
     },
     {
       "id": "climbing",
       "emoji": "🧗",
       "title": "Climbing, outdoors & physics",
-      "blurb": "Physics engines and hardware replicas for rope, rock, and retro aerospace."
+      "blurb": "Rope and avalanche tools for climbing and skiing, plus a hardware replica of Apollo rope memory."
     },
     {
       "id": "geospatial",
       "emoji": "🌍",
-      "title": "Geospatial / OSINT",
-      "blurb": "Rust-accelerated geospatial intelligence tooling."
+      "title": "Geospatial, OSINT & ocean data",
+      "blurb": "Terrain and OSINT tooling with a Rust core, and a dashboard of California ocean data."
     },
     {
       "id": "networking",
       "emoji": "🔌",
       "title": "Networking & privacy",
-      "blurb": "Daemons and monitors that keep traffic where it belongs."
+      "blurb": "Daemons and monitors that keep traffic where it should go."
     },
     {
       "id": "devtools",
       "emoji": "🛠️",
       "title": "Dev tooling, libraries & languages",
-      "blurb": "Small, sharp libraries on PyPI — plus a compiler and cross-platform tooling of my own."
+      "blurb": "Small libraries on PyPI, a programming language of my own, and the tooling around it."
     },
     {
       "id": "claude-tooling",
       "emoji": "🧩",
       "title": "Agent tooling",
-      "blurb": "Single-file, stdlib-only tools that make what your coding agent does silently legible — which skills registered, which MCP servers fail and why, which settings file won, and who signed your commits. For Claude Code, Codex, Cursor, Gemini CLI, Copilot and every other Agent Skills host."
+      "blurb": "Single-file, stdlib-only tools that show what your coding agent does without saying so: which skills registered, which MCP servers fail and why, which settings file won, and who signed your commits. They work with Claude Code, Codex, Cursor, Gemini CLI, Copilot and other Agent Skills hosts."
     },
     {
       "id": "ai",
       "emoji": "🤖",
       "title": "AI & computer vision",
-      "blurb": "Real-time vision pipelines and generative experiments."
+      "blurb": "Real-time vision and text generation experiments."
     },
     {
       "id": "games",
       "emoji": "🎮",
       "title": "Consumer & games",
-      "blurb": "Tools for the games I play and the apps I live in — plus a couple of games of my own."
+      "blurb": "Tools for the games and apps I use, and a couple of games of my own."
     },
     {
       "id": "audio",
       "emoji": "🎧",
       "title": "Audio",
-      "blurb": "Desktop tools for hearing gear and tuning."
+      "blurb": "An instrument you play with your hands, and a tool for comparing in-ear monitors."
     }
   ],
   "projects": [
     {
       "cluster": "devtools",
       "name": "nexium",
-      "tagline": "A programming language of my own — compiles to native code through C, with automatic reference counting (no tracing GC) and a machine-checked effect system that says what a function is allowed to do. Self-hosting compiler.",
+      "tagline": "My own programming language. It compiles to native code through C, uses reference counting instead of a tracing GC, and has a checked effect system that says whether a function can allocate, block or panic. The compiler is self-hosting.",
       "language": "Nexium + C",
       "tags": [
         "compiler",
@@ -95,7 +101,7 @@
     {
       "cluster": "devtools",
       "name": "nexium-discord",
-      "tagline": "A Discord bot library for Nexium: the gateway, the REST calls a bot makes, and events to match on. Heartbeats, resumes and rate limits are handled inside; TLS comes from nxtls, or from the system on Windows.",
+      "tagline": "A Discord bot library for Nexium: the gateway, the REST calls a bot needs, and events you match on. It handles heartbeats, resumes and rate limits. TLS comes from nxtls, or from the system on Windows.",
       "language": "Nexium",
       "tags": [
         "discord",
@@ -111,7 +117,7 @@
     {
       "cluster": "audio",
       "name": "gesture-synth",
-      "tagline": "A chord instrument you play with your hands in front of a camera. MediaPipe hand-tracking drives a synth; loop it and watch the harmony. A monorepo spanning Rust/WASM, Svelte + Three.js, a Tauri app, a Zig DSP kernel, and a Gleam service.",
+      "tagline": "A chord instrument you play with your hands in front of a camera. MediaPipe hand tracking drives the synth, a loop pedal layers four tracks, and the harmony is drawn in 3D. Rust/WASM, Svelte and Three.js, a Tauri app, a Zig DSP kernel and a Gleam service.",
       "language": "TypeScript + Rust + Svelte + Gleam + Zig",
       "tags": [
         "mediapipe",
@@ -122,13 +128,13 @@
       "repo": "https://github.com/Londopy/gesture-synth",
       "demo": "https://gesture-synth.onrender.com/",
       "page": "/projects/gesture-synth/",
-      "featured": true,
+      "featured": false,
       "stars": 1
     },
     {
       "cluster": "systems",
       "name": "capture-bypass",
-      "tagline": "DLL-injection tool that bypasses screen-capture protection on Windows 10/11. Multi-crate workspace, egui GUI, Inno installer.",
+      "tagline": "Clears WDA_EXCLUDEFROMCAPTURE by DLL injection, so windows that opted out of screen capture show up again on Windows 10 and 11. Rust workspace, egui GUI, Inno installer.",
       "language": "Rust",
       "tags": [
         "windows",
@@ -144,7 +150,7 @@
     {
       "cluster": "systems",
       "name": "HideDesktopApps",
-      "tagline": "Tray utility to hide desktop icons, taskbar, and windows via hotkeys — for ricing, Wallpaper Engine, and presentations.",
+      "tagline": "Tray app that hides desktop icons, the taskbar and every window on a hotkey. Useful for ricing, Wallpaper Engine, and presentations.",
       "language": "Rust",
       "tags": [
         "windows",
@@ -154,13 +160,13 @@
       "repo": "https://github.com/Londopy/HideDesktopApps",
       "demo": null,
       "page": null,
-      "featured": true,
+      "featured": false,
       "stars": 2
     },
     {
       "cluster": "systems",
       "name": "clipvault",
-      "tagline": "Keyboard-first clipboard-manager daemon: system-wide capture, ring buffer, hotkey overlay.",
+      "tagline": "Keyboard-driven clipboard manager daemon with system-wide capture, a ring buffer and a hotkey overlay.",
       "language": "Rust",
       "tags": [
         "daemon",
@@ -175,7 +181,7 @@
     {
       "cluster": "systems",
       "name": "pc-optimizer",
-      "tagline": "\"PC Optimizer Pro\" — Windows tweak, fan-control, RGB, and debloat suite living in the tray.",
+      "tagline": "Windows tray app for tweaks, fan control, RGB and debloating.",
       "language": "Python",
       "tags": [
         "windows",
@@ -190,7 +196,7 @@
     {
       "cluster": "medicine",
       "name": "drugdose",
-      "tagline": "EMS & clinical drug-dosing calculator — weight-based dosing, 49-drug database, interaction rules.",
+      "tagline": "Weight-based drug dosing for EMS and clinical use, with a 49-drug database and 39 interaction rules.",
       "language": "Python",
       "tags": [
         "ems",
@@ -205,7 +211,7 @@
     {
       "cluster": "medicine",
       "name": "vitalscore",
-      "tagline": "Clinical scoring calculators — severity and triage scores as a clean Python API.",
+      "tagline": "Clinical severity and triage scores as a Python API.",
       "language": "Python",
       "tags": [
         "clinical",
@@ -234,7 +240,7 @@
     {
       "cluster": "medicine",
       "name": "akribia",
-      "tagline": "Computational model of precision-weighted Bayesian inference across autism, ADHD, and PPCS — with a live in-browser demo.",
+      "tagline": "A computational model of precision-weighted Bayesian inference in autism, ADHD and post-concussion syndrome, with a demo that runs in the browser.",
       "language": "Python",
       "tags": [
         "bayesian",
@@ -249,7 +255,7 @@
     {
       "cluster": "medicine",
       "name": "DiresQ",
-      "tagline": "Disaster-response app that tracks the responders, not just the incidents — join a report, check in on a timer, and the accountability board turns red if you go dark. Flask backend, built at Katy Youth Hacks 2026.",
+      "tagline": "Disaster-response app that tracks the people going in, not just the incidents. Join a report, check in on a timer, and your row on the accountability board turns red if you miss one. Flask backend, built at Katy Youth Hacks 2026.",
       "language": "Python",
       "tags": [
         "flask",
@@ -278,7 +284,7 @@
     {
       "cluster": "climbing",
       "name": "ropesim",
-      "tagline": "Models lead-fall dynamics with a damped spring / RK4 integrator in Rust, exposed to Python via PyO3/Maturin. Ships a full Python API, a five-command CLI, and a PySide6 desktop GUI.",
+      "tagline": "Lead-fall simulator: a damped spring integrated with RK4 in Rust, exposed to Python through PyO3. Comes with a Python API, a CLI and a PySide6 desktop app, modelled to UIAA 101 / EN 892.",
       "language": "Rust + Python + C++",
       "tags": [
         "physics",
@@ -295,7 +301,7 @@
     {
       "cluster": "climbing",
       "name": "apollo-rope-memory",
-      "tagline": "Working replica of Apollo-era core rope memory — ferrite toroids, induction read, comparator front-end.",
+      "tagline": "A working replica of Apollo core rope memory: ferrite toroids, induction readout and a comparator front end.",
       "language": "C++",
       "tags": [
         "arduino",
@@ -310,7 +316,7 @@
     {
       "cluster": "geospatial",
       "name": "pygeospy",
-      "tagline": "GEOINT/OSINT library, Rust-accelerated — SAR grids, EXIF, and terrain analysis.",
+      "tagline": "GEOINT and OSINT library with a Rust core: SAR grids, EXIF and terrain analysis.",
       "language": "Python + Rust",
       "tags": [
         "geoint",
@@ -325,7 +331,7 @@
     {
       "cluster": "networking",
       "name": "qbit-killswitch",
-      "tagline": "VPN killswitch daemon for qBittorrent — pauses torrents the instant your public IP changes. Cross-platform tray app.",
+      "tagline": "Watches your public IP every few seconds and pauses qBittorrent when it changes, so torrents stop when the VPN drops. Cross-platform tray daemon.",
       "language": "Rust",
       "tags": [
         "vpn",
@@ -340,7 +346,7 @@
     {
       "cluster": "networking",
       "name": "mullvad-wg-monitor",
-      "tagline": "Benchmarks and monitors Mullvad WireGuard endpoints.",
+      "tagline": "Benchmarks and monitors Mullvad WireGuard servers.",
       "language": "Python",
       "tags": [
         "wireguard",
@@ -354,7 +360,7 @@
     {
       "cluster": "devtools",
       "name": "patchnotes",
-      "tagline": "Parser and tooling for Keep a Changelog changelogs.",
+      "tagline": "Parses, queries and validates Keep a Changelog files in Markdown or YAML, and fails the build when a release note is missing or malformed.",
       "language": "Python",
       "tags": [
         "changelog",
@@ -364,13 +370,13 @@
       "repo": "https://github.com/Londopy/patchnotes",
       "demo": "https://pypi.org/project/patchnotes/",
       "page": null,
-      "featured": true,
+      "featured": false,
       "stars": 11
     },
     {
       "cluster": "devtools",
       "name": "timefuzz",
-      "tagline": "Fuzzy natural-language time parsing that goes past dateparser — resolves phrases like \"end of Q3\" or \"the Tuesday after my birthday\" into datetimes or ranges, each with a confidence score. Rust core, Python API.",
+      "tagline": "Turns phrases like \"end of Q3\" or \"the Tuesday after my birthday\" into a datetime or range, with a confidence score so you know when to ask. Rust core, Python API.",
       "language": "Rust + Python",
       "tags": [
         "nlp",
@@ -381,12 +387,12 @@
       "repo": "https://github.com/Londopy/timefuzz",
       "demo": "https://pypi.org/project/timefuzz/",
       "page": null,
-      "featured": true
+      "featured": false
     },
     {
       "cluster": "ai",
       "name": "Live_Video_Feed_Facial_Recognition",
-      "tagline": "Real-time facial recognition pipeline running on a live webcam or video feed.",
+      "tagline": "Facial recognition on a live webcam or video feed.",
       "language": "Python",
       "tags": [
         "computer-vision",
@@ -400,7 +406,7 @@
     {
       "cluster": "ai",
       "name": "convo-generator",
-      "tagline": "Conversation and dialogue generator.",
+      "tagline": "Generates conversations and dialogue.",
       "language": "Python",
       "tags": [
         "nlp",
@@ -414,7 +420,7 @@
     {
       "cluster": "security",
       "name": "kto",
-      "tagline": "\"Kick Them Out\" v3 — WiFi security-assessment tool with CLI, TUI, and GUI. Authorized use only.",
+      "tagline": "\"Kick Them Out\" v3, a WiFi security assessment tool with a CLI, TUI and GUI. For networks you're authorized to test.",
       "language": "Rust",
       "tags": [
         "wifi",
@@ -429,7 +435,7 @@
     {
       "cluster": "security",
       "name": "deadpoint",
-      "tagline": "Purple-team RNG analysis toolkit — detects predictable randomness (MT19937, LCG, xorshift), recovers the generator's state to prove it, then recommends the fix. Embedded/OT audit framing.",
+      "tagline": "Finds weak random number generators in code, then proves it by recovering MT19937, LCG or xorshift state with Z3 and predicting the next outputs. Ends with the CSPRNG fix. Written with embedded and OT audits in mind.",
       "language": "Python + Rust",
       "tags": [
         "prng",
@@ -445,7 +451,7 @@
     {
       "cluster": "security",
       "name": "nxtls",
-      "tagline": "Cryptography and a TLS 1.3 client written entirely in Nexium — SHA-2 through X.509 chain validation, with no C and no unsafe. Checked against the RFC vectors, Python's cryptography and OpenSSL 3; early, and not yet reviewed by a TLS expert.",
+      "tagline": "Cryptography and a TLS 1.3 client written entirely in Nexium, from SHA-2 up to X.509 chain validation, with no C and no unsafe code. Tested against the RFC vectors, Python's cryptography and OpenSSL 3. Early, and nobody who knows TLS has reviewed it yet.",
       "language": "Nexium + Python",
       "tags": [
         "cryptography",
@@ -461,7 +467,7 @@
     {
       "cluster": "games",
       "name": "ValoTracker",
-      "tagline": "Real-time VALORANT match tracker — 10-player ranks, stats, and encounter history. Reads only 127.0.0.1, no login.",
+      "tagline": "Live VALORANT match tracker with ranks, stats and encounter history for all ten players. It only reads the local client API on 127.0.0.1 and needs no login.",
       "language": "Rust",
       "tags": [
         "valorant",
@@ -475,7 +481,7 @@
     {
       "cluster": "audio",
       "name": "IEM-Tool-rs",
-      "tagline": "Offline desktop tool for reviewing, tuning, and comparing in-ear monitors — Rust core, Tauri app, cross-platform builds. Based on IEM Tool by MyLittlePrimordia.",
+      "tagline": "Offline desktop app for reviewing, tuning and comparing in-ear monitors. Rust core, Tauri UI. Based on IEM Tool by MyLittlePrimordia.",
       "language": "Rust",
       "tags": [
         "audio",
@@ -491,7 +497,7 @@
     {
       "cluster": "climbing",
       "name": "whumpf",
-      "tagline": "Avalanche bulletins projected onto the real mountain in 3D. Slope, aspect, and elevation are packed into RGBA tiles and filtered in a GLSL shader, so a whole range recomputes as you drag a slider. Sentinel-2 / LiDAR, CesiumJS.",
+      "tagline": "Projects avalanche bulletins onto the real terrain in 3D. Slope, aspect and elevation are packed into RGBA tiles and filtered in a GLSL shader, so the whole range updates as you drag the danger slider. Sentinel-2 and LiDAR data, CesiumJS.",
       "language": "TypeScript + Python + Rust",
       "tags": [
         "avalanche",
@@ -508,7 +514,7 @@
     {
       "cluster": "devtools",
       "name": "filekind",
-      "tagline": "Make a custom file extension a real, recognised file type — on Windows, Linux and macOS — from one declarative spec. Generates the registry tree, freedesktop MIME XML, macOS UTI plist, icons in three formats, and the install/remove scripts. Rust core, Tauri app + CLI.",
+      "tagline": "Turns a custom file extension into a registered file type on Windows, Linux and macOS from one spec file. It generates the registry entries, freedesktop MIME XML, macOS UTI plist, icons, and install and uninstall scripts. Rust core with a Tauri app and a CLI.",
       "language": "Rust",
       "tags": [
         "file-types",
@@ -519,13 +525,13 @@
       "repo": "https://github.com/Londopy/filekind",
       "demo": null,
       "page": "/projects/filekind/",
-      "featured": true,
+      "featured": false,
       "stars": 3
     },
     {
       "cluster": "networking",
       "name": "beam",
-      "tagline": "Send files and text between devices, browser to browser, by scanning a QR code. A direct WebRTC connection — no accounts, no uploads, no server of your own. A handful of static files on GitHub Pages.",
+      "tagline": "Send files and text between two browsers by scanning a QR code. It's a direct WebRTC connection with no accounts, no uploads and no server of your own, just static files on GitHub Pages.",
       "language": "JavaScript",
       "tags": [
         "webrtc",
@@ -541,7 +547,7 @@
     {
       "cluster": "claude-tooling",
       "name": "agent-skills",
-      "tagline": "The whole rollcall family in one install — skill-rollcall, mcp-rollcall, settings-effective, git-attribution — for Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode and every other Agent Skills host. Each stays synced from its own upstream repo, pinned and drift-checked in CI.",
+      "tagline": "skill-rollcall, mcp-rollcall, settings-effective and git-attribution in one install, for Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode and other Agent Skills hosts. Each is synced from its own repo, pinned, and checked for drift in CI.",
       "language": "Python",
       "tags": [
         "agent-skills",
@@ -559,7 +565,7 @@
     {
       "cluster": "claude-tooling",
       "name": "skill-rollcall",
-      "tagline": "Roll call of your agent's skills — who is here, who is new, who is never going to show up, and why — for the host you're in or all of them. Rebuilds each host's skill index from disk with the reasons attached, then repairs, lints, or audits. Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode.",
+      "tagline": "Lists your agent's skills: which registered, which are new, and which will never load and why. It rebuilds each host's skill index from disk, then repairs, lints or audits it. Works with Claude Code, Codex, Cursor, Gemini CLI, Copilot and OpenCode.",
       "language": "Python",
       "tags": [
         "claude-code",
@@ -577,7 +583,7 @@
     {
       "cluster": "claude-tooling",
       "name": "mcp-rollcall",
-      "tagline": "Roll call of your MCP servers across every agent's config — Claude Code, Codex config.toml, Cursor, Gemini CLI, Copilot, VS Code, Windsurf, OpenCode — which will fail to connect and exactly why (bad paths, unset env, dead ports, the server’s own stderr), and what each one costs you in tools and context.",
+      "tagline": "Checks the MCP servers in every agent's config (Claude Code, Codex, Cursor, Gemini CLI, Copilot, VS Code, Windsurf, OpenCode) and tells you which will fail to connect and why: bad paths, unset variables, dead ports, or the server's own stderr. It also shows what each one costs in tools and context.",
       "language": "Python",
       "tags": [
         "claude-code",
@@ -595,7 +601,7 @@
     {
       "cluster": "claude-tooling",
       "name": "settings-effective",
-      "tagline": "The Claude Code settings actually in effect — every key, which of the six settings files decided it, and why the value you set is not applying. Runs from any agent and says which one.",
+      "tagline": "Shows the Claude Code settings that are in effect, which of the six settings files set each key, and why a value you set isn't applying.",
       "language": "Python",
       "tags": [
         "claude-code",
@@ -611,7 +617,7 @@
     {
       "cluster": "claude-tooling",
       "name": "git-attribution",
-      "tagline": "Find and remove AI co-author attribution from your git history — whether Claude Code, Codex or Copilot is still adding it and where that switch lives, which commits carry it, scrub them, and block it going forward.",
+      "tagline": "Finds and removes AI co-author lines in your git history: which tool is still adding them and where to turn that off, which commits have them, and a hook to stop new ones.",
       "language": "Python",
       "tags": [
         "claude-code",
@@ -629,7 +635,7 @@
     {
       "cluster": "games",
       "name": "statusmith",
-      "tagline": "Write your own Discord Rich Presence from the tray — details, images, timers, party size and buttons, with saved presets, live variables and rotation. Talks to Discord’s local RPC pipe the way a game does, so it never sees your account token. Tauri 2, cross-platform, ships a Nexium SDK.",
+      "tagline": "Set your own Discord Rich Presence from the tray: details, images, timers, party size and buttons, with presets, live variables and rotation. It talks to Discord's local RPC pipe like a game does, so it never touches your account token. Tauri 2, with a Nexium SDK.",
       "language": "JavaScript + Rust + Nexium + Python",
       "tags": [
         "discord",
@@ -641,13 +647,13 @@
       "repo": "https://github.com/Londopy/statusmith",
       "demo": null,
       "page": "/projects/statusmith/",
-      "featured": true,
+      "featured": false,
       "stars": 1
     },
     {
       "cluster": "games",
       "name": "point-of-origin",
-      "tagline": "A side-scrolling platformer where the puzzle is the ground. Your lantern shows only the ghost of what grew here, so you run the ruins to learn its shape — then find the cell it started from, plant a seed, and grow it back. A reverse cellular automaton, with an Odin simulation DLL, Nexium tooling and Unity 6. Built for CPGD’s World’s First Game Jam (theme: ORIGIN).",
+      "tagline": "A side-scrolling platformer where the level is the puzzle. Your lantern shows the ghost of what grew in the ruins; learn its shape, find the cell it started from, and plant a seed to grow it back. A reverse cellular automaton in an Odin DLL, with Nexium tooling and Unity 6. Made for a game jam on the theme ORIGIN.",
       "language": "C# + Nexium + Odin + Python",
       "tags": [
         "game-jam",
@@ -658,13 +664,13 @@
       "repo": "https://github.com/Londopy/point-of-origin",
       "demo": "https://londopy.itch.io/point-of-origin",
       "page": "/projects/point-of-origin/",
-      "featured": true,
+      "featured": false,
       "stars": 1
     },
     {
       "cluster": "games",
       "name": "the-long-fork",
-      "tagline": "A repo whose only purpose is to be forked, one link at a time, as deep as it'll go. Every fork appends one hash-chained line and may set one cell of a shared 64×32 canvas; a GitHub Action walks the fork tree twice a day and publishes the chain.",
+      "tagline": "A repo meant to be forked one link at a time, as deep as it goes. Each fork adds one hash-chained line and can set one cell of a shared 64x32 canvas. A GitHub Action walks the fork tree twice a day and publishes the chain.",
       "language": "Python",
       "tags": [
         "social-experiment",
@@ -682,6 +688,171 @@
           "url": "https://londo.me/the-long-fork/tip/"
         }
       ]
+    },
+    {
+      "cluster": "systems",
+      "name": "EraSwitch",
+      "tagline": "Switches Windows 11 to a Windows XP or Vista look and back with one click or Ctrl+Alt+E, using RetroBar, Open-Shell, wallpapers and sounds. A snapshot puts the stock setup back. Installable through Scoop.",
+      "language": "Rust",
+      "tags": [
+        "windows",
+        "retro-ui",
+        "tray"
+      ],
+      "repo": "https://github.com/Londopy/EraSwitch",
+      "demo": null,
+      "page": "/projects/EraSwitch/",
+      "featured": false
+    },
+    {
+      "cluster": "devtools",
+      "name": "canopy",
+      "tagline": "A desktop app for Overleaf, on overleaf.com or a self-hosted server. It wraps the real editor and adds folder sync, local LaTeX compiles with a PDF preview, git snapshots and Zotero citations. Windows, macOS and Linux. Early.",
+      "language": "Rust + TypeScript",
+      "tags": [
+        "overleaf",
+        "latex",
+        "tauri"
+      ],
+      "repo": "https://github.com/Londopy/canopy",
+      "demo": null,
+      "page": "/projects/canopy/",
+      "featured": false
+    },
+    {
+      "cluster": "security",
+      "name": "otinv",
+      "tagline": "Reads Zeek logs or a pcap from a small water or power utility's control network and writes an asset inventory, a one-page list of what to fix first, and an appendix. It never sends a packet to the network it describes.",
+      "language": "Rust",
+      "tags": [
+        "ot-security",
+        "ics",
+        "zeek"
+      ],
+      "repo": "https://github.com/Londopy/otinv",
+      "demo": null,
+      "page": "/projects/otinv/",
+      "featured": true
+    },
+    {
+      "cluster": "geospatial",
+      "name": "el-nino-dashboard",
+      "tagline": "A dashboard of El Niño conditions along the California coast, built with Observable Framework. A Python script builds the anomaly archive from the CCE1 and CCE2 moorings.",
+      "language": "JavaScript + Python",
+      "tags": [
+        "climate",
+        "oceanography",
+        "data-viz"
+      ],
+      "repo": "https://github.com/Londopy/el-nino-dashboard",
+      "demo": null,
+      "page": "/projects/el-nino-dashboard/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "netcast",
+      "tagline": "Sends one Winlink message to every station on a packet or HF net at once using RaptorQ fountain codes, with status rounds and repair symbols. Stations decode it straight into their Pat inbox. Works with Direwolf and ardopcf; untested on a real radio link so far.",
+      "language": "Rust",
+      "tags": [
+        "winlink",
+        "packet-radio",
+        "fountain-codes"
+      ],
+      "repo": "https://github.com/Londopy/netcast",
+      "demo": null,
+      "page": "/projects/netcast/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "b2trace",
+      "tagline": "A passive proxy between Pat and a VARA, ARDOP or AGWPE modem that logs one JSON line per Winlink session: airtime, turnarounds and retries.",
+      "language": "Go",
+      "tags": [
+        "winlink",
+        "b2f",
+        "protocol-analysis"
+      ],
+      "repo": "https://github.com/Londopy/b2trace",
+      "demo": null,
+      "page": "/projects/b2trace/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "gossipmesh",
+      "tagline": "Network-coded gossip for packet radio: a protocol, a simulator, and a node that talks KISS to Direwolf or soundmodem. Not used on the air yet.",
+      "language": "Python",
+      "tags": [
+        "packet-radio",
+        "network-coding",
+        "mesh"
+      ],
+      "repo": "https://github.com/Londopy/gossipmesh",
+      "demo": "https://pypi.org/project/gossipmesh/",
+      "page": "/projects/gossipmesh/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "hamzip",
+      "tagline": "Compresses short radio messages with a small language model both stations share, using integer arithmetic so both sides decode the same. Outputs binary or one base64 line for VARA, ARDOP, packet or FreeDATA.",
+      "language": "Rust + Python",
+      "tags": [
+        "text-compression",
+        "winlink",
+        "language-model"
+      ],
+      "repo": "https://github.com/Londopy/hamzip",
+      "demo": null,
+      "page": "/projects/hamzip/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "ofm",
+      "tagline": "An open sound card modem for FM radios with a VARA FM compatible interface, so Pat connects to it without changes. It uses its own OFDM waveform, so it only talks to other ofm stations. Early, and not tested on the air yet.",
+      "language": "Rust",
+      "tags": [
+        "sound-card-modem",
+        "ofdm",
+        "vara"
+      ],
+      "repo": "https://github.com/Londopy/ofm",
+      "demo": null,
+      "page": "/projects/ofm/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "sitemon",
+      "tagline": "A Raspberry Pi agent for each repeater site that watches power, temperature, humidity, the door, AllStar and AREDN, plus a hub that checks signed events, sends alerts and shows a dashboard. Hasn't run at a real site yet.",
+      "language": "Python",
+      "tags": [
+        "repeater",
+        "allstarlink",
+        "aredn"
+      ],
+      "repo": "https://github.com/Londopy/sitemon",
+      "demo": "https://pypi.org/project/sitemon/",
+      "page": "/projects/sitemon/",
+      "featured": false
+    },
+    {
+      "cluster": "radio",
+      "name": "wsprpool",
+      "tagline": "Records 20 m WSPR from several KiwiSDRs at once, lines them up by GPS time and adds their soft decisions before decoding, so it can pull out signals no single receiver hears.",
+      "language": "Python",
+      "tags": [
+        "wspr",
+        "kiwisdr",
+        "sdr"
+      ],
+      "repo": "https://github.com/Londopy/wsprpool",
+      "demo": "https://pypi.org/project/wsprpool/",
+      "page": "/projects/wsprpool/",
+      "featured": false
     }
   ],
   "inProgress": [

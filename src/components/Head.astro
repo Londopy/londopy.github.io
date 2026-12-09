@@ -1,0 +1,36 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  jsonLd?: unknown;
+  canonicalPath?: string;
+  themeLight: string;
+  themeDark: string;
+}
+
+const { title, description, ogImage: ogImagePath, jsonLd, canonicalPath, themeLight, themeDark } = Astro.props;
+const ogImage = new URL(ogImagePath ?? "/og-image.png", Astro.site);
+const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content="Londopy" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="canonical" href={canonical} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content={themeLight} />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeDark} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+<script data-goatcounter="https://londopy.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

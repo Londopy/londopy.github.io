@@ -1,4 +1,4 @@
-// Build-time GitHub metadata fetch. Pulls live star counts and last-push dates
+// Build-time GitHub metadata fetch. Pulls live stars, creation and push dates
 // for all of @Londopy's repos (plus any external/collaborator repos) in as few
 // calls as possible, and memoizes them for the build. Falls back silently if
 // the API is unreachable or rate-limited, so the build never breaks — cards
@@ -18,18 +18,22 @@ export async function getMetaMap() {
     // Optional: set GITHUB_TOKEN in CI for a higher rate limit (not required).
     if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-    const res = await fetch(
-      "https://api.github.com/users/Londopy/repos?per_page=100&type=owner",
-      { headers }
-    );
-    if (res.ok) {
+    // 100 is the most per page, and there are more repos than that
+    for (let page = 1; ; page++) {
+      const res = await fetch(
+        `https://api.github.com/users/Londopy/repos?per_page=100&type=owner&page=${page}`,
+        { headers }
+      );
+      if (!res.ok) break;
       const repos = await res.json();
       for (const r of repos) {
         map[r.name.toLowerCase()] = {
           stars: r.stargazers_count ?? 0,
           pushed: r.pushed_at ?? null,
+          created: r.created_at ?? null,
         };
       }
+      if (repos.length < 100) break;
     }
 
     // External / collaborator repos, one call each.
@@ -41,6 +45,7 @@ export async function getMetaMap() {
           map[j.name.toLowerCase()] = {
             stars: j.stargazers_count ?? 0,
             pushed: j.pushed_at ?? null,
+            created: j.created_at ?? null,
           };
         }
       } catch {
@@ -54,13 +59,14 @@ export async function getMetaMap() {
   return map;
 }
 
-// Merge live star + pushed data into a project (live wins; JSON values are the
-// fallback). `pushed` is an ISO date string or null.
+// Merge live star + date data into a project (live wins; JSON values are the
+// fallback). `pushed` and `created` are ISO date strings or null.
 export function withMeta(project, metaMap) {
   const m = metaMap[project.name.toLowerCase()] || {};
   return {
     ...project,
     stars: m.stars ?? project.stars ?? 0,
     pushed: m.pushed ?? project.pushed ?? null,
+    created: m.created ?? project.created ?? null,
   };
 }

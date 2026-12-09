@@ -1,0 +1,27 @@
+---
+import { profile } from "../../data/profile.js";
+
+interface Props {
+  // the same page in the field edition
+  field: string;
+}
+
+const { field } = Astro.props;
+const { discord, irc } = profile.contact;
+---
+
+<footer class="wrap">
+  <div class="foot">
+    <p class="who">{profile.name} ({profile.handle})</p>
+    <nav aria-label="Footer">
+      <a href="/routes/">Routes</a>
+      <a href="/key/">Key</a>
+      <a href={profile.links.github}>GitHub</a>
+      <a href="/blog/">Blog</a>
+      <a href="/api/">API</a>
+      <a href="/pgp.asc">PGP key</a>
+    </nav>
+    <p>Discord <code>{discord}</code>, IRC <code>{irc.nick}</code> on {irc.network}</p>
+    <p class="edition"><a href={field}>Field edition</a></p>
+  </div>
+</footer>

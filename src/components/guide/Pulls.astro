@@ -1,0 +1,73 @@
+---
+interface Pull {
+  repo: string;
+  number: number;
+  title: string;
+  state: string;
+  url: string;
+  repoStars?: number;
+}
+
+interface Props {
+  pulls: Pull[];
+  stats: { count: number; merged: number };
+}
+
+const { pulls, stats } = Astro.props;
+
+// 1400 -> 1.4k, 104477 -> 104k
+function short(n: number) {
+  if (n < 1000) return String(n);
+  const k = n / 1000;
+  return (k >= 10 ? Math.round(k) : k.toFixed(1)) + "k";
+}
+
+const merged = pulls.filter((p) => p.state === "merged");
+const rest = pulls.filter((p) => p.state !== "merged");
+
+// the tail's label counts what's in it: README, docs and link fixes vs the rest
+const isDocFix = (t: string) => /\b(typos?|readme|docs?|links?|dead|broken|page)\b/i.test(t);
+const restDocs = rest.filter((p) => isDocFix(p.title)).length;
+const restOther = rest.length - restDocs;
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const stateName = (s: string) => s[0].toUpperCase() + s.slice(1);
+const meta = (p: Pull) =>
+  `${stateName(p.state)}, #${p.number}${p.repoStars ? `, ${short(p.repoStars)} stars` : ""}`;
+---
+
+<section class="pulls" id="contributions" aria-labelledby="pulls-h" data-runhead="Pull requests">
+  <h2 class="band-h" id="pulls-h">Pull requests to other projects</h2>
+  <p class="band-p">
+    Fixes I've sent to projects I use. Most are small doc and dead-link fixes, a few are code changes.
+  </p>
+  <p class="pr-stats"><b>{stats.count}</b> pull requests, <b>{stats.merged}</b> merged</p>
+  <ul class="pr-table">
+    {merged.map((p) => (
+      <li class="pr-row">
+        <a href={p.url}>
+          <span class="pr-repo">{p.repo}</span>
+          <span class="pr-title">{p.title}</span>
+          <span class="pr-meta">{meta(p)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {rest.length > 0 && (
+    <details class="pr-more">
+      <summary>
+        Plus {rest.length} more, open or closed: {count(restDocs, "README or docs fix", "README & docs fixes")}{restOther > 0 && `, ${count(restOther, "code change or package listing", "code changes & package listings")}`}
+      </summary>
+      <ul class="pr-table">
+        {rest.map((p) => (
+          <li class="pr-row">
+            <a href={p.url}>
+              <span class="pr-repo">{p.repo}</span>
+              <span class="pr-title">{p.title}</span>
+              <span class="pr-meta">{meta(p)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+</section>

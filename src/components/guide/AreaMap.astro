@@ -1,0 +1,19 @@
+---
+import { areaMap } from "./topo.js";
+import type { Sector } from "./routes.js";
+
+interface Props {
+  sectors: Sector[];
+}
+
+const { sectors } = Astro.props;
+const { svg, width, height } = areaMap(sectors);
+---
+
+<nav class="area" aria-labelledby="area-h">
+  <div class="area-head">
+    <h2 id="area-h">Area map</h2>
+    <p>One cliff per sector, longer for more routes. Pick one to go to it.</p>
+  </div>
+  <svg viewBox={`0 0 ${width} ${height}`} set:html={svg} />
+</nav>

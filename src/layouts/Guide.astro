@@ -1,0 +1,85 @@
+---
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/atkinson-hyperlegible/400.css";
+import "@fontsource/atkinson-hyperlegible/400-italic.css";
+import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource/courier-prime/400.css";
+import "../styles/guide.css";
+import Head from "../components/Head.astro";
+import RunningHead from "../components/guide/RunningHead.astro";
+import Masthead from "../components/guide/Masthead.astro";
+import Footer from "../components/guide/Footer.astro";
+import Palette from "../components/guide/Palette.astro";
+import Reticle from "../components/guide/Reticle.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  jsonLd?: unknown;
+  // left of the running head: the section or sector
+  section: string;
+  // right of the running head: the page's place in the book
+  place?: string;
+  current?: "routes" | "key" | "resume" | "about" | "now" | "contact";
+  // the same page in the field edition, when it isn't /field + this path
+  field?: string;
+}
+
+const { title, description, ogImage, jsonLd, section, place = "London C.", current, field } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head
+      title={title}
+      description={description}
+      ogImage={ogImage}
+      jsonLd={jsonLd}
+      themeLight="#f7f7f4"
+      themeDark="#15171a"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <RunningHead section={section} place={place} />
+    <header class="wrap">
+      <Masthead current={current} />
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer field={field ?? `/field${Astro.url.pathname}`} />
+    <Palette />
+    <Reticle />
+    <p class="sr" role="status" id="copy-note"></p>
+  </body>
+</html>
+
+<script>
+  import { wireCopy } from "../scripts/catalog.js";
+
+  const note = document.getElementById("copy-note")!;
+  const timers = new WeakMap<HTMLElement, number>();
+
+  // the copy button says what happened for a moment, and so does a live region
+  function show(el: Element, label: string, message: string) {
+    note.textContent = message;
+    const text = el.querySelector<HTMLElement>(".copy-label");
+    if (!text) return;
+    text.dataset.label ??= text.textContent ?? "";
+    text.textContent = label;
+    clearTimeout(timers.get(text));
+    timers.set(text, window.setTimeout(() => (text.textContent = text.dataset.label!), 1400));
+  }
+
+  document.addEventListener("copied", (e) => show(e.target as Element, "Copied", "Copied to the clipboard."));
+  document.addEventListener("copy-failed", (e) =>
+    show(e.target as Element, "Selected", "Couldn't copy. The text is selected, so press Ctrl+C or Cmd+C.")
+  );
+  wireCopy();
+</script>

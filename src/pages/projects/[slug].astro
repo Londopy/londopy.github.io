@@ -1,60 +1,203 @@
 ---
-import ProjectDoc from "../../layouts/ProjectDoc.astro";
-import data from "../../data/projects.json";
+import Guide from "../../layouts/Guide.astro";
+import Gear from "../../components/guide/Gear.astro";
+import Install from "../../components/guide/Install.astro";
+import RouteLinks from "../../components/guide/RouteLinks.astro";
+import { getGuide, fmtDate, awardText, plural } from "../../components/guide/routes.js";
+import { glyph } from "../../components/guide/topo.js";
 import { projectDocs } from "../../data/projectDocs.js";
-import { getMetaMap, withMeta } from "../../lib/stars.js";
+import data from "../../data/projects.json";
 
 export function getStaticPaths() {
-  return data.projects.map((p) => ({
-    params: { slug: p.name },
-    props: { project: p },
-  }));
+  return data.projects.map((p) => ({ params: { slug: p.name } }));
 }
 
-const metaMap = await getMetaMap();
-const project = withMeta(Astro.props.project, metaMap);
-const isPypi = !!project.demo && project.demo.includes("pypi.org");
-const pip = isPypi ? project.demo.split("/project/")[1]?.replace(/\/+$/, "") : null;
-const body = projectDocs[project.name];
+const { routes } = await getGuide();
+const i = routes.findIndex((r) => r.name === Astro.params.slug);
+const r = routes[i];
+const prev = routes[i - 1];
+const next = routes[i + 1];
+const p = r.p;
+const body = projectDocs[p.name];
+const isPypi = Boolean(p.demo?.includes("pypi.org"));
+const fa = fmtDate(p.created);
+const pushed = fmtDate(p.pushed);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  name: p.name,
+  description: p.tagline,
+  codeRepository: p.repo,
+  programmingLanguage: r.langs,
+  url: new URL(r.href, Astro.site).href,
+  author: {
+    "@type": "Person",
+    name: "London C.",
+    alternateName: "Londopy",
+    url: "https://github.com/Londopy",
+  },
+  ...(p.award ? { award: awardText(p.award) } : {}),
+};
 ---
 
-<ProjectDoc
-  name={project.name}
-  tagline={project.tagline}
-  language={project.language}
-  repo={project.repo}
-  demo={project.demo}
-  docsUrl={project.docsUrl}
-  links={project.links}
-  pip={pip}
-  stars={project.stars}
-  award={project.award}
+<Guide
+  title={`${p.name} | London C.`}
+  description={p.tagline}
+  ogImage={`/og/${p.name}.png`}
+  jsonLd={jsonLd}
+  section={r.sector.title}
+  place={`Route ${r.n} of ${routes.length}`}
 >
-  {body ? (
-    <Fragment set:html={body} />
-  ) : (
-    <Fragment>
-      <h2><span class="hash">##</span> Overview</h2>
-      <p>{project.tagline}</p>
+  <article class="wrap entry">
+    <header class="e-head">
+      <span class:list={["num", "e-num", `c-${r.color}`]} aria-hidden="true">{r.n}</span>
+      <div>
+        <h1 class="e-name"><span class="sr">Route {r.n}, </span>{p.name}</h1>
+        <p class="e-where">
+          {r.headline ? `Main wall, route ${r.n}, in ` : `Route ${r.n}, in `}<a href={`/#${r.sector.id}`}>{r.sector.title}</a>
+        </p>
+      </div>
+    </header>
 
-      <h2><span class="hash">##</span> At a glance</h2>
-      <ul>
-        <li><strong>Language:</strong> {project.language}</li>
-        <li><strong>Tags:</strong> {project.tags.map((t) => `#${t}`).join("  ·  ")}</li>
-        {pip && (
-          <li><strong>Install:</strong> <code>pip install {pip}</code></li>
+    <div class="e-grid">
+      <div class="e-main">
+        <p class="e-tagline">{p.tagline}</p>
+        {p.award && (
+          <p class="e-award">
+            {awardText(p.award)}{p.award.url && <Fragment>. <a href={p.award.url}>Watch the closing ceremony</a></Fragment>}
+          </p>
         )}
-      </ul>
+        <dl class="facts">
+          {fa && <div><dt>FA</dt><dd>{fa}</dd></div>}
+          {pushed && <div><dt>Last push</dt><dd>{pushed}</dd></div>}
+          <div><dt>Stars</dt><dd>{p.stars ?? 0}</dd></div>
+        </dl>
+        <Gear langs={r.langs} tags={r.tags} link />
+        {r.pip && <div class="e-install"><Install cmd={`pip install ${r.pip}`} /></div>}
+        <RouteLinks p={p} />
 
-      <h2><span class="hash">##</span> Full docs</h2>
-      <p>
-        The complete documentation, usage, and examples for {project.name} live
-        in the <a href={project.repo}>README on GitHub »</a>{
-          project.demo && !isPypi && (
-            <Fragment> — or try the <a href={project.demo}>live demo</a></Fragment>
-          )
-        }.
-      </p>
-    </Fragment>
-  )}
-</ProjectDoc>
+        <div class="prose e-body">
+          {body ? (
+            <Fragment set:html={body} />
+          ) : (
+            <Fragment>
+              <h2>At a glance</h2>
+              <ul>
+                <li><strong>Language:</strong> {p.language}</li>
+                <li><strong>Tags:</strong> {r.tags.join(", ")}</li>
+                {r.pip && <li><strong>Install:</strong> <code>pip install {r.pip}</code></li>}
+              </ul>
+              <h2>Docs</h2>
+              <p>
+                Usage and examples are in the <a href={p.repo}>README on GitHub</a>{p.demo && !isPypi && (
+                  <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
+                )}.
+              </p>
+            </Fragment>
+          )}
+        </div>
+      </div>
+
+      <aside class="e-side" aria-labelledby="e-sector-h">
+        <svg class="glyph topo has-cur e-topo" viewBox="0 0 120 90" aria-hidden="true" set:html={glyph(r.sector, r.n)} />
+        <h2 class="e-side-h" id="e-sector-h">{r.sector.title}</h2>
+        <p class="e-side-n">{plural(r.sector.routes.length, "route")}</p>
+        <ol class="e-list">
+          {r.sector.routes.map((x) => (
+            <li class:list={[`c-${x.color}`]} data-hot={`${r.sector.id}:${x.n}`}>
+              <span class="num" aria-hidden="true">{x.n}</span>
+              <a href={x.href} aria-current={x === r ? "page" : undefined}><span class="sr">Route {x.n}, </span>{x.name}</a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+
+    <nav class="e-pn" aria-label="Neighbouring routes">
+      {prev && (
+        <a class="e-prev" href={prev.href} rel="prev">
+          <span class="pn-l">Previous route</span>
+          <span class="pn-r"><span class:list={["num", `c-${prev.color}`]} aria-hidden="true">{prev.n}</span>{prev.name}</span>
+        </a>
+      )}
+      {next && (
+        <a class="e-next" href={next.href} rel="next">
+          <span class="pn-l">Next route</span>
+          <span class="pn-r"><span class:list={["num", `c-${next.color}`]} aria-hidden="true">{next.n}</span>{next.name}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</Guide>
+
+<style>
+  .entry { padding-block: 36px 56px; }
+
+  .e-head { display: flex; align-items: flex-start; gap: 16px; }
+  .e-num { width: 52px; height: 52px; margin-top: 4px; border-width: 3px; font-size: 1.75rem; }
+  .e-name {
+    margin: 0;
+    font: 700 clamp(2.5rem, 1.8rem + 3vw, 4.25rem)/.95 var(--display);
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+  }
+  .e-where { margin: 8px 0 0; font: 600 1.25rem/1.3 var(--display); letter-spacing: .01em; color: var(--ink-2); }
+  .e-where a { color: var(--ink); }
+
+  .e-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 28px; }
+  @media (min-width: 1000px) {
+    .e-grid { grid-template-columns: minmax(0, 46rem) minmax(240px, 300px); justify-content: space-between; gap: 64px; }
+    .e-side { position: sticky; top: calc(var(--rh) + 24px); align-self: start; }
+  }
+
+  .e-tagline { margin: 0; max-width: 62ch; font-size: clamp(1.1875rem, 1.06rem + .4vw, 1.375rem); line-height: 1.45; }
+  .e-award { margin: 12px 0 0; font-style: italic; }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 24px 0 18px;
+    border-block: 2px solid var(--ink);
+  }
+  .facts div { padding: 10px 28px 10px 0; margin-right: 28px; border-right: 1px solid var(--rule); }
+  .facts div:last-child { border-right: 0; margin-right: 0; }
+  .facts dt { font: 600 .9375rem/1 var(--display); letter-spacing: .02em; color: var(--ink-2); }
+  .facts dd { margin: 4px 0 0; font: 700 1.375rem/1.3 var(--display); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 559px) {
+    .facts div { padding-right: 14px; margin-right: 14px; }
+    .facts dd { font-size: 1.1875rem; }
+  }
+
+  .e-install { max-width: 28rem; margin-top: 14px; }
+  .e-main > :global(.links) { margin-top: 14px; font-size: 1.0625rem; }
+
+  .e-body { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--rule); }
+
+  .e-topo { width: 100%; max-width: 300px; height: auto; aspect-ratio: 4 / 3; }
+  .e-side-h { margin: 14px 0 0; font: 700 1.5rem/1.1 var(--display); }
+  .e-side-n { margin: 4px 0 0; font-size: .875rem; color: var(--ink-2); }
+  .e-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+  .e-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+  .e-list li:global(.is-hot) { background: var(--paper-2); }
+  .e-list .num { width: 26px; height: 26px; font-size: .875rem; }
+  .e-list a { display: inline-flex; align-items: center; min-height: 32px; font: 700 1.125rem/1.3 var(--display); text-decoration: none; overflow-wrap: anywhere; }
+  .e-list a:hover { text-decoration: underline; text-decoration-color: var(--red); }
+  .e-list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
+
+  .e-pn {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 0 32px;
+    margin-top: 56px;
+    border-top: 2px solid var(--ink);
+  }
+  .e-pn a { display: block; padding: 14px 0; text-decoration: none; }
+  .e-next { text-align: right; }
+  .pn-l { display: block; font-size: .875rem; color: var(--ink-2); }
+  .pn-r { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font: 700 1.5rem/1.1 var(--display); overflow-wrap: anywhere; }
+  .e-pn a:hover .pn-r { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+  .e-next:only-child { grid-column: -2; }
+</style>

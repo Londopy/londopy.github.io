@@ -1,0 +1,93 @@
+---
+import { getGuide, paletteIndex } from "./routes.js";
+
+const { routes } = await getGuide();
+const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
+---
+
+<div class="pal" id="palette" role="dialog" aria-modal="true" aria-labelledby="pal-h" hidden>
+  <div class="pal-backdrop" data-palette-close></div>
+  <div class="pal-box">
+    <div class="pal-top">
+      <h2 id="pal-h">Route index</h2>
+      <button class="pal-close" type="button" data-palette-close>Close <kbd>Esc</kbd></button>
+    </div>
+    <label class="sr" for="pal-q">Find a route or a page</label>
+    <input class="pal-q" id="pal-q" type="text" autocomplete="off" spellcheck="false" placeholder="Route, language, tag or page" />
+    <ul class="pal-list" id="pal-list" aria-label="Routes and pages"></ul>
+    <p class="pal-note" id="pal-note" hidden></p>
+    <p class="sr" role="status" id="pal-status"></p>
+    <p class="pal-foot">
+      Arrow keys move. <kbd>Enter</kbd> opens, <kbd>Ctrl</kbd> + <kbd>Enter</kbd> opens in a new tab, <kbd>Esc</kbd> closes.
+    </p>
+  </div>
+  <script type="application/json" id="pal-routes" set:html={index} />
+</div>
+
+<script>
+  import { createPalette } from "../../scripts/palette.js";
+
+  type Item = { kind: "page" | "project" | "domain" | "post"; title: string; subtitle: string; path: string };
+
+  const note = document.getElementById("pal-note")!;
+  const status = document.getElementById("pal-status")!;
+  const routes: Record<string, [number, string, string]> = JSON.parse(
+    document.getElementById("pal-routes")!.textContent || "{}"
+  );
+  const WHERE = { page: "Page", domain: "Sector", post: "Blog post", project: "" };
+
+  function el(tag: string, cls: string, ...kids: (Node | string)[]) {
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.append(...kids);
+    return e;
+  }
+
+  // the title with the matched letters underlined, runs of them in one span
+  function title(text: string, hits: number[]) {
+    const out = el("span", "pal-name");
+    const hit = new Set(hits);
+    let run = "";
+    let inHit = false;
+    const flush = () => {
+      if (run) out.append(inHit ? el("span", "hit", run) : run);
+      run = "";
+    };
+    [...text].forEach((ch, i) => {
+      if (hit.has(i) !== inHit) {
+        flush();
+        inHit = !inHit;
+      }
+      run += ch;
+    });
+    flush();
+    return out;
+  }
+
+  function renderItem(item: Item, { hits }: { active: boolean; hits: number[] }) {
+    const r = item.kind === "project" ? routes[item.title] : undefined;
+    const li = el("li", r ? `pal-opt c-${r[1]}` : "pal-opt");
+    const mark = r ? el("span", "num", el("span", "sr", "Route "), String(r[0])) : el("span", "pal-mark");
+    if (!r) mark.setAttribute("aria-hidden", "true");
+    const lead = el("span", "pal-lead");
+    lead.setAttribute("aria-hidden", "true");
+    li.append(mark, title(item.title, hits), lead, el("span", "pal-where", r ? r[2] : WHERE[item.kind]));
+    if (item.subtitle) li.append(el("span", "pal-desc", item.subtitle));
+    return li;
+  }
+
+  function onStatus({ loading, query, count }: { loading: boolean; query: string; count: number }) {
+    note.hidden = !loading && count > 0;
+    if (loading) note.textContent = "Loading the route index.";
+    else if (!count) note.textContent = `No route or page matches "${query}".`;
+    status.textContent = loading ? "" : count ? `${count} result${count === 1 ? "" : "s"}` : "No results";
+  }
+
+  createPalette({
+    root: document.getElementById("palette")!,
+    input: document.getElementById("pal-q") as HTMLInputElement,
+    list: document.getElementById("pal-list")!,
+    renderItem,
+    onStatus,
+  });
+</script>

@@ -1,0 +1,11 @@
+---
+import { linksOf } from "./routes.js";
+
+interface Props {
+  p: { repo: string; demo?: string | null; docsUrl?: string | null; links?: { label: string; url: string }[] };
+}
+
+const { p } = Astro.props;
+---
+
+<p class="links">{linksOf(p).map((l) => <a href={l.url}>{l.label}</a>)}</p>

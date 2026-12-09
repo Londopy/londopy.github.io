@@ -1,0 +1,137 @@
+<div class="reticle" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+
+<script>
+  import { trackPointer } from "../../scripts/cursor.js";
+
+  // Hovering or focusing anything carrying a route's data-hot lights every
+  // element with the same key: its line on a topo, its number, its row.
+  let hotKey = "";
+  const hotOf = (t: EventTarget | null) =>
+    t instanceof Element ? (t.closest<HTMLElement | SVGElement>("[data-hot]")?.dataset.hot ?? "") : "";
+
+  function setHot(key: string) {
+    if (key === hotKey) return;
+    for (const [k, on] of [[hotKey, false], [key, true]] as const) {
+      if (!k) continue;
+      document.querySelectorAll(`[data-hot="${k}"]`).forEach((n) => {
+        n.classList.toggle("is-hot", on);
+        n.closest(".topo")?.classList.toggle("has-hot", on);
+      });
+    }
+    hotKey = key;
+  }
+
+  document.addEventListener("pointerover", (e) => setHot(hotOf(e.target)));
+  document.addEventListener("focusin", (e) => setHot(hotOf(e.target)));
+  document.addEventListener("focusout", (e) => {
+    if (!hotOf(e.relatedTarget)) setHot("");
+  });
+
+  // The reticle follows a mouse and thickens the route line nearest to it.
+  const NEAR = 90;
+  const html = document.documentElement;
+  const ret = document.querySelector<HTMLElement>(".reticle")!;
+  const inView = new Set<SVGSVGElement>();
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const svg = en.target as SVGSVGElement;
+      if (en.isIntersecting) inView.add(svg);
+      else inView.delete(svg);
+    }
+  });
+  document.querySelectorAll<SVGSVGElement>("svg.topo").forEach((svg) => io.observe(svg));
+
+  type Line = { g: SVGGElement; pts: number[] };
+  const samples = new Map<SVGSVGElement, Line[]>();
+
+  // points along each line, a few user units apart, measured once per topo
+  function samplesOf(svg: SVGSVGElement) {
+    let lines = samples.get(svg);
+    if (!lines) {
+      const step = svg.classList.contains("glyph") ? 1.5 : 5;
+      lines = [...svg.querySelectorAll<SVGGElement>(".rt")].map((g) => {
+        const ln = g.querySelector<SVGPathElement>(".ln")!;
+        const len = ln.getTotalLength();
+        const pts: number[] = [];
+        for (let s = 0; s <= len; s += step) {
+          const q = ln.getPointAtLength(s);
+          pts.push(q.x, q.y);
+        }
+        return { g, pts };
+      });
+      samples.set(svg, lines);
+    }
+    return lines;
+  }
+
+  let near: SVGGElement | null = null;
+  function setNear(g: SVGGElement | null, d: number) {
+    if (near && near !== g) near.style.removeProperty("--near");
+    near = g;
+    if (g) g.style.setProperty("--near", (1 - d / NEAR).toFixed(3));
+    ret.classList.toggle("is-locked", Boolean(g) && d < 14);
+  }
+
+  let px = -1;
+  let py = -1;
+
+  function tick() {
+    ret.style.transform = `translate(${px}px, ${py}px)`;
+    let best: SVGGElement | null = null;
+    let bestD = NEAR;
+    for (const svg of inView) {
+      const box = svg.getBoundingClientRect();
+      if (px < box.left - NEAR || px > box.right + NEAR || py < box.top - NEAR || py > box.bottom + NEAR) continue;
+      const m = svg.getScreenCTM();
+      if (!m) continue;
+      const inv = m.inverse();
+      const ux = inv.a * px + inv.c * py + inv.e;
+      const uy = inv.b * px + inv.d * py + inv.f;
+      for (const { g, pts } of samplesOf(svg)) {
+        if (g.classList.contains("is-off")) continue;
+        let d2 = Infinity;
+        for (let i = 0; i < pts.length; i += 2) {
+          const dx = pts[i] - ux;
+          const dy = pts[i + 1] - uy;
+          d2 = Math.min(d2, dx * dx + dy * dy);
+        }
+        const d = Math.sqrt(d2) * m.a;
+        if (d < bestD) {
+          bestD = d;
+          best = g;
+        }
+      }
+    }
+    setNear(best, bestD);
+  }
+
+  trackPointer((e: PointerEvent) => {
+    if (ret.hidden) {
+      ret.hidden = false;
+      html.classList.add("has-reticle");
+    }
+    px = e.clientX;
+    py = e.clientY;
+    ret.classList.add("is-on");
+    tick();
+  });
+
+  let frame = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      if (px < 0 || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        tick();
+      });
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("mouseout", (e) => {
+    if (e.relatedTarget) return;
+    ret.classList.remove("is-on");
+    setNear(null, NEAR);
+  });
+</script>

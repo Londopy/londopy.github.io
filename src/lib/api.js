@@ -22,6 +22,7 @@ import { getPulls, pullStats } from "./pulls.js";
 import { getPosts, FEED_URL } from "./blog.js";
 import { htmlToText } from "./text.js";
 import { now as NOW } from "../data/now.js";
+import { PAGES } from "../data/pages.js";
 import { inlineToHtml, inlineToText } from "./inline.js";
 
 export const SITE = "https://londo.me";
@@ -34,12 +35,12 @@ export const DESCRIPTION =
   "languages and tags, awards, pull requests to other people's projects, blog posts, and the numbers. " +
   "Static files, rebuilt with the site on every push and every night; read-only, no key, CORS-open.";
 
-// hex per language — mirrors the --lang-* tokens in global.css
+// hex per language, as GitHub colours them
 export const LANG_COLORS = {
   Rust: "#dea584", Python: "#3572a5", TypeScript: "#3178c6", "C++": "#f34b7d",
   Bash: "#89e051", JavaScript: "#f1e05a", "x86 ASM": "#c9a227", Astro: "#ff5a03",
   Zig: "#f7a41d", Nexium: "#4fd1c5", Svelte: "#ff3e00", Gleam: "#ffaff3",
-  C: "#8b949e", "C#": "#178600", Odin: "#60affe",
+  C: "#8b949e", "C#": "#178600", Odin: "#60affe", Go: "#00add8",
 };
 
 /* ------------------------------------------------------------------------ */
@@ -71,12 +72,15 @@ export async function getSnapshot() {
 /* shapes                                                                    */
 /* ------------------------------------------------------------------------ */
 
-const clusterRef = (id) => ({ id, title: data.clusters.find((c) => c.id === id)?.title ?? id });
+// { id, emoji, title, blurb } of a domain, as projects.json has it
+export const clusterOf = (id) => data.clusters.find((c) => c.id === id);
+
+const clusterRef = (id) => ({ id, title: clusterOf(id)?.title ?? id });
 
 export const languagesOf = (p) =>
   p.language.split(" + ").map((s) => s.trim()).filter(Boolean);
 
-const pipOf = (p) =>
+export const pipOf = (p) =>
   p.demo && p.demo.includes("pypi.org")
     ? p.demo.split("/project/")[1]?.replace(/\/+$/, "") || null
     : null;
@@ -258,17 +262,6 @@ export function nowDoc(s) {
     },
   };
 }
-
-// the site's own pages, for search (the command palette) and discovery
-export const PAGES = [
-  { title: "Projects", path: "/", subtitle: "The full index, grouped by domain", keywords: ["home", "index", "work", "portfolio"] },
-  { title: "About", path: "/about/", subtitle: "The longer version of who's behind the projects", keywords: ["bio", "me", "who"] },
-  { title: "Now", path: "/now/", subtitle: "What I'm focused on this month", keywords: ["current", "doing", "status", "update"] },
-  { title: "Résumé", path: "/resume/", subtitle: "One page, prints to PDF", keywords: ["resume", "cv", "hire", "internship", "education", "experience"] },
-  { title: "Contact", path: "/contact/", subtitle: "Send a message, PGP optional", keywords: ["email", "message", "hire", "pgp", "reach"] },
-  { title: "Blog", path: "/blog/", subtitle: "Notes on security, systems, radio, and building things", keywords: ["posts", "writing", "articles"] },
-  { title: "API", path: "/api/", subtitle: "Everything here as JSON, with an OpenAPI spec", keywords: ["json", "openapi", "developer", "endpoints"] },
-];
 
 function searchIndex(s) {
   const item = (kind, title, subtitle, path, keywords) => ({ kind, title, subtitle, path, url: abs(path), keywords });
@@ -589,7 +582,7 @@ export const ROUTES = [
   },
   {
     id: "listInProgress", group: "Projects", path: `${BASE}/in-progress.json`,
-    summary: "Names reserved, code brewing",
+    summary: "Projects that have a name but no release yet",
     schema: list("InProgressItem"),
     build: (s) => s.inProgress.map(({ name, hint }) => ({ name, hint })),
   },
@@ -645,7 +638,7 @@ export const ROUTES = [
   {
     id: "getBadge", group: "Badges", path: `${BASE}/badges/{metric}.json`,
     summary: "A shields.io endpoint badge",
-    description: "Use with https://img.shields.io/endpoint?url=… — the badge follows the site.",
+    description: "Use with https://img.shields.io/endpoint?url=… and the badge follows the site.",
     param: { name: "metric", description: "Which number", values: () => Object.keys(BADGES) },
     schema: P("Badge"), raw: true,
     build: (s, metric) => ({ schemaVersion: 1, ...BADGES[metric].make(s) }),

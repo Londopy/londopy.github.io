@@ -1,0 +1,27 @@
+---
+import RouteRow from "./RouteRow.astro";
+import { glyph } from "./topo.js";
+import { plural } from "./routes.js";
+import type { Sector } from "./routes.js";
+
+interface Props {
+  s: Sector;
+}
+
+const { s } = Astro.props;
+const wide = s.routes.length >= 4;
+---
+
+<section class:list={["sector", wide ? "wide" : "short"]} id={s.id} aria-labelledby={`${s.id}-h`} data-runhead={s.title}>
+  <div class="s-head">
+    <svg class="glyph topo" viewBox="0 0 120 90" aria-hidden="true" set:html={glyph(s)} />
+    <div>
+      <h3 class="s-title" id={`${s.id}-h`} tabindex="-1">{s.title}</h3>
+      <p class="s-count">{plural(s.routes.length, "route")}</p>
+    </div>
+    <p class="s-approach"><b>Approach.</b> {s.blurb}</p>
+  </div>
+  <ol class:list={["routes", wide ? "list-table" : "list-stack"]}>
+    {s.routes.map((r) => <RouteRow r={r} />)}
+  </ol>
+</section>
