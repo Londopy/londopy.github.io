@@ -88,11 +88,9 @@ resume.nx   data/
         </p>
         <div class="acts">
           <button type="button" class="block" data-resume-go>generate résumé</button>
-          <button type="button" class="tog" data-resume-skip>skip the show</button>
         </div>
       </div>
       <div class="show-run" data-resume-run hidden>
-        <button type="button" class="tog show-skip" data-resume-skip>skip</button>
         <pre class="tty" data-resume-code aria-hidden="true"></pre>
         <pre class="tty log" data-resume-log aria-hidden="true"></pre>
       </div>
@@ -211,13 +209,12 @@ resume.nx   data/
   :global(html[data-resume="locked"]) .show,
   :global(html[data-resume="generating"]) .show { display: block; }
   .show-t { padding: 8px 0; border-bottom: 1px dotted var(--fg); font-size: 12px; }
-  .show-idle, .show-run { position: relative; padding: 18px 0 22px; }
+  .show-idle, .show-run { padding: 18px 0 22px; }
   .tty { font-size: 13px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
   .tty b { font-weight: 800; }
   .err { padding: 0 .3em; background: var(--fg); color: var(--bg); }
   .show-copy { margin: 18px 0 20px; max-width: 58ch; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; }
   .show-copy + .acts { margin-top: 0; }
-  .show-skip { position: absolute; top: 14px; right: 0; }
   .log { margin-top: 14px; padding-top: 12px; border-top: 1px dotted var(--fg); }
   .log:empty { display: none; }
   .tty :global(.nx-k) { font-weight: 800; }
@@ -280,7 +277,6 @@ resume.nx   data/
   .aside { margin-top: 32px; font-size: 12px; }
 
   @media (max-width: 699px) {
-    .show-skip { position: static; margin-bottom: 12px; }
     .skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }
   @media screen and (pointer: coarse) {

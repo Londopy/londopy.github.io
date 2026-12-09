@@ -56,6 +56,11 @@ const description = "Send London C. a message. No account needed, with optional 
           <label for="message">message</label>
           <textarea id="message" name="message" rows="7" required placeholder="What's on your mind?"></textarea>
         </div>
+        <div class="fld">
+          <label for="reply-key">reply key (optional)</label>
+          <textarea id="reply-key" name="reply_key" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="reply-key-hint"></textarea>
+          <span class="hint" id="reply-key-hint">paste a public key or a link to one. replies go out encrypted. no key, plaintext reply. you were warned.</span>
+        </div>
 
         {PGP_PUBLIC_KEY && (
           <div class="pgp">
@@ -127,6 +132,9 @@ const description = "Send London C. a message. No account needed, with optional 
     background: transparent; border: 1px solid var(--fg); border-radius: 0; font-size: 14px;
   }
   .fld textarea { resize: vertical; min-height: 9rem; line-height: 1.55; }
+  #reply-key { min-height: 6.5rem; font-size: 12px; }
+  .fld:has([aria-invalid="true"]) label { justify-self: start; padding: 0 6px; background: var(--fg); color: var(--bg); }
+  .fld [aria-invalid="true"] { border-width: 2px; }
   .fld input::placeholder, .fld textarea::placeholder { color: var(--fg); opacity: 1; font-weight: 200; }
   .hint { font-size: 12px; line-height: 1.5; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
