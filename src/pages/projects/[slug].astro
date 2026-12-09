@@ -34,24 +34,20 @@ const body = projectDocs[project.name];
     <Fragment set:html={body} />
   ) : (
     <Fragment>
-      <h2><span class="hash">##</span> Overview</h2>
-      <p>{project.tagline}</p>
-
-      <h2><span class="hash">##</span> At a glance</h2>
+      <h2>At a glance</h2>
       <ul>
         <li><strong>Language:</strong> {project.language}</li>
-        <li><strong>Tags:</strong> {project.tags.map((t) => `#${t}`).join("  ·  ")}</li>
+        <li><strong>Tags:</strong> {project.tags.join(", ")}</li>
         {pip && (
           <li><strong>Install:</strong> <code>pip install {pip}</code></li>
         )}
       </ul>
 
-      <h2><span class="hash">##</span> Full docs</h2>
+      <h2>Docs</h2>
       <p>
-        The complete documentation, usage, and examples for {project.name} live
-        in the <a href={project.repo}>README on GitHub »</a>{
+        Usage and examples are in the <a href={project.repo}>README on GitHub</a>{
           project.demo && !isPypi && (
-            <Fragment> — or try the <a href={project.demo}>live demo</a></Fragment>
+            <Fragment>, and there's a <a href={project.demo}>live demo</a></Fragment>
           )
         }.
       </p>

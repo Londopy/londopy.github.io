@@ -39,7 +39,7 @@ export const LANG_COLORS = {
   Rust: "#dea584", Python: "#3572a5", TypeScript: "#3178c6", "C++": "#f34b7d",
   Bash: "#89e051", JavaScript: "#f1e05a", "x86 ASM": "#c9a227", Astro: "#ff5a03",
   Zig: "#f7a41d", Nexium: "#4fd1c5", Svelte: "#ff3e00", Gleam: "#ffaff3",
-  C: "#8b949e", "C#": "#178600", Odin: "#60affe",
+  C: "#8b949e", "C#": "#178600", Odin: "#60affe", Go: "#00add8",
 };
 
 /* ------------------------------------------------------------------------ */
@@ -589,7 +589,7 @@ export const ROUTES = [
   },
   {
     id: "listInProgress", group: "Projects", path: `${BASE}/in-progress.json`,
-    summary: "Names reserved, code brewing",
+    summary: "Projects that have a name but no release yet",
     schema: list("InProgressItem"),
     build: (s) => s.inProgress.map(({ name, hint }) => ({ name, hint })),
   },
@@ -645,7 +645,7 @@ export const ROUTES = [
   {
     id: "getBadge", group: "Badges", path: `${BASE}/badges/{metric}.json`,
     summary: "A shields.io endpoint badge",
-    description: "Use with https://img.shields.io/endpoint?url=… — the badge follows the site.",
+    description: "Use with https://img.shields.io/endpoint?url=… and the badge follows the site.",
     param: { name: "metric", description: "Which number", values: () => Object.keys(BADGES) },
     schema: P("Badge"), raw: true,
     build: (s, metric) => ({ schemaVersion: 1, ...BADGES[metric].make(s) }),

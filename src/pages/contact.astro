@@ -5,9 +5,9 @@ import Footer from "../components/Footer.astro";
 // open-to-work note + PGP key live in src/data/profile.js (shared with the API)
 import { OPEN_TO_WORK, OPEN_TO_WORK_TEXT, PGP_PUBLIC_KEY, PGP_FINGERPRINT } from "../data/profile.js";
 
-const title = "Contact — London C.";
+const title = "Contact | London C.";
 const description =
-  "Get in touch with London C. — send a message and it lands in my inbox. No account, no login. Optional PGP end-to-end encryption.";
+  "Send London C. a message. No account needed, with optional PGP encryption.";
 
 // Public Web3Forms access key. Designed to live in client HTML — it only
 // allows submitting this form and never exposes the destination address.
@@ -29,7 +29,7 @@ const OPENPGP_SRI = "sha384-meIGn/s43odkPR2f+TEg/YjO3USCOe6sc/il0iIBsWuV9K8kfAH/
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  name: "Contact — London C.",
+  name: "Contact | London C.",
   url: "https://londo.me/contact/",
   mainEntity: {
     "@type": "Person",
@@ -45,26 +45,19 @@ const jsonLd = {
   <Nav active="contact" />
 
   <main class="container contact">
-    <header class="c-hero rise">
-      <p class="prompt mono" aria-hidden="true">
-        <span class="user">londopy</span><span class="at">@</span><span class="host">github</span><span class="path">:~$</span>
-        mail -s "hello" london
-      </p>
+    <header class="c-hero">
       <h1>Get in touch</h1>
       {OPEN_TO_WORK && (
-        <p class="open-badge mono"><span class="pulse" aria-hidden="true"></span> {OPEN_TO_WORK_TEXT} · <a href="/resume/">résumé →</a></p>
+        <p class="open-badge mono">{OPEN_TO_WORK_TEXT} · <a href="/resume/">résumé</a></p>
       )}
       <p class="lede">
-        Recruiter, collaborator, or just want to talk shop — write a line and it
-        lands straight in my inbox. No account, no login, and your note goes only
-        to me.
+        This form goes straight to my inbox. You don't need an account.
       </p>
     </header>
 
     <form
       id="contact-form"
-      class="c-form rise"
-      style="animation-delay: 0.05s"
+      class="c-form"
       action="https://api.web3forms.com/submit"
       method="POST"
     >
@@ -82,7 +75,7 @@ const jsonLd = {
       <div class="field">
         <label class="mono" for="email">email</label>
         <input id="email" name="email" type="email" required autocomplete="email" placeholder="jane@company.com" />
-        <span class="hint mono">so I can reply — never shown publicly</span>
+        <span class="hint mono">only used to reply</span>
       </div>
 
       <div class="field">
@@ -94,10 +87,10 @@ const jsonLd = {
         <div class="pgp">
           <label class="pgp-toggle mono">
             <input type="checkbox" id="pgp-encrypt" />
-            <span aria-hidden="true">🔒</span> encrypt my message (PGP, end-to-end)
+            encrypt my message with PGP
           </label>
           <p class="hint mono">
-            Your message is encrypted in your browser with my public key — only I
+            The message is encrypted in your browser with my public key, so only I
             can read it. Name &amp; email stay readable so I can reply; put anything
             sensitive in the message itself.
           </p>
@@ -109,12 +102,16 @@ const jsonLd = {
       )}
 
       {HCAPTCHA_SITEKEY && (
-        <div class="h-captcha" data-sitekey={HCAPTCHA_SITEKEY} data-theme="dark"></div>
+        <div class="h-captcha" id="hcaptcha" data-sitekey={HCAPTCHA_SITEKEY}></div>
+        <script is:inline>
+          if (matchMedia("(prefers-color-scheme: dark)").matches)
+            document.getElementById("hcaptcha").dataset.theme = "dark";
+        </script>
       )}
 
       <div class="actions">
         <button class="submit mono" type="submit">
-          <span class="dollar" aria-hidden="true">$</span> send message
+          send message
         </button>
         <p id="form-status" class="status mono" role="status" aria-live="polite"></p>
       </div>
@@ -127,7 +124,7 @@ const jsonLd = {
     </p>
     <p class="alt-hint mono">
       on irc: <code>/msg Londopy</code> from any client, or straight from
-      <a href="https://web.libera.chat">web.libera.chat</a> — no account needed.
+      <a href="https://web.libera.chat">web.libera.chat</a>, no account needed.
       I stay connected, so it reaches me even when I'm away from the keyboard.
     </p>
   </main>
@@ -167,7 +164,7 @@ const jsonLd = {
       e.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       if (data.botcheck) { // honeypot tripped — drop it, pretend success
-        status.textContent = "message sent — thanks!";
+        status.textContent = "Message sent. Thanks!";
         status.className = "status mono ok";
         form.reset();
         return;
@@ -191,7 +188,7 @@ const jsonLd = {
           data.message = await openpgp.encrypt({ message, encryptionKeys: key });
           data.subject = "[PGP encrypted] New message from londo.me";
         } catch (err) {
-          status.textContent = "couldn't encrypt — nothing was sent. try again, or uncheck encryption.";
+          status.textContent = "Couldn't encrypt the message, so nothing was sent. Try again, or uncheck encryption.";
           status.className = "status mono err";
           return;
         }
@@ -208,19 +205,19 @@ const jsonLd = {
         });
         const json = await res.json();
         if (json.success) {
-          status.textContent = "message sent — I'll get back to you. thanks!";
+          status.textContent = "Message sent. I'll get back to you soon.";
           status.className = "status mono ok";
           form.reset();
         } else {
           // Web3Forms says why it refused (a bad key, a blocked domain, spam);
           // show that rather than a shrug, so a failure can be fixed
           const why = typeof json.message === "string" && json.message ? ` (${json.message})` : "";
-          status.textContent = `something went wrong${why} — reach me on GitHub instead.`;
+          status.textContent = `The form service refused the message${why}. You can reach me on GitHub instead.`;
           status.className = "status mono err";
           console.warn("web3forms refused the message:", res.status, json.message);
         }
       } catch {
-        status.textContent = "network error — please try again, or reach me on GitHub.";
+        status.textContent = "Couldn't reach the form service. Check your connection and try again, or reach me on GitHub.";
         status.className = "status mono err";
       } finally {
         if (btn) btn.disabled = false;
@@ -243,21 +240,9 @@ const jsonLd = {
     margin-bottom: 1.75rem;
   }
 
-  .prompt {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .prompt .user { color: var(--accent); }
-  .prompt .at { color: var(--text-faint); }
-  .prompt .host { color: var(--text); }
-  .prompt .path { color: var(--text-faint); margin-right: 0.6em; }
-
   h1 {
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
     margin-bottom: 0.75rem;
   }
 
@@ -272,25 +257,6 @@ const jsonLd = {
     border-radius: 999px;
     padding: 0.25rem 0.7rem;
     margin-bottom: 0.9rem;
-  }
-
-  .open-badge .pulse {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5);
-    animation: pulse 2s ease-out infinite;
-  }
-
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5); }
-    70% { box-shadow: 0 0 0 7px rgba(var(--accent-rgb), 0); }
-    100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .open-badge .pulse { animation: none; }
   }
 
   .lede {
@@ -321,11 +287,6 @@ const jsonLd = {
     color: var(--text-dim);
   }
 
-  .field label::before {
-    content: "> ";
-    color: var(--accent);
-  }
-
   input[type="text"],
   input[type="email"],
   textarea {
@@ -351,7 +312,7 @@ const jsonLd = {
     color: var(--text-faint);
   }
 
-  input:focus,
+  input:not([type="checkbox"]):focus,
   textarea:focus {
     outline: none;
     border-color: var(--accent);
@@ -436,13 +397,12 @@ const jsonLd = {
     transition: filter 0.15s ease, opacity 0.15s ease;
   }
 
-  .submit .dollar { opacity: 0.7; }
   .submit:hover { filter: brightness(1.08); }
   .submit:disabled { opacity: 0.6; cursor: default; }
 
   .status { font-size: 0.82rem; color: var(--text-dim); }
   .status.ok { color: var(--accent); }
-  .status.err { color: var(--lang-cpp); }
+  .status.err { color: var(--danger); }
 
   .alt {
     margin-top: 1.5rem;

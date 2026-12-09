@@ -16,19 +16,17 @@ interface Project {
 
 interface Props {
   id: string;
-  emoji: string;
   title: string;
   blurb?: string;
   projects: Project[];
 }
 
-const { id, emoji, title, blurb, projects } = Astro.props;
+const { id, title, blurb, projects } = Astro.props;
 ---
 
 <section id={id} aria-label={title}>
   <div class="section-header">
-    <span class="hash" aria-hidden="true">##</span>
-    <h2><span aria-hidden="true">{emoji}</span> {title}</h2>
+    <h2>{title}</h2>
     <span class="rule" aria-hidden="true"></span>
   </div>
   {blurb && <p class="section-blurb">{blurb}</p>}

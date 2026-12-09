@@ -53,14 +53,12 @@ const stateLabel: Record<string, string> = {
 
 <section id="contributions" aria-label="Open-source contributions">
   <div class="section-header">
-    <span class="hash" aria-hidden="true">##</span>
-    <h2><span aria-hidden="true">🔀</span> Open-source contributions</h2>
+    <h2>Pull requests to other projects</h2>
     <span class="rule" aria-hidden="true"></span>
   </div>
   <p class="section-blurb">
-    Pull requests I've opened to projects I use — mostly small fixes to docs and
-    dead links, a few code changes. If I trip over something while reading a
-    README, I send the fix.
+    Fixes I've sent to projects I use. Most are small doc and dead-link fixes,
+    a few are code changes.
   </p>
 
   <div class="pr-stats mono">
@@ -88,7 +86,7 @@ const stateLabel: Record<string, string> = {
   {rest.length > 0 && (
     <details class="pr-more">
       <summary class="mono">
-        plus {rest.length} more, open or closed — {plural(restDocs, "README or docs fix", "README & docs fixes")}{restOther > 0 && `, ${plural(restOther, "code change or package listing", "code changes & package listings")}`}
+        plus {rest.length} more, open or closed: {plural(restDocs, "README or docs fix", "README & docs fixes")}{restOther > 0 && `, ${plural(restOther, "code change or package listing", "code changes & package listings")}`}
       </summary>
       <ul class="pr-list mono">
         {rest.map((p) => (
@@ -148,11 +146,10 @@ const stateLabel: Record<string, string> = {
     border-radius: var(--radius);
     padding: 0.85rem 0.95rem;
     color: inherit;
-    transition: transform 0.16s ease, border-color 0.16s ease;
+    transition: border-color 0.16s ease;
   }
 
   .pr-card:hover {
-    transform: translateY(-2px);
     border-color: var(--border-bright);
     text-decoration: none;
   }
@@ -195,8 +192,8 @@ const stateLabel: Record<string, string> = {
   }
 
   .pr-state[data-state="closed"] {
-    color: var(--lang-cpp);
-    border-color: rgba(243, 75, 125, 0.35);
+    color: var(--danger);
+    border-color: var(--danger);
   }
 
   .pr-title {

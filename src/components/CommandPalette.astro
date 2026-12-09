@@ -1,7 +1,6 @@
 ---
 // Site-wide command palette. Press / (or Ctrl/⌘ K, or the nav's search
-// button) to jump to any page, project, domain or blog post, or to switch the
-// theme. The first open loads the API's search index (/api/v1/search.json);
+// button) to jump to any page, project, domain or blog post. The first open loads the API's search index (/api/v1/search.json);
 // if that fails it still offers the main pages.
 ---
 
@@ -44,9 +43,7 @@
   .cmdk-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(4, 7, 11, 0.62);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
+    background: rgba(18, 16, 13, 0.45);
   }
 
   .cmdk-panel {
@@ -55,15 +52,9 @@
     margin: 12vh auto 0;
     background: var(--bg-card);
     border: 1px solid var(--border-bright);
-    border-radius: 10px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(var(--accent-rgb), 0.08);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     overflow: hidden;
-    animation: cmdk-in 0.14s ease-out;
-  }
-
-  @keyframes cmdk-in {
-    from { opacity: 0; transform: translateY(-6px) scale(0.99); }
-    to { opacity: 1; transform: none; }
   }
 
   .cmdk-input-row {
@@ -193,10 +184,6 @@
     .cmdk-list :global(.cmdk-sub) { grid-column: 2; margin-top: -0.35rem; }
     .cmdk-foot { display: none; }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cmdk-panel { animation: none; }
-  }
 </style>
 
 <script>
@@ -210,23 +197,14 @@
   const list = document.getElementById("cmdk-list")!;
   const count = root.querySelector(".cmdk-count")!;
 
-  const THEMES = ["amber", "slate", "terracotta"];
-  const ACTIONS: Item[] = THEMES.map((t) => ({
-    kind: "theme",
-    title: `theme: ${t}`,
-    subtitle: "Switch the accent colour",
-    path: `#theme:${t}`,
-    keywords: ["theme", "colour", "color", t],
-  }));
-
   // if the index can't be fetched, the main pages still work
   const FALLBACK: Item[] = [
     ["Projects", "/"], ["About", "/about/"], ["Now", "/now/"], ["Résumé", "/resume/"],
     ["Contact", "/contact/"], ["Blog", "/blog/"], ["API", "/api/"],
   ].map(([title, path]) => ({ kind: "page", title, subtitle: "", path, keywords: [] }));
 
-  const ORDER: Record<string, number> = { page: 0, project: 1, domain: 2, post: 3, theme: 4 };
-  const BOOST: Record<string, number> = { page: 0.6, project: 0.5, domain: 0.2, post: 0.1, theme: 0 };
+  const ORDER: Record<string, number> = { page: 0, project: 1, domain: 2, post: 3 };
+  const BOOST: Record<string, number> = { page: 0.6, project: 0.5, domain: 0.2, post: 0.1 };
 
   let items: Item[] = [];
   let loading: Promise<void> | null = null;
@@ -237,8 +215,8 @@
   function load() {
     loading ??= fetch("/api/v1/search.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j) => { items = [...j.data, ...ACTIONS]; })
-      .catch(() => { items = [...FALLBACK, ...ACTIONS]; });
+      .then((j) => { items = j.data; })
+      .catch(() => { items = FALLBACK; });
     return loading;
   }
 
@@ -330,18 +308,6 @@
   }
 
   function go(item: Item, newTab = false) {
-    if (item.kind === "theme") {
-      const theme = item.path.split(":")[1];
-      document.documentElement.dataset.theme = theme;
-      try {
-        localStorage.setItem("theme", theme);
-      } catch {
-        /* private mode */
-      }
-      document.dispatchEvent(new CustomEvent("theme:change"));
-      close();
-      return;
-    }
     close(false);
     if (newTab) window.open(item.path, "_blank", "noopener");
     else location.href = item.path;

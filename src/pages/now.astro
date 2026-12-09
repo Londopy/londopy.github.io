@@ -16,7 +16,7 @@ const longDate = (iso: string) =>
 const shortDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-const title = "Now — London C.";
+const title = "Now | London C.";
 const description =
   "What London C. is focused on this month: Nexium 1.4's standard library, getting nxtls reviewed, the-long-fork, the blog, and school.";
 const post = doc.lately.latest_post;
@@ -26,11 +26,7 @@ const post = doc.lately.latest_post;
   <Nav active="now" />
 
   <main class="container now">
-    <header class="now-hero rise">
-      <p class="prompt mono" aria-hidden="true">
-        <span class="user">londopy</span><span class="at">@</span><span class="host">github</span><span class="path">:~$</span>
-        cat now.md
-      </p>
+    <header class="now-hero">
       <h1>Now</h1>
       <p class="lede">What I'm focused on at the moment. Not everything, just this month.</p>
       <p class="stamp mono">
@@ -40,9 +36,8 @@ const post = doc.lately.latest_post;
     </header>
 
     {now.sections.map((sec, i) => (
-      <section class="block rise" style={`animation-delay: ${0.05 * (i + 1)}s`}>
+      <section class="block">
         <div class="section-header">
-          <span class="hash" aria-hidden="true">##</span>
           <h2>{sec.title}</h2>
           <span class="rule" aria-hidden="true"></span>
         </div>
@@ -52,9 +47,8 @@ const post = doc.lately.latest_post;
       </section>
     ))}
 
-    <section class="block rise" style={`animation-delay: ${0.05 * (now.sections.length + 1)}s`}>
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Lately</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -98,21 +92,9 @@ const post = doc.lately.latest_post;
     margin-bottom: 0.5rem;
   }
 
-  .prompt {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .prompt .user { color: var(--accent); }
-  .prompt .at { color: var(--text-faint); }
-  .prompt .host { color: var(--text); }
-  .prompt .path { color: var(--text-faint); margin-right: 0.6em; }
-
   h1 {
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
     margin-bottom: 0.75rem;
   }
 
@@ -202,8 +184,4 @@ const post = doc.lately.latest_post;
   }
 
   .colophon code { font-family: var(--mono); font-size: 0.9em; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rise { animation: none; }
-  }
 </style>

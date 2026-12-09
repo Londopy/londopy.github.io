@@ -3,7 +3,6 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "../styles/global.css";
-import CursorOrb from "../components/CursorOrb.astro";
 import TopoBackground from "../components/TopoBackground.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 
@@ -25,18 +24,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- apply the saved accent theme before first paint (no flash) -->
-    <script is:inline>
-      (() => {
-        try {
-          const t = localStorage.getItem("theme");
-          const ok = ["amber", "slate", "terracotta"];
-          document.documentElement.dataset.theme = ok.includes(t) ? t : "amber";
-        } catch (e) {
-          document.documentElement.dataset.theme = "amber";
-        }
-      })();
-    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -52,14 +39,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#0a0e13" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4eee2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100d" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <slot name="head" />
   </head>
   <body>
     <TopoBackground />
     <slot />
-    <CursorOrb />
     <CommandPalette />
   </body>
 </html>

@@ -23,7 +23,6 @@ interface Props {
 }
 
 const { name, tagline, language, repo, demo, docsUrl, links, pip, stars, award } = Astro.props;
-const MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉" };
 const medalName = award ? award.medal[0].toUpperCase() + award.medal.slice(1) : "";
 // "3rd place (Bronze), Software Development track, Reverie Hacks 2026"
 const awardText = award
@@ -32,7 +31,7 @@ const awardText = award
 const isPypi = !!demo && demo.includes("pypi.org");
 const isItch = !!demo && demo.includes("itch.io");
 const demoLabel = isPypi ? "View on PyPI ↗" : isItch ? "Play on itch.io ↗" : "Live demo ↗";
-const title = `${name} — London C.`;
+const title = `${name} | London C.`;
 const ogImage = `/og/${name}.png`;
 const jsonLd = {
   "@context": "https://schema.org",
@@ -57,10 +56,10 @@ const jsonLd = {
 
   <main class="container doc">
     <p class="crumb mono">
-      <a href="/">~/projects</a><span class="sep">/</span><span class="cur">{name}</span>
+      <a href="/">Projects</a><span class="sep">/</span><span class="cur">{name}</span>
     </p>
 
-    <header class="doc-head rise">
+    <header class="doc-head">
       <div class="title-row">
         <h1 class="mono">{name}</h1>
         {stars && stars >= 2 ? <span class="stars mono">★ {stars}</span> : null}
@@ -68,7 +67,7 @@ const jsonLd = {
       <p class="tagline">{tagline}</p>
       {award && (
         <p class="award mono" data-medal={award.medal}>
-          <span aria-hidden="true">{MEDALS[award.medal]}</span> {awardText}
+          {awardText}
           {award.url && <Fragment> · <a href={award.url}>watch the closing ceremony ↗</a></Fragment>}
         </p>
       )}
@@ -90,11 +89,11 @@ const jsonLd = {
       </div>
     </header>
 
-    <article class="prose rise" style="animation-delay: 0.05s">
+    <article class="prose">
       <slot />
     </article>
 
-    <p class="back mono"><a href="/">← back to all projects</a></p>
+    <p class="back"><a href="/">All projects</a></p>
   </main>
 
   <Footer />
@@ -124,7 +123,6 @@ const jsonLd = {
   h1 {
     font-size: clamp(1.7rem, 4vw, 2.4rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
 
@@ -220,13 +218,12 @@ const jsonLd = {
   }
 
   .prose :global(h2) {
-    font-family: var(--mono);
-    font-size: 1.05rem;
+    font-family: var(--serif);
+    font-size: 1.3rem;
     color: var(--text);
     margin: 2rem 0 0.6rem;
   }
 
-  .prose :global(h2 .hash) { color: var(--text-faint); margin-right: 0.5em; }
 
   .prose :global(p) {
     color: var(--text-dim);
@@ -261,10 +258,6 @@ const jsonLd = {
   .back {
     margin-top: 2.5rem;
     font-size: 0.85rem;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rise { animation: none; }
   }
 </style>
 

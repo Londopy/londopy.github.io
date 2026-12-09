@@ -13,7 +13,7 @@ const SHOW_API_TAB = false;
 <nav class="topnav mono">
   <div class="container inner">
     <a href="/" class="brand">
-      <span class="glyph" aria-hidden="true">&gt;_</span> londopy
+      London C.
     </a>
     <div class="right">
       <div class="links">
@@ -25,13 +25,7 @@ const SHOW_API_TAB = false;
         <a href="/contact/" class:list={["navlink", { active: active === "contact" }]}>contact</a>
         <a href="https://github.com/Londopy" class="navlink">github ↗</a>
       </div>
-      <div class="theme-switch" role="group" aria-label="Accent theme">
-        <span class="ts-label">theme</span>
-        <button class="ts-dot amber" type="button" data-theme-set="amber" title="Amber" aria-label="Amber theme"></button>
-        <button class="ts-dot slate" type="button" data-theme-set="slate" title="Slate blue" aria-label="Slate blue theme"></button>
-        <button class="ts-dot terracotta" type="button" data-theme-set="terracotta" title="Terracotta" aria-label="Terracotta theme"></button>
-      </div>
-      <button class="palette-btn mono" type="button" data-palette-open aria-label="Search the site" title="Search — press / or Ctrl K">
+      <button class="palette-btn mono" type="button" data-palette-open aria-label="Search the site" title="Search (press / or Ctrl K)">
         <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
           <circle cx="6.8" cy="6.8" r="4.6" fill="none" stroke="currentColor" stroke-width="1.7"></circle>
           <path d="M10.4 10.4 14.2 14.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
@@ -48,9 +42,7 @@ const SHOW_API_TAB = false;
     top: 0;
     z-index: 50;
     border-bottom: 1px solid var(--border);
-    background: rgba(10, 14, 19, 0.82);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--bg);
   }
 
   .inner {
@@ -62,13 +54,12 @@ const SHOW_API_TAB = false;
 
   .brand {
     color: var(--text);
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 700;
   }
 
   .brand:hover { text-decoration: none; }
-
-  .glyph { color: var(--accent); }
 
   .links {
     display: flex;
@@ -90,7 +81,10 @@ const SHOW_API_TAB = false;
   }
 
   .navlink.active {
-    color: var(--accent);
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 6px;
   }
 
   .right {
@@ -99,40 +93,6 @@ const SHOW_API_TAB = false;
     gap: 0.5rem 0.9rem;
   }
 
-  .theme-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding-left: 0.6rem;
-    border-left: 1px solid var(--border);
-  }
-
-  .ts-label {
-    color: var(--text-faint);
-    font-size: 0.72rem;
-  }
-
-  .ts-dot {
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    padding: 0;
-    cursor: pointer;
-    border: 2px solid transparent;
-    outline: 1px solid var(--border-bright);
-    outline-offset: 1px;
-    transition: transform 0.14s ease, outline-color 0.14s ease;
-  }
-
-  .ts-dot:hover { transform: scale(1.18); }
-  .ts-dot.amber { background: #e9a13a; }
-  .ts-dot.slate { background: #5aa9e6; }
-  .ts-dot.terracotta { background: #e0714a; }
-
-  .ts-dot.active {
-    outline-color: var(--text);
-    box-shadow: 0 0 0 2px var(--bg);
-  }
 
   /* opens the command palette (CommandPalette.astro) */
   .palette-btn {
@@ -168,7 +128,7 @@ const SHOW_API_TAB = false;
     .palette-btn kbd { display: none; }
   }
 
-  /* narrower than the one-row nav needs (~800px): the brand, theme dots and
+  /* narrower than the one-row nav needs (~800px): the brand and
      search share the top row and the links get a row of their own, so
      nothing runs past the edge on tablets or phones */
   @media (max-width: 820px) {
@@ -181,8 +141,6 @@ const SHOW_API_TAB = false;
     }
     .brand { white-space: nowrap; }
     .right { display: contents; }
-    .theme-switch { margin-left: auto; padding-left: 0; border-left: 0; gap: 0.35rem; }
-    .ts-label { display: none; }
     /* one row of links that scrolls sideways when it can't fit, with a fade
        on the right edge while there's more to see (set by the script) */
     .links {
@@ -193,6 +151,7 @@ const SHOW_API_TAB = false;
       scrollbar-width: none;
       gap: 0.1rem;
       margin-left: -0.45rem;
+      padding: 4px 0;
     }
     .links::-webkit-scrollbar { display: none; }
     .links.scrolls:not(.at-end) {
@@ -200,36 +159,11 @@ const SHOW_API_TAB = false;
       mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
     }
     .navlink { padding: 0.35rem 0.45rem; flex: none; white-space: nowrap; }
-    .palette-btn { margin-left: 0.5rem; }
+    .palette-btn { margin-left: auto; }
   }
 </style>
 
 <script>
-  (() => {
-    const dots = Array.from(document.querySelectorAll(".ts-dot"));
-    if (!dots.length) return;
-    const current = () => document.documentElement.dataset.theme || "amber";
-    const mark = () =>
-      dots.forEach((d) =>
-        d.classList.toggle("active", (d as HTMLElement).dataset.themeSet === current())
-      );
-    mark();
-    // the command palette can switch the theme too
-    document.addEventListener("theme:change", mark);
-    dots.forEach((d) =>
-      d.addEventListener("click", () => {
-        const name = (d as HTMLElement).dataset.themeSet || "amber";
-        document.documentElement.dataset.theme = name;
-        try {
-          localStorage.setItem("theme", name);
-        } catch (e) {
-          /* ignore */
-        }
-        mark();
-      })
-    );
-  })();
-
   // narrow screens: the link row scrolls sideways. Fade its right edge while
   // there's more to scroll to, and bring the current page's link into view.
   (() => {

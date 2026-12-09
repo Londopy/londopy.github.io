@@ -1,9 +1,6 @@
 ---
-// Animated topographic-contour background. The contour lines are generated at
-// BUILD time from a seeded value-noise field via marching squares, so the page
-// ships as static SVG with zero runtime JS. The lines are stroked with the
-// active theme's accent (via CSS vars), and the whole field drifts slowly.
-// Motion is disabled under prefers-reduced-motion.
+// Contour-line background, traced at build time from a seeded noise field with
+// marching squares, so the page ships a static SVG and no JS.
 
 const W = 1440;
 const H = 960;
@@ -178,13 +175,11 @@ for (let n = 1; n <= LEVELS; n++) {
 
 <div class="topo" aria-hidden="true">
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="presentation">
-    <g class="topo-drift">
-      <g class="topo-soft">
-        {soft.map((d) => <path d={d} />)}
-      </g>
-      <g class="topo-index">
-        {index.map((d) => <path d={d} />)}
-      </g>
+    <g class="topo-soft">
+      {soft.map((d) => <path d={d} />)}
+    </g>
+    <g class="topo-index">
+      {index.map((d) => <path d={d} />)}
     </g>
   </svg>
 </div>
@@ -196,10 +191,7 @@ for (let n = 1; n <= LEVELS; n++) {
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    /* faint accent-tinted wash near the top, plus the base color */
-    background:
-      radial-gradient(ellipse 90% 55% at 50% -12%, rgba(var(--accent-rgb), 0.06), transparent 70%),
-      var(--bg);
+    background: var(--bg);
   }
 
   .topo svg {
@@ -220,26 +212,5 @@ for (let n = 1; n <= LEVELS; n++) {
   .topo-index path {
     stroke: var(--topo-line);
     stroke-width: 1.4;
-  }
-
-  /* slow "breathing" terrain drift — symmetric keyframes loop seamlessly */
-  .topo-drift {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: topo-drift 48s ease-in-out infinite;
-    will-change: transform;
-  }
-
-  @keyframes topo-drift {
-    0%   { transform: translate(0, 0) scale(1.06); }
-    50%  { transform: translate(-2.4%, -1.8%) scale(1.13); }
-    100% { transform: translate(0, 0) scale(1.06); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .topo-drift {
-      animation: none;
-      transform: scale(1.04);
-    }
   }
 </style>

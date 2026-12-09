@@ -7,7 +7,7 @@ import { ansiToHtml } from "../../lib/ansi.js";
 
 const s = await getSnapshot();
 
-const title = "API — London C.";
+const title = "API | London C.";
 const description =
   "Everything on londo.me as JSON: projects and writeups, domains, languages, awards, pull requests, blog posts and stats. Static, read-only, no key, CORS-open, with an OpenAPI 3.1 spec.";
 
@@ -40,7 +40,7 @@ const fileCount = ROUTES.reduce((n, r) => n + (r.param ? valuesOf(r).length : 1)
 
 const quick = [
   {
-    label: "every project and its stars — curl + jq",
+    label: "every project and its stars, with curl and jq",
     code: "curl -s " + SITE + BASE + "/projects.json | jq -r '.data[] | \"\\(.stars)★  \\(.name)\"'",
   },
   {
@@ -89,11 +89,7 @@ const jsonLd = {
   <Nav active="api" />
 
   <main class="container api">
-    <header class="api-hero rise">
-      <p class="prompt mono" aria-hidden="true">
-        <span class="user">londopy</span><span class="at">@</span><span class="host">github</span><span class="path">:~$</span>
-        curl -s londo.me/api/v1/index.json | jq
-      </p>
+    <header class="api-hero">
       <h1>API</h1>
       <p class="lede">
         Everything on this site is also JSON: the projects and their writeups, the
@@ -115,9 +111,8 @@ const jsonLd = {
       </div>
     </header>
 
-    <section class="block rise" style="animation-delay: 0.05s">
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Quick start</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -138,9 +133,8 @@ const jsonLd = {
       ))}
     </section>
 
-    <section class="block rise" id="endpoints" style="animation-delay: 0.1s">
+    <section class="block" id="endpoints">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Endpoints</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -163,7 +157,7 @@ const jsonLd = {
                   <button class="try mono" type="button" aria-expanded="false">try ▸</button>
                 </div>
                 <p class="ep-sum">
-                  {r.summary}{r.desc && <span class="ep-desc"> — {r.desc.map((t, i) => (i % 2 ? <code>{t}</code> : t))}</span>}
+                  {r.summary}{r.desc && <span class="ep-desc">: {r.desc.map((t, i) => (i % 2 ? <code>{t}</code> : t))}</span>}
                 </p>
                 <div class="out" hidden>
                   <div class="out-head mono">
@@ -179,9 +173,8 @@ const jsonLd = {
       ))}
     </section>
 
-    <section class="block rise" style="animation-delay: 0.15s">
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Response shape</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -200,9 +193,8 @@ const jsonLd = {
       </ul>
     </section>
 
-    <section class="block rise" style="animation-delay: 0.2s">
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Badges</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -222,9 +214,8 @@ const jsonLd = {
       </ul>
     </section>
 
-    <section class="block rise" style="animation-delay: 0.25s">
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>From a terminal</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -238,9 +229,8 @@ const jsonLd = {
       <p class="small">No colour? <code>card.txt</code> is the same card in plain text.</p>
     </section>
 
-    <section class="block rise" style="animation-delay: 0.3s">
+    <section class="block">
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
         <h2>Versioning</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
@@ -266,22 +256,9 @@ const jsonLd = {
     margin-bottom: 0.5rem;
   }
 
-  .prompt {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    margin-bottom: 1.25rem;
-    overflow-wrap: anywhere;
-  }
-
-  .prompt .user { color: var(--accent); }
-  .prompt .at { color: var(--text-faint); }
-  .prompt .host { color: var(--text); }
-  .prompt .path { color: var(--text-faint); margin-right: 0.6em; }
-
   h1 {
     font-size: clamp(1.8rem, 4vw, 2.5rem);
     font-weight: 700;
-    letter-spacing: -0.03em;
     margin-bottom: 0.75rem;
   }
 
@@ -507,8 +484,8 @@ const jsonLd = {
   .out {
     margin-top: 0.65rem;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    background: #080b10;
+    border-radius: var(--radius);
+    background: var(--code-bg);
     overflow: hidden;
   }
 
@@ -518,8 +495,8 @@ const jsonLd = {
     gap: 0.6rem;
     font-size: 0.72rem;
     padding: 0.35rem 0.7rem;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-faint);
+    border-bottom: 1px solid #3a3229;
+    color: var(--code-dim);
   }
 
   .out-status[data-ok="true"] { color: #8fc78a; }
@@ -532,11 +509,11 @@ const jsonLd = {
     padding: 0.7rem 0.8rem;
     font-size: 0.76rem;
     line-height: 1.55;
-    color: var(--text-dim);
+    color: var(--code-text);
     white-space: pre;
   }
 
-  .out-body :global(.j-key) { color: var(--accent); }
+  .out-body :global(.j-key) { color: var(--code-key); }
   .out-body :global(.j-str) { color: #a8c98f; }
   .out-body :global(.j-num) { color: #7fb4e8; }
   .out-body :global(.j-bool),
@@ -586,10 +563,6 @@ const jsonLd = {
     color: #cdd8e3;
     width: fit-content;
     max-width: 100%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .rise { animation: none; }
   }
 </style>
 

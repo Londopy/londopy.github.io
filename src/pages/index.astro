@@ -1,11 +1,9 @@
 ---
 import Base from "../layouts/Base.astro";
-import BinaryIntro from "../components/BinaryIntro.astro";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
 import ClusterSection from "../components/ClusterSection.astro";
 import ProjectCard from "../components/ProjectCard.astro";
-import InProgress from "../components/InProgress.astro";
 import PullRequests from "../components/PullRequests.astro";
 import Footer from "../components/Footer.astro";
 import data from "../data/projects.json";
@@ -26,9 +24,9 @@ const clusters = data.clusters
   }))
   .filter((c) => c.projects.length > 0);
 
-const title = "Londopy — projects";
+const title = "London C. | Projects";
 const description =
-  "London C.'s open-source work: tools for climbing, medicine, Windows internals, and geospatial — mostly Rust and Python.";
+  "London C.'s open-source projects: tools for climbing, emergency medicine, Windows, security and amateur radio, mostly in Rust and Python.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -38,7 +36,7 @@ const jsonLd = {
   url: "https://londo.me",
   sameAs: ["https://github.com/Londopy"],
   description:
-    "Builder across pre-hospital medicine, Windows internals, climbing physics, and security. Rust and Python.",
+    "Engineering student writing software for climbing, emergency medicine, Windows, security and amateur radio. Rust and Python.",
   knowsAbout: [
     "Rust",
     "Python",
@@ -48,12 +46,11 @@ const jsonLd = {
     "cryptography",
     "climbing physics",
   ],
-  award: ["3rd place (Bronze), Software Development track, Reverie Hacks 2026 — DiresQ"],
+  award: ["3rd place (Bronze), Software Development track, Reverie Hacks 2026, for DiresQ"],
 };
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
-  <BinaryIntro />
   <Nav active="home" />
   <Hero clusters={clusters} />
 
@@ -68,17 +65,15 @@ const jsonLd = {
       </div>
     </div>
 
-    <p id="filter-hint" class="filter-hint mono">
-      <span class="tip">tip</span> click any <span class="ex">#tag</span> or
-      <span class="ex"><span class="ex-dot" aria-hidden="true"></span>language</span>
-      on a card to filter the list
+    <p id="filter-hint" class="filter-hint">
+      Click a tag or language on any card to filter the list.
     </p>
 
     <div id="filter-bar" class="filter-bar mono" hidden>
       <span class="fb-label">filtering by</span>
       <span class="fb-chip" id="fb-chip"></span>
       <span class="fb-count" id="fb-count"></span>
-      <button class="fb-clear" id="fb-clear" type="button">clear ✕</button>
+      <button class="fb-clear" id="fb-clear" type="button">clear</button>
     </div>
 
     <p id="filter-empty" class="filter-empty mono" hidden>
@@ -86,13 +81,12 @@ const jsonLd = {
     </p>
 
     <div id="grouped-view">
-      <section id="featured" aria-label="Featured projects" class="rise" style="animation-delay: 0.1s">
+      <section id="featured" aria-label="Featured projects">
         <div class="section-header">
-          <span class="hash" aria-hidden="true">##</span>
-          <h2><span aria-hidden="true">⭐</span> Featured</h2>
+          <h2>Featured</h2>
           <span class="rule" aria-hidden="true"></span>
         </div>
-        <p class="section-blurb">Start here — the ones that show the range.</p>
+        <p class="section-blurb">If you only look at a few, look at these.</p>
         <div class="grid grid-featured">
           {featured.map((p) => <ProjectCard {...p} />)}
         </div>
@@ -101,20 +95,17 @@ const jsonLd = {
       {clusters.map((c) => (
         <ClusterSection
           id={c.id}
-          emoji={c.emoji}
           title={c.title}
           blurb={c.blurb}
           projects={c.projects}
         />
       ))}
 
-      <InProgress items={data.inProgress} />
     </div>
 
     <div id="sorted-view" hidden>
       <div class="section-header">
-        <span class="hash" aria-hidden="true">##</span>
-        <h2><span aria-hidden="true">↕</span> <span id="sorted-title">All projects</span></h2>
+        <h2 id="sorted-title">All projects</h2>
         <span class="rule" aria-hidden="true"></span>
       </div>
       <div class="grid" id="sorted-grid">
@@ -153,7 +144,7 @@ const jsonLd = {
     color: var(--text-dim);
     background: var(--bg-raised);
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius);
     padding: 0.25rem 0.7rem;
     cursor: pointer;
     transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
@@ -180,30 +171,6 @@ const jsonLd = {
     color: var(--text-faint);
   }
 
-  .filter-hint .tip {
-    color: var(--accent);
-    border: 1px solid rgba(var(--accent-rgb), 0.35);
-    border-radius: 3px;
-    padding: 0.05rem 0.4rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-size: 0.9em;
-  }
-
-  .filter-hint .ex {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    color: var(--text-dim);
-  }
-
-  .filter-hint .ex-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--lang-rust);
-    display: inline-block;
-  }
 
   .filter-bar {
     display: flex;
@@ -263,7 +230,6 @@ const jsonLd = {
   // filter elements (operate on the grouped view only)
   const cards = Array.from(document.querySelectorAll("#grouped-view .card"));
   const sections = Array.from(document.querySelectorAll("#grouped-view > section"));
-  const wip = document.querySelector(".wip");
   const bar = document.getElementById("filter-bar");
   const chip = document.getElementById("fb-chip");
   const countEl = document.getElementById("fb-count");
@@ -292,7 +258,6 @@ const jsonLd = {
       const anyVisible = Array.from(s.querySelectorAll(".card")).some((c) => !c.hidden);
       s.hidden = !!active && !anyVisible;
     });
-    if (wip) wip.hidden = !!active;
     if (hint) hint.hidden = !!active;
     if (active && bar && chip && countEl) {
       bar.hidden = false;

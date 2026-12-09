@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#0a0e13"/>
-  <rect x="1" y="1" width="30" height="30" rx="5" fill="none" stroke="#1d2632" stroke-width="1"/>
-  <text x="5" y="22" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#45d483">&gt;_</text>
+  <rect width="32" height="32" rx="3" fill="#f4eee2"/>
+  <rect x="1.5" y="1.5" width="29" height="29" rx="2" fill="none" stroke="#2b1f13" stroke-width="1.5"/>
+  <text x="16" y="24" text-anchor="middle" font-family="Georgia, serif" font-size="21" font-weight="700" fill="#b03b0c">L</text>
 </svg>
