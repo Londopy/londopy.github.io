@@ -22,6 +22,7 @@ import { getPulls, pullStats } from "./pulls.js";
 import { getPosts, FEED_URL } from "./blog.js";
 import { htmlToText } from "./text.js";
 import { now as NOW } from "../data/now.js";
+import { PAGES } from "../data/pages.js";
 import { inlineToHtml, inlineToText } from "./inline.js";
 
 export const SITE = "https://londo.me";
@@ -71,12 +72,15 @@ export async function getSnapshot() {
 /* shapes                                                                    */
 /* ------------------------------------------------------------------------ */
 
-const clusterRef = (id) => ({ id, title: data.clusters.find((c) => c.id === id)?.title ?? id });
+// { id, emoji, title, blurb } of a domain, as projects.json has it
+export const clusterOf = (id) => data.clusters.find((c) => c.id === id);
+
+const clusterRef = (id) => ({ id, title: clusterOf(id)?.title ?? id });
 
 export const languagesOf = (p) =>
   p.language.split(" + ").map((s) => s.trim()).filter(Boolean);
 
-const pipOf = (p) =>
+export const pipOf = (p) =>
   p.demo && p.demo.includes("pypi.org")
     ? p.demo.split("/project/")[1]?.replace(/\/+$/, "") || null
     : null;
@@ -258,17 +262,6 @@ export function nowDoc(s) {
     },
   };
 }
-
-// the site's own pages, for search (the command palette) and discovery
-export const PAGES = [
-  { title: "Projects", path: "/", subtitle: "The full index, grouped by domain", keywords: ["home", "index", "work", "portfolio"] },
-  { title: "About", path: "/about/", subtitle: "The longer version of who's behind the projects", keywords: ["bio", "me", "who"] },
-  { title: "Now", path: "/now/", subtitle: "What I'm focused on this month", keywords: ["current", "doing", "status", "update"] },
-  { title: "Résumé", path: "/resume/", subtitle: "One page, prints to PDF", keywords: ["resume", "cv", "hire", "internship", "education", "experience"] },
-  { title: "Contact", path: "/contact/", subtitle: "Send a message, PGP optional", keywords: ["email", "message", "hire", "pgp", "reach"] },
-  { title: "Blog", path: "/blog/", subtitle: "Notes on security, systems, radio, and building things", keywords: ["posts", "writing", "articles"] },
-  { title: "API", path: "/api/", subtitle: "Everything here as JSON, with an OpenAPI spec", keywords: ["json", "openapi", "developer", "endpoints"] },
-];
 
 function searchIndex(s) {
   const item = (kind, title, subtitle, path, keywords) => ({ kind, title, subtitle, path, url: abs(path), keywords });

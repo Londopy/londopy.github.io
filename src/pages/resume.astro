@@ -4,7 +4,7 @@ import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { resume } from "../data/resume.js";
 import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../data/profile.js";
-import { getSnapshot } from "../lib/api.js";
+import { getSnapshot, pipOf } from "../lib/api.js";
 
 const s = await getSnapshot();
 
@@ -21,7 +21,7 @@ const DOWNLOADS_MIN = 200;
 const downloads = new Map<string, number>();
 await Promise.all(
   projects.map(async ({ p }) => {
-    const pkg = p.demo?.includes("pypi.org") ? p.demo.split("/project/")[1]?.replace(/\/+$/, "") : null;
+    const pkg = pipOf(p);
     if (!pkg) return;
     try {
       const res = await fetch(`https://raw.githubusercontent.com/Londopy/Londopy/main/badges/${pkg}.json`);

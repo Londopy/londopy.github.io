@@ -60,6 +60,9 @@ const jsonLd = {
       class="c-form"
       action="https://api.web3forms.com/submit"
       method="POST"
+      data-openpgp-src={OPENPGP_SRC}
+      data-openpgp-sri={OPENPGP_SRI}
+      data-pgp-key={PGP_PUBLIC_KEY}
     >
       <input type="hidden" name="access_key" value={ACCESS_KEY} />
       <input type="hidden" name="subject" value="New message from londo.me" />
@@ -101,13 +104,7 @@ const jsonLd = {
         </div>
       )}
 
-      {HCAPTCHA_SITEKEY && (
-        <div class="h-captcha" id="hcaptcha" data-sitekey={HCAPTCHA_SITEKEY}></div>
-        <script is:inline>
-          if (matchMedia("(prefers-color-scheme: dark)").matches)
-            document.getElementById("hcaptcha").dataset.theme = "dark";
-        </script>
-      )}
+      {HCAPTCHA_SITEKEY && <div class="h-captcha" id="hcaptcha" data-sitekey={HCAPTCHA_SITEKEY}></div>}
 
       <div class="actions">
         <button class="submit mono" type="submit">
@@ -129,103 +126,23 @@ const jsonLd = {
     </p>
   </main>
 
-  {HCAPTCHA_SITEKEY && <script src="https://js.hcaptcha.com/1/api.js?recaptchacompat=off" async defer></script>}
-
   <Footer />
 </Base>
 
-<script define:vars={{ OPENPGP_SRC, OPENPGP_SRI, PGP_PUBLIC_KEY }}>
-  const form = document.getElementById("contact-form");
-  const status = document.getElementById("form-status");
-  const pgpToggle = document.getElementById("pgp-encrypt");
+<script>
+  import { initContactForm } from "../scripts/contact-form.js";
 
-  // lazy-load the crypto library only when someone chooses to encrypt
-  let openpgpPromise = null;
-  function loadOpenPGP() {
-    if (window.openpgp) return Promise.resolve(window.openpgp);
-    if (openpgpPromise) return openpgpPromise;
-    openpgpPromise = new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = OPENPGP_SRC;
-      s.integrity = OPENPGP_SRI;
-      s.crossOrigin = "anonymous";
-      s.onload = () => (window.openpgp ? res(window.openpgp) : rej(new Error("openpgp unavailable")));
-      s.onerror = () => rej(new Error("failed to load openpgp"));
-      document.head.appendChild(s);
-    });
-    return openpgpPromise;
-  }
-  // warm it up as soon as the sender opts in, so submit is instant
-  if (pgpToggle) pgpToggle.addEventListener("change", () => { if (pgpToggle.checked) loadOpenPGP().catch(() => {}); });
-
-  if (form && status) {
-    const btn = form.querySelector("button[type=submit]");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const data = Object.fromEntries(new FormData(form));
-      if (data.botcheck) { // honeypot tripped — drop it, pretend success
-        status.textContent = "Message sent. Thanks!";
-        status.className = "status mono ok";
-        form.reset();
-        return;
-      }
-
-      // the form requires the captcha; without a token Web3Forms refuses it
-      if (form.querySelector(".h-captcha") && !data["h-captcha-response"]) {
-        status.textContent = "tick the captcha first, then send.";
-        status.className = "status mono err";
-        return;
-      }
-
-      // optional end-to-end encryption. if it fails, send NOTHING.
-      if (pgpToggle && pgpToggle.checked && PGP_PUBLIC_KEY) {
-        status.textContent = "encrypting…";
-        status.className = "status mono";
-        try {
-          const openpgp = await loadOpenPGP();
-          const key = await openpgp.readKey({ armoredKey: PGP_PUBLIC_KEY });
-          const message = await openpgp.createMessage({ text: String(data.message || "") });
-          data.message = await openpgp.encrypt({ message, encryptionKeys: key });
-          data.subject = "[PGP encrypted] New message from londo.me";
-        } catch (err) {
-          status.textContent = "Couldn't encrypt the message, so nothing was sent. Try again, or uncheck encryption.";
-          status.className = "status mono err";
-          return;
-        }
-      }
-
-      status.textContent = "sending…";
-      status.className = "status mono";
-      if (btn) btn.disabled = true;
-      try {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(data),
-        });
-        const json = await res.json();
-        if (json.success) {
-          status.textContent = "Message sent. I'll get back to you soon.";
-          status.className = "status mono ok";
-          form.reset();
-        } else {
-          // Web3Forms says why it refused (a bad key, a blocked domain, spam);
-          // show that rather than a shrug, so a failure can be fixed
-          const why = typeof json.message === "string" && json.message ? ` (${json.message})` : "";
-          status.textContent = `The form service refused the message${why}. You can reach me on GitHub instead.`;
-          status.className = "status mono err";
-          console.warn("web3forms refused the message:", res.status, json.message);
-        }
-      } catch {
-        status.textContent = "Couldn't reach the form service. Check your connection and try again, or reach me on GitHub.";
-        status.className = "status mono err";
-      } finally {
-        if (btn) btn.disabled = false;
-        // a captcha token works once, so a retry needs a fresh one
-        if (window.hcaptcha) try { window.hcaptcha.reset(); } catch (_) {}
-      }
-    });
-  }
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  initContactForm({
+    form,
+    status: document.getElementById("form-status"),
+    submit: form.querySelector("button[type=submit]"),
+    encrypt: document.getElementById("pgp-encrypt"),
+    captcha: document.getElementById("hcaptcha"),
+    openpgpSrc: form.dataset.openpgpSrc,
+    openpgpSri: form.dataset.openpgpSri,
+    publicKey: form.dataset.pgpKey,
+  });
 </script>
 
 <style>
@@ -401,8 +318,8 @@ const jsonLd = {
   .submit:disabled { opacity: 0.6; cursor: default; }
 
   .status { font-size: 0.82rem; color: var(--text-dim); }
-  .status.ok { color: var(--accent); }
-  .status.err { color: var(--danger); }
+  .status[data-state="ok"] { color: var(--accent); }
+  .status[data-state="error"] { color: var(--danger); }
 
   .alt {
     margin-top: 1.5rem;
