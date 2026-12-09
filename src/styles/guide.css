@@ -192,20 +192,22 @@ kbd {
   letter-spacing: .01em;
   text-decoration: none;
 }
+/* inline links rather than flex items, so a wrapped nav splits into even rows */
 .nav {
   grid-column: 1 / -1;
   grid-row: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
+  text-wrap: balance;
 }
 .nav a {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
+  margin-right: 18px;
   text-decoration: none;
 }
-.nav a:hover, .nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+.nav a:last-child { margin-right: 0; }
+.nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
+.nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
 .find {
   display: inline-flex;
   align-items: center;
@@ -227,7 +229,8 @@ kbd {
 }
 @media (min-width: 760px) {
   .masthead { grid-template-columns: auto 1fr auto; min-height: 64px; padding: 8px 0 10px; }
-  .nav { grid-column: 2; grid-row: 1; justify-self: end; gap: 0 22px; }
+  .nav { grid-column: 2; grid-row: 1; justify-self: end; }
+  .nav a:not(:last-child) { margin-right: 22px; }
 }
 
 .btn {
@@ -386,18 +389,19 @@ kbd {
 .front {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "approach" "wall" "map";
+  grid-template-areas: "approach" "wall" "map" "notes";
   gap: 44px;
   padding-block: 28px 64px;
 }
 .approach { grid-area: approach; }
 .wall { grid-area: wall; }
 .area { grid-area: map; }
+.front-notes { grid-area: notes; max-width: 62ch; }
 @media (min-width: 1000px) {
   .front {
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
-    grid-template-areas: "approach wall" "map wall";
-    grid-template-rows: auto 1fr;
+    grid-template-areas: "approach wall" "map wall" "notes wall";
+    grid-template-rows: auto auto 1fr;
     gap: 40px 56px;
     padding-top: 40px;
   }
@@ -416,10 +420,10 @@ kbd {
 }
 .lead {
   margin: 24px 0 0;
-  font-size: clamp(1.1875rem, 1.06rem + .4vw, 1.375rem);
+  font-size: clamp(1.1875rem, 1.06rem + .4vw, 1.25rem);
   line-height: 1.42;
 }
-.about { margin: 12px 0 0; }
+.front-notes .about { margin: 12px 0 0; }
 .status {
   margin: 28px 0 0;
   padding: 10px 14px;

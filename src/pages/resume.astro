@@ -5,6 +5,7 @@ import { resume } from "../data/resume.js";
 import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../data/profile.js";
 import { getSnapshot, pipOf } from "../lib/api.js";
 import { resumeShow } from "../lib/resume-show.js";
+import { fmtDate } from "../components/guide/routes.js";
 
 const s = await getSnapshot();
 
@@ -55,9 +56,7 @@ const awards = s.projects
   });
 
 const bare = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
-const updated = new Date(s.generated).toLocaleDateString("en-US", {
-  month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
-});
+const updated = fmtDate(s.generated);
 const status = OPEN_TO_WORK_TEXT[0].toUpperCase() + OPEN_TO_WORK_TEXT.slice(1);
 const show = resumeShow(s, resume, projects.length, awards.length);
 

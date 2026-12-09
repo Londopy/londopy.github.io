@@ -261,31 +261,41 @@ function wrap(title, max) {
 }
 
 const MAP_W = 380;
-const MAP_TOP = 66;
-const MAP_PITCH = 40;
+const MAP_TOP = 54;
+// the least drop from one crag to the next, which is across the trail
+const MAP_STEP = 28;
+const LINE = 17;
 
 // The area map: a trail from the road past one cliff per sector, each cliff
 // as long as its route count and labelled, each a link to its sector.
 export function areaMap(sectors) {
   const rnd = rng(hash("area map"));
-  const last = MAP_TOP + (sectors.length - 1) * MAP_PITCH;
-  const h = last + 78;
+  const names = sectors.map((s) => wrap(s.title, 21));
+  const ys = [];
+  // bottom of the name and count hanging under a crag's cliff
+  const labelEnd = (i) => ys[i] + 24 + names[i].length * LINE;
+  // a crag goes as high as it can while its cliff, which can tilt up to 9
+  // above it, stays 10 clear of the label of the last crag on its side
+  for (let i = 0; i < sectors.length; i++) {
+    const y = i ? ys[i - 1] + MAP_STEP : MAP_TOP;
+    ys.push(i > 1 ? Math.max(y, labelEnd(i - 2) + 19) : y);
+  }
+  const h = Math.max(...sectors.map((_, i) => labelEnd(i))) + 14;
   const tx = (i) => 190 + 10 * Math.sin(i * 1.35 + 0.5);
-  const ty = (i) => MAP_TOP + i * MAP_PITCH;
 
   let land = "";
   for (let k = 0; k < 6; k++) {
-    const y0 = 70 + (k * (h - 90)) / 5;
+    const y0 = MAP_TOP + 4 + (k * (h - MAP_TOP - 24)) / 5;
     const pts = [];
     for (let x = -20; x <= MAP_W + 20; x += 50) pts.push([x, y0 + Math.sin(x / 80 + k * 1.7) * 16]);
     land += path("ct", curve(wobble(pts, 1.4, 16, rnd)));
   }
-  land += path("rd", curve(wobble([[0, 20], [MAP_W, 27]], 0.8, 24, rnd)));
-  land += path("rd", curve(wobble([[0, 27], [MAP_W, 34]], 0.8, 24, rnd)));
-  const start = [tx(0) - 46, 31];
+  land += path("rd", curve(wobble([[0, 8], [MAP_W, 15]], 0.8, 24, rnd)));
+  land += path("rd", curve(wobble([[0, 15], [MAP_W, 22]], 0.8, 24, rnd)));
+  const start = [tx(0) - 46, 19];
   land += `<rect class="pk" x="${f1(start[0] - 30)}" y="${f1(start[1] + 6)}" width="17" height="17"/>`;
   land += `<text class="pk-t" x="${f1(start[0] - 21.5)}" y="${f1(start[1] + 19.5)}" text-anchor="middle">P</text>`;
-  const trail = [start, [tx(0) - 20, MAP_TOP - 24], ...sectors.map((_, i) => [tx(i), ty(i)])];
+  const trail = [start, [tx(0) - 20, MAP_TOP - 24], ...sectors.map((_, i) => [tx(i), ys[i]])];
   land += path("tr", curve(wobble(trail, 2.4, 12, rnd)));
 
   const crags = sectors
@@ -293,7 +303,7 @@ export function areaMap(sectors) {
       const side = i % 2 ? 1 : -1;
       const anchor = side > 0 ? "start" : "end";
       const x0 = tx(i);
-      const y0 = ty(i);
+      const y0 = ys[i];
       const len = 14 + s.routes.length * 8;
       const cx0 = x0 + side * 20;
       const cy = y0 - 4;
@@ -304,14 +314,13 @@ export function areaMap(sectors) {
         const [x, y] = cliff[k];
         ticks += `M${f1(x)} ${f1(y + 1.5)}l${f1(side * -1.2)} 5.5`;
       }
-      const names = wrap(s.title, 21);
       const lx = cx0;
-      const tspans = names
-        .map((t, k) => `<tspan x="${f1(lx)}" dy="${k ? 17 : 0}">${esc(t)}</tspan>`)
+      const tspans = names[i]
+        .map((t, k) => `<tspan x="${f1(lx)}" dy="${k ? LINE : 0}">${esc(t)}</tspan>`)
         .join("");
       const nameY = cy + 25;
-      const countY = nameY + names.length * 17;
-      const widest = Math.max(len, ...names.map((t) => t.length * 7.4));
+      const countY = nameY + names[i].length * LINE;
+      const widest = Math.max(len, ...names[i].map((t) => t.length * 7.4));
       const boxX = side > 0 ? cx0 - 6 : cx0 - widest - 4;
       return (
         `<a class="am-s" href="#${s.id}" data-jump-cluster="${s.id}" data-sector="${s.id}">` +

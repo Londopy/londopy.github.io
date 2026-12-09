@@ -3,16 +3,11 @@ import Guide from "../layouts/Guide.astro";
 import { now } from "../data/now.js";
 import { getSnapshot, nowDoc } from "../lib/api.js";
 import { inlineToHtml } from "../lib/inline.js";
+import { fmtDate } from "../components/guide/routes.js";
 
 const s = await getSnapshot();
 const doc = nowDoc(s);
 
-const longDate = (iso: string) =>
-  new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("en-US", {
-    month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
-  });
-const shortDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 const title = "Now | London C.";
 const description =
@@ -26,7 +21,7 @@ const post = doc.lately.latest_post;
       <h1 class="page-h">Now</h1>
       <p class="page-lede">What I'm focused on at the moment. Not everything, just this month.</p>
       <p class="stamp">
-        Updated <time datetime={now.updated}>{longDate(now.updated)}</time>.
+        Updated <time datetime={now.updated}>{fmtDate(now.updated)}</time>.
         {doc.stale && <span class="stale">It's been a while, so this may be out of date.</span>}
       </p>
     </header>
@@ -49,7 +44,7 @@ const post = doc.lately.latest_post;
             <dt>Latest post</dt>
             <dd>
               <a href={new URL(post.url).pathname}>{post.title}</a>
-              {post.published && <span class="d">{shortDate(post.published)}</span>}
+              {post.published && <span class="d">{fmtDate(post.published)}</span>}
             </dd>
           </div>
         )}
@@ -58,7 +53,7 @@ const post = doc.lately.latest_post;
             <dt>Pushed to</dt>
             <dd>
               <a href={`/projects/${p.project}/`}>{p.project}</a>
-              <span class="d">{shortDate(p.pushed_at)}</span>
+              <span class="d">{fmtDate(p.pushed_at)}</span>
             </dd>
           </div>
         ))}
