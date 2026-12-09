@@ -92,5 +92,10 @@ const index = JSON.stringify(paletteIndex(routes, sectors)).replace(/</g, "\\u00
     list: document.getElementById("pal-list")!,
     renderItem,
     onStatus,
+    // crag names only exist in the guidebook, so search.json does not carry them
+    keywords: (item: Item) => {
+      const crag = item.kind === "project" ? routes[item.title]?.[2] : item.kind === "domain" ? sectors[item.path] : undefined;
+      return crag ? [crag] : [];
+    },
   });
 </script>
