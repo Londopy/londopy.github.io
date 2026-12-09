@@ -157,6 +157,8 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 <script>
   import { paintCodes } from "../../../components/field/field.js";
 
-  paintCodes(document.querySelectorAll("canvas.big"), 12);
-  paintCodes(document.querySelectorAll("canvas.mini"), 2);
+  // the field's own bar weights: only the spacing and the height grow
+  paintCodes(document.querySelectorAll("canvas.big"));
+  // at 40px tall the tag breaks would read as the dotting that means no push date
+  paintCodes(document.querySelectorAll("canvas.mini"), { scale: 2, cuts: false });
 </script>

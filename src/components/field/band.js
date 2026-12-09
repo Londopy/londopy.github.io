@@ -51,21 +51,39 @@ export function pattern({ name, stars, langs, tags, days }) {
   return { bars, cuts, dotted: days == null, h: heightOf(days) };
 }
 
-// x, y, w, h in device pixels; scale thickens the bars on large drawings
-export function drawBand(c, pat, x, y, w, h, dpr, fg, bg, scale = 1) {
+// m of the bars, spread across the band with their own jitter, so a band too
+// narrow for all of them thins out instead of filling in
+function fewer(bars, m) {
+  const n = bars.length;
+  if (n <= m) return bars;
+  return Array.from({ length: m }, (_, j) => {
+    const i = Math.floor(((j + 0.5) * n) / m);
+    return { ...bars[i], x: (j + bars[i].x * n - i) / m };
+  });
+}
+
+// x, y, w, h in device pixels. scale thickens the bars on large drawings,
+// thin draws them as 1px hairlines (only as many as fit with a gap between)
+// and cuts: false leaves out the tag breaks
+export function drawBand(c, pat, x, y, w, h, dpr, fg, bg, { scale = 1, thin = false, cuts = true } = {}) {
   const inner = w * 0.8;
   const x0 = x + w * 0.1;
   const k = dpr * Math.min(scale, w / (32 * dpr));
   const top = Math.round(y + h * (1 - pat.h));
   const bottom = Math.round(y + h);
   const on = Math.max(1, Math.round(dpr));
+  let last = -Infinity;
   c.fillStyle = fg;
-  for (const bar of pat.bars) {
-    const bw = Math.max(1, Math.round(bar.w * k));
+  for (const bar of thin ? fewer(pat.bars, Math.floor(inner / 2)) : pat.bars) {
+    const bw = thin ? 1 : Math.max(1, Math.round(bar.w * k));
     const bx = Math.min(Math.round(x + w) - bw, Math.max(Math.round(x), Math.round(x0 + bar.x * inner - bw / 2)));
+    // two hairlines side by side read as one heavier bar
+    if (thin && bx - last < 2) continue;
+    last = bx;
     if (pat.dotted) for (let yy = bottom - on; yy >= top; yy -= on * 3) c.fillRect(bx, yy, bw, on);
     else c.fillRect(bx, top, bw, bottom - top);
   }
+  if (!cuts) return;
   c.fillStyle = bg;
   const g = Math.max(1, Math.round(2 * dpr));
   for (const cut of pat.cuts) c.fillRect(Math.floor(x), Math.round(top + (bottom - top) * cut), Math.ceil(w), g);

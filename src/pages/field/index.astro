@@ -454,7 +454,7 @@ const description =
   import { initField, paintCodes } from "../../components/field/field.js";
 
   initField(document.getElementById("field") as HTMLElement, document.getElementById("readout") as HTMLElement);
-  paintCodes(document.querySelectorAll("canvas.code"), 3);
+  paintCodes(document.querySelectorAll("canvas.code"), { scale: 3 });
 
   type State = { lang: string | null; tag: string | null; sort: string };
 

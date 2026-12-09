@@ -1,7 +1,8 @@
 import { bandOf, pattern, drawBand } from "./band.js";
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const ratio = () => Math.min(2, devicePixelRatio || 1);
+// a hairline is one canvas pixel, so the canvas has to match the screen
+const ratio = () => Math.min(3, devicePixelRatio || 1);
 
 // ink and paper where el sits; an .inv block swaps them
 function inks(el) {
@@ -23,7 +24,7 @@ function keepPainted(els, paint) {
 }
 
 // one band on its own canvas: the headliner rows and the project page
-export function paintCodes(canvases, scale) {
+export function paintCodes(canvases, opts) {
   const codes = [...canvases].map((cv) => ({ cv, pat: pattern(bandOf(cv)) }));
   keepPainted(
     codes.map((x) => x.cv),
@@ -40,7 +41,7 @@ export function paintCodes(canvases, scale) {
         const [fg, bg] = inks(cv);
         c.fillStyle = bg;
         c.fillRect(0, 0, W, H);
-        drawBand(c, pat, 0, 0, W, H, dpr, fg, bg, scale);
+        drawBand(c, pat, 0, 0, W, H, dpr, fg, bg, opts);
       }
     }
   );
@@ -76,7 +77,7 @@ export function initField(fieldEl, readoutEl) {
     const H = Math.max(1, Math.round(r.height * dpr));
     cv.width = off.width = W;
     cv.height = off.height = H;
-    Object.assign(F, { dpr, W, H, top: Math.round(6 * dpr), base: H - Math.round(16 * dpr) });
+    Object.assign(F, { dpr, W, H, top: Math.round(6 * dpr), base: H - Math.round(16 * dpr), thin: r.width < 560 });
     const gap = Math.round((r.width >= 900 ? 12 : r.width >= 560 ? 6 : 3) * dpr);
     const bw = (W - gap * groupOf[groupOf.length - 1]) / links.length;
     F.bands = links.map((_, i) => {
@@ -97,7 +98,7 @@ export function initField(fieldEl, readoutEl) {
     const { W, H, top, base, dpr } = F;
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
-    F.bands.forEach(([a, b], i) => drawBand(c, pats[i], a, top, b - a, base - top, dpr, fg, bg));
+    F.bands.forEach(([a, b], i) => drawBand(c, pats[i], a, top, b - a, base - top, dpr, fg, bg, { thin: F.thin }));
     c.fillStyle = fg;
     const px = Math.max(1, Math.round(dpr));
     const y = base + Math.round(4 * dpr);
