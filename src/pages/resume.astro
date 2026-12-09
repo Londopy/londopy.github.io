@@ -1,10 +1,10 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import Guide from "../layouts/Guide.astro";
+import lock from "../scripts/resume-lock.js?raw";
 import { resume } from "../data/resume.js";
 import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../data/profile.js";
 import { getSnapshot, pipOf } from "../lib/api.js";
+import { resumeShow } from "../lib/resume-show.js";
 
 const s = await getSnapshot();
 
@@ -24,12 +24,14 @@ await Promise.all(
     const pkg = pipOf(p);
     if (!pkg) return;
     try {
-      const res = await fetch(`https://raw.githubusercontent.com/Londopy/Londopy/main/badges/${pkg}.json`);
+      const res = await fetch(`https://raw.githubusercontent.com/Londopy/Londopy/main/badges/${pkg}.json`, {
+        signal: AbortSignal.timeout(8000),
+      });
       if (!res.ok) return;
       const m = String((await res.json()).message ?? "").match(/^([\d.]+)(k?)\/month$/i);
       if (m) downloads.set(p.name, Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1)));
     } catch {
-      /* offline: no count this build */
+      // offline or slow: no count this build
     }
   })
 );
@@ -56,7 +58,8 @@ const bare = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "")
 const updated = new Date(s.generated).toLocaleDateString("en-US", {
   month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
 });
-
+const status = OPEN_TO_WORK_TEXT[0].toUpperCase() + OPEN_TO_WORK_TEXT.slice(1);
+const show = resumeShow(s, resume, projects.length, awards.length);
 
 const title = "Résumé | London C.";
 const description =
@@ -74,350 +77,342 @@ const jsonLd = {
 };
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
-  <Nav active="resume" />
+<Guide title={title} description={description} jsonLd={jsonLd} section="Résumé" current="resume">
+  <script is:inline slot="head" set:html={lock} />
 
-  <main class="container resume">
-    <div class="toolbar mono">
-      <span class="upd">updated {updated}</span>
-      <button class="btn btn-accent" type="button" id="print-resume">print / save as PDF</button>
+  <div class="wrap page resume">
+    <section class="gen" id="gen" aria-labelledby="gen-h">
+      <div class="gen-head">
+        <h2 id="gen-h">Approach notes</h2>
+        <p class="gen-file" data-resume-title>~/resume</p>
+      </div>
+
+      <div class="gen-idle" data-resume-idle>
+        <pre class="gen-term"><span class="pr">$</span> ls
+resume.nx   data/
+<span class="pr">$</span> cat resume.pdf
+<span class="err">cat: resume.pdf: No such file or directory</span></pre>
+        <p class="gen-copy">
+          This résumé hasn't been built yet. The site compiles it from its own data when you ask, which takes about
+          four seconds.
+        </p>
+        <div class="gen-actions">
+          <button class="btn btn-solid" type="button" data-resume-go>Generate the résumé</button>
+          <button class="btn btn-line" type="button" data-resume-skip>Skip to the résumé</button>
+        </div>
+      </div>
+
+      <div class="gen-run" data-resume-run hidden>
+        <button class="gen-skip" type="button" data-resume-skip aria-keyshortcuts="Escape">Skip <kbd>Esc</kbd></button>
+        <pre class="gen-code" data-resume-code aria-hidden="true"></pre>
+        <pre class="gen-log" data-resume-log aria-hidden="true"></pre>
+      </div>
+
+      <p class="sr" data-resume-live aria-live="polite"></p>
+    </section>
+
+    <div class="r-tools">
+      <p class="r-upd">Updated <time datetime={s.generated}>{updated}</time><span id="resume-status"></span></p>
+      <button class="btn btn-line btn-sm" type="button" id="resume-again" hidden>Generate again</button>
+      <button class="btn btn-solid btn-sm" type="button" id="print-resume">Print or save as PDF</button>
     </div>
 
     <div class="sheet-wrap">
-    <article class="sheet">
-      <header class="r-head">
-        <div>
-          <h1 id="resume-name">{profile.name}</h1>
-          <p class="r-headline">{resume.headline}</p>
-          {OPEN_TO_WORK && <p class="r-open mono">{OPEN_TO_WORK_TEXT}</p>}
-        </div>
-        <ul class="r-contact mono">
-          <li><a href="https://londo.me/">londo.me</a></li>
-          <li><a href="https://londo.me/blog/">londo.me/blog</a></li>
-          <li><a href={profile.links.github}>{bare(profile.links.github)}</a></li>
-          <li><a href="https://londo.me/contact/">londo.me/contact</a></li>
-          <li>discord {profile.contact.discord}</li>
-          <li>irc {profile.contact.irc.nick} @ {profile.contact.irc.network}</li>
-        </ul>
-      </header>
-
-      <p class="r-summary">{resume.summary}</p>
-
-      <section class="r-sec">
-        <h2>Education</h2>
-        {resume.education.map((e) => (
-          <div class="entry">
-            <div class="row">
-              <span><strong>{e.school}</strong> · {e.degree}</span>
-              <span class="meta">{e.when}</span>
-            </div>
-            <p class="note">{e.details.map((d) => `${d}.`).join(" ")}</p>
+      <article class="sheet" aria-labelledby="resume-name">
+        <header class="r-head">
+          <div>
+            <h1 id="resume-name" tabindex="-1">{profile.name}</h1>
+            <p class="r-headline">{resume.headline}</p>
+            {OPEN_TO_WORK && <p class="r-open">{status}</p>}
           </div>
-        ))}
-      </section>
+          <ul class="r-contact">
+            <li><a href="https://londo.me/">londo.me</a></li>
+            <li><a href="https://londo.me/blog/">londo.me/blog</a></li>
+            <li><a href={profile.links.github}>{bare(profile.links.github)}</a></li>
+            <li><a href="https://londo.me/contact/">londo.me/contact</a></li>
+            <li>Discord <code>{profile.contact.discord}</code></li>
+            <li>IRC <code>{profile.contact.irc.nick}</code> on {profile.contact.irc.network}</li>
+          </ul>
+        </header>
 
-      <section class="r-sec">
-        <h2>Experience</h2>
-        {resume.experience.map((x) => (
-          <div class="entry">
-            <div class="row">
-              <span><strong>{x.role}</strong> · {x.org}</span>
-              {x.when && <span class="meta">{x.when}</span>}
+        <p class="r-summary">{resume.summary}</p>
+
+        <section class="r-sec">
+          <h2>Education</h2>
+          {resume.education.map((e) => (
+            <div class="entry">
+              <div class="row">
+                <span><strong>{e.school}</strong>, {e.degree}</span>
+                <span class="meta">{e.when}</span>
+              </div>
+              <p class="note">{e.details.map((d) => `${d}.`).join(" ")}</p>
             </div>
-            <ul class="pts">{x.points.map((pt) => <li>{pt}</li>)}</ul>
-          </div>
-        ))}
-      </section>
-
-      <section class="r-sec">
-        <h2>Projects</h2>
-        {projects.map(({ p, what, stack, points }) => (
-          <div class="entry">
-            <div class="row">
-              <span>
-                <a class="pname" href={`/projects/${p.name}/`}><strong>{p.name}</strong></a> · {what}
-                <span class="stack">· {stack}</span>
-              </span>
-              <span class="meta">
-                <a href={p.repo}>{bare(p.repo)}</a>{p.stars >= 10 && <span class="stars"> · ★ {p.stars}</span>}{(downloads.get(p.name) ?? 0) >= DOWNLOADS_MIN && <span class="dl"> · {downloads.get(p.name)}/mo on PyPI</span>}
-              </span>
-            </div>
-            <ul class="pts">{points.map((pt) => <li>{pt}</li>)}</ul>
-          </div>
-        ))}
-      </section>
-
-      <section class="r-sec">
-        <h2>Open source</h2>
-        <p class="para">
-          {s.prStats.count} pull requests to other people's projects, {s.prStats.merged} merged,
-          including {topMerged.join(", ")}. Mostly documentation and link fixes, with a few code changes.
-        </p>
-      </section>
-
-      <section class="r-sec">
-        <h2>Awards &amp; certifications</h2>
-        <ul class="pts">
-          {awards.map((a) => <li>{a}</li>)}
-          <li>{profile.certifications.join(" · ")}</li>
-        </ul>
-      </section>
-
-      <section class="r-sec">
-        <h2>Skills</h2>
-        <dl class="skills">
-          {resume.skills.map(([k, v]) => (
-            <div class="skill"><dt class="mono">{k}</dt><dd>{v}</dd></div>
           ))}
-        </dl>
-      </section>
-    </article>
+        </section>
+
+        <section class="r-sec">
+          <h2>Experience</h2>
+          {resume.experience.map((x) => (
+            <div class="entry">
+              <div class="row">
+                <span><strong>{x.role}</strong>, {x.org}</span>
+                {x.when && <span class="meta">{x.when}</span>}
+              </div>
+              <ul class="pts">{x.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+
+        <section class="r-sec">
+          <h2>Projects</h2>
+          {projects.map(({ p, what, stack, points }) => {
+            const dl = downloads.get(p.name) ?? 0;
+            return (
+              <div class="entry">
+                <div class="row">
+                  <span>
+                    <a class="pname" href={`/projects/${p.name}/`}><strong>{p.name}</strong></a>, {what}
+                    <span class="stack">({stack})</span>
+                  </span>
+                  <span class="meta">
+                    <a href={p.repo}>{bare(p.repo)}</a>{p.stars >= 10 && `, ${p.stars} stars`}{dl >= DOWNLOADS_MIN && `, ${dl}/mo on PyPI`}
+                  </span>
+                </div>
+                <ul class="pts">{points.map((pt) => <li>{pt}</li>)}</ul>
+              </div>
+            );
+          })}
+        </section>
+
+        <section class="r-sec">
+          <h2>Open source</h2>
+          <p class="para">
+            {s.prStats.count} pull requests to other people's projects, {s.prStats.merged} merged, including
+            {" "}{topMerged.join(", ")}. Mostly documentation and link fixes, with a few code changes.
+          </p>
+        </section>
+
+        <section class="r-sec">
+          <h2>Awards &amp; certifications</h2>
+          <ul class="pts">
+            {awards.map((a) => <li>{a}</li>)}
+            <li>{profile.certifications.join(", ")}</li>
+          </ul>
+        </section>
+
+        <section class="r-sec">
+          <h2>Skills</h2>
+          <dl class="skills">
+            {resume.skills.map(([k, v]) => (
+              <div class="skill"><dt>{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </section>
+      </article>
     </div>
 
-    <p class="aside mono">
-      The full index is on the <a href="/">projects page</a>; to get in touch, use the <a href="/contact/">contact form</a>.
+    <p class="r-aside">
+      The full index is on the <a href="/">home page</a>; to get in touch, use the <a href="/contact/">contact form</a>.
     </p>
-  </main>
+  </div>
 
-  <Footer />
-</Base>
+  <script type="application/json" id="resume-show" set:html={JSON.stringify(show).replace(/</g, "\\u003c")} />
+</Guide>
 
 <style>
-  .resume {
-    padding-top: 2.5rem;
-    max-width: 860px;
-  }
+  .resume > * { max-width: 920px; }
 
-  .toolbar {
-    display: flex;
+  .gen { display: none; margin-bottom: 32px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  :global(html[data-resume="locked"]) .gen,
+  :global(html[data-resume="generating"]) .gen { display: block; }
+
+  .gen-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-top: 14px; }
+  .gen-head h2 { margin: 0; font: 700 clamp(1.875rem, 1.6rem + 1vw, 2.375rem)/1 var(--display); }
+  .gen-file { margin: 0; font: 400 1rem/1 var(--mono); color: var(--ink-2); }
+
+  .gen-term, .gen-code, .gen-log {
+    margin: 0;
+    font: 400 .9375rem/1.6 var(--mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .gen-idle { padding: 16px 0 26px; }
+  .gen-term { color: var(--ink-2); }
+  .gen-copy { max-width: 58ch; margin: 16px 0 0; font-size: 1.0625rem; }
+  .gen-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+  .gen-run { padding: 16px 0 22px; }
+  .gen-skip {
+    float: right;
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin-bottom: 1rem;
-    font-size: 0.8rem;
-    color: var(--text-faint);
-  }
-
-  .upd { flex: 1; }
-
-  .sheet-wrap { position: relative; }
-
-  .btn {
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    color: var(--accent);
-    background: none;
-    border: 1px solid rgba(var(--accent-rgb), 0.4);
-    border-radius: 4px;
-    padding: 0.32rem 0.75rem;
+    gap: 8px;
+    min-height: 36px;
+    margin: 0 0 8px 16px;
+    padding: 0 8px 0 12px;
+    font-size: .9375rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink-2);
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .gen-skip:hover { background: var(--paper-2); }
+  .gen-log { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); }
+  .gen-log:empty { display: none; }
+
+  .gen :global(.pr) { color: var(--t-red); }
+  .gen :global(.err) { color: var(--t-red); }
+  .gen-code :global(.nx-k) { color: var(--t-red); font-weight: 700; }
+  .gen-code :global(.nx-s) { color: var(--t-green); }
+  .gen-code :global(.nx-n) { color: var(--t-blue); }
+  .gen-code :global(.nx-e) { color: var(--t-orange); }
+  .gen-code :global(.nx-c) { color: var(--ink-2); font-style: italic; }
+  .gen-log :global(.ok) { color: var(--t-green); }
+  .gen-log :global(.warn) { color: var(--t-orange); }
+  .gen-log :global(.spin) { color: var(--t-blue); }
+  .gen-log :global(.dim) { color: var(--ink-2); }
+  .gen :global(.caret) { color: var(--t-red); }
+
+  @media screen {
+    :global(html[data-resume="locked"]) :is(.r-tools, .sheet-wrap, .r-aside),
+    :global(html[data-resume="generating"]) :is(.r-tools, .sheet-wrap, .r-aside) { display: none; }
   }
 
-  .btn:hover { background: var(--accent-dim); border-color: var(--accent); }
-
-  .sheet {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 2rem 2.2rem 2.2rem;
-    color: var(--text-dim);
-    font-size: 0.93rem;
-    line-height: 1.55;
+  /* the sheet prints onto the page under a ruler line */
+  .sheet-wrap { position: relative; }
+  :global(html[data-resume="rendering"]) .sheet { animation: r-print 1s cubic-bezier(.3, .1, .3, 1) both; }
+  :global(html[data-resume="rendering"]) .sheet-wrap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--ink);
+    pointer-events: none;
+    animation: r-rule 1s cubic-bezier(.3, .1, .3, 1) both;
+  }
+  @keyframes r-print {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes r-rule {
+    from { top: 0; }
+    92% { opacity: 1; }
+    to { top: 100%; opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html[data-resume="rendering"]) .sheet { animation: none; }
+    :global(html[data-resume="rendering"]) .sheet-wrap::after { display: none; }
   }
 
-  .r-head {
+  .r-tools {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
     flex-wrap: wrap;
-    gap: 0.6rem 2rem;
+    align-items: center;
+    gap: 10px 12px;
+    margin-bottom: 20px;
   }
+  .r-upd { margin: 0 auto 0 0; font-size: .9375rem; color: var(--ink-2); }
+  #resume-status:not(:empty)::before { content: ", "; }
 
-  h1 {
-    font-size: clamp(1.7rem, 4vw, 2.2rem);
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.15;
-  }
+  .sheet { padding-top: 22px; border-top: 2px solid var(--ink); font-size: 1rem; line-height: 1.5; }
+  #resume-name { margin: 0; font: 700 clamp(2.75rem, 2rem + 3vw, 4rem)/.92 var(--display); letter-spacing: -.01em; }
+  #resume-name:focus { outline: none; }
+  .r-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; }
+  .r-headline { margin: 8px 0 0; font: 600 1.375rem/1.3 var(--display); letter-spacing: .01em; color: var(--ink-2); }
+  .r-open { display: inline-block; margin: 14px 0 0; padding: 5px 10px; border: 2px solid var(--ink); font-weight: 700; }
+  .r-contact { list-style: none; margin: 4px 0 0; padding: 0; font-size: .9375rem; line-height: 1.6; }
+  .r-contact code { font-size: .9375rem; }
+  .r-summary { margin: 18px 0 0; max-width: 70ch; font-size: 1.0625rem; }
 
-  .r-headline {
-    color: var(--accent);
-    font-family: var(--mono);
-    font-size: 0.85rem;
-    margin-top: 0.3rem;
-  }
-
-  .r-contact {
-    list-style: none;
-    font-size: 0.78rem;
-    text-align: right;
-    line-height: 1.6;
-  }
-
-  .r-contact a { color: var(--text-dim); }
-  .r-contact a:hover { color: var(--accent); }
-
-  .r-open {
-    display: inline-block;
-    margin-top: 0.75rem;
-    font-size: 0.74rem;
-    color: var(--accent);
-    border: 1px solid rgba(var(--accent-rgb), 0.35);
-    border-radius: 999px;
-    padding: 0.1rem 0.65rem;
-  }
-
-  .r-summary {
-    margin-top: 0.8rem;
-    color: var(--text);
-    max-width: 70ch;
-  }
-
-  .r-sec { margin-top: 1.4rem; }
-
+  .r-sec { margin-top: 26px; }
   .r-sec h2 {
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent);
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 0.3rem;
-    margin-bottom: 0.6rem;
+    margin: 0 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--ink);
+    font: 700 1.5rem/1.1 var(--display);
   }
-
-  .entry + .entry { margin-top: 0.65rem; }
-
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.1rem 1rem;
+  .entry + .entry { margin-top: 12px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 16px; }
+  .row strong { font: 700 1.1875rem/1.3 var(--display); letter-spacing: .01em; }
+  .pname { text-decoration: none; }
+  @media screen and (pointer: coarse) {
+    .r-contact { line-height: 32px; }
+    .r-contact a, .pname, .meta a { display: inline-flex; align-items: center; min-height: 32px; }
   }
+  .pname:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+  .stack { color: var(--ink-2); }
+  .meta { font-size: .875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .note { margin: 2px 0 0; }
+  .pts { margin: 4px 0 0; padding-left: 1.2em; }
+  .pts li { margin-top: 2px; }
+  .pts li::marker { color: var(--ink-2); }
+  .para { margin: 0; max-width: 75ch; }
+  .skills { display: grid; gap: 6px; margin: 0; }
+  .skill { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 16px; }
+  .skill dt { font: 700 1.0625rem/1.45 var(--display); letter-spacing: .01em; }
+  .skill dd { margin: 0; }
 
-  .row strong { color: var(--text); font-weight: 600; }
-  .pname:hover { text-decoration: none; }
-  .pname:hover strong { color: var(--accent); }
-  .stack { color: var(--text-faint); }
-
-  .meta {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--text-faint);
-  }
-
-  .meta a { color: var(--text-faint); }
-  .meta a:hover { color: var(--accent); }
-  .stars { color: var(--amber); }
-
-  .note { color: var(--text-dim); margin-top: 0.1rem; }
-
-  .pts {
-    margin: 0.2rem 0 0 1.1rem;
-  }
-
-  .pts li { margin-top: 0.12rem; }
-  .pts li::marker { color: var(--text-faint); }
-
-  .para { max-width: 75ch; }
-
-  .skills { display: grid; gap: 0.25rem; }
-
-  .skill {
-    display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: 0.8rem;
-  }
-
-  .skill dt { color: var(--text); font-size: 0.8rem; padding-top: 0.08rem; }
-
-  .aside {
-    margin-top: 1.2rem;
-    font-size: 0.78rem;
-    color: var(--text-faint);
-  }
+  .r-aside { margin: 32px 0 0; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--ink-2); }
 
   @media (max-width: 600px) {
-    /* the date on a line of its own, then the buttons */
-    .upd { order: 1; flex-basis: 100%; }
-    .toolbar .btn { order: 2; }
-    .sheet { padding: 1.3rem 1.1rem 1.5rem; }
-    .r-contact { text-align: left; }
-    .skill { grid-template-columns: 1fr; gap: 0; }
+    .skill { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .gen-skip { float: none; margin: 0 0 12px; }
   }
 
-  /* ---------- the printed page: US Letter, black on white, one page ---------- */
+  /* the printed page: US Letter, black on white, one page */
   @media print {
-    @page {
-      size: letter;
-      margin: 0.4in 0.5in;
-    }
-
-    .toolbar,
-    .aside {
-      display: none !important;
-    }
-
-    .resume {
-      padding: 0;
-      max-width: none;
-    }
-
-    .sheet {
-      background: none;
-      border: 0;
-      border-radius: 0;
-      padding: 0;
-      color: #1a1a1a;
-      font-size: 9pt;
-      line-height: 1.34;
-    }
-
-    /* these override the screen colours rule for rule (same specificity,
-       later in the sheet), so nothing prints in the dark theme's pale greys */
+    @page { size: letter; margin: .4in .5in; }
+    .resume { padding: 0; }
+    .resume > * { max-width: none; }
+    .gen, .r-tools, .r-aside { display: none !important; }
+    .sheet { padding: 0; border: 0; color: var(--ink); font-size: 9pt; line-height: 1.3; }
     .sheet a { color: inherit; text-decoration: none; }
-    .row strong,
-    .skill dt,
-    .r-summary,
-    h1 { color: #000; }
-    .para { max-width: none; }
-
-    h1 { font-size: 20pt; }
-    .r-headline { color: #333; font-size: 9.5pt; }
-    .r-contact { font-size: 8pt; line-height: 1.45; color: #444; }
-    .r-contact a, .meta, .meta a, .stack, .note { color: #444; }
-    .stars { color: #444; }
-
-    .r-open {
-      color: #000;
-      border-color: #888;
-      font-size: 7.8pt;
-      margin-top: 0.5rem;
-    }
-
-    .r-summary { margin-top: 0.45rem; max-width: none; }
-    .r-sec { margin-top: 0.62rem; }
-
-    .r-sec h2 {
-      color: #000;
-      font-size: 8.4pt;
-      border-bottom: 0.6pt solid #999;
-      padding-bottom: 0.15rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .entry + .entry { margin-top: 0.38rem; }
+    .sheet code { font-size: inherit; }
+    #resume-name { font-size: 22pt; }
+    .r-head { gap: 4pt 24pt; }
+    .r-headline { margin-top: 3pt; font-size: 11pt; color: var(--ink); }
+    .r-open { margin-top: 5pt; padding: 1pt 5pt; border-width: 1pt; font-size: 8pt; }
+    .r-contact { margin: 0; font-size: 8pt; line-height: 1.4; }
+    .r-summary { margin-top: 5pt; max-width: none; font-size: 9pt; }
+    .r-sec { margin-top: 7pt; }
+    .r-sec h2 { margin-bottom: 3pt; padding-bottom: 1pt; border-bottom-width: .75pt; font-size: 10.5pt; }
     .entry { break-inside: avoid; }
-    .meta { font-size: 7.8pt; }
-    .pts { margin-top: 0.08rem; }
-    .pts li { margin-top: 0.04rem; }
-    .skill { grid-template-columns: 6.6rem 1fr; gap: 0.5rem; }
-    .skill dt { color: #000; font-size: 8pt; }
+    .entry + .entry { margin-top: 4pt; }
+    .row strong { font-size: 10pt; }
+    .stack, .meta, .pts li::marker { color: var(--ink); }
+    .meta { font-size: 8pt; }
+    .note { margin-top: 1pt; }
+    .pts { margin-top: 1pt; }
+    .pts li { margin-top: 0; }
+    .para { max-width: none; }
+    .skills { gap: 2pt; }
+    .skill { grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8pt; }
+    .skill dt { font-size: 9.5pt; line-height: 1.3; }
   }
 </style>
 
 <script>
-  document.getElementById("print-resume")?.addEventListener("click", () => window.print());
+  import { initResumeShow } from "../scripts/resume-show.js";
+
+  const root = document.getElementById("gen")!;
+  const { code, fallback } = JSON.parse(document.getElementById("resume-show")!.textContent!);
+  const again = document.getElementById("resume-again") as HTMLButtonElement;
+
+  initResumeShow({
+    root,
+    code,
+    fallback,
+    again,
+    status: document.getElementById("resume-status"),
+    heading: document.getElementById("resume-name"),
+  });
+
+  // the button that started a run is hidden by it, so focus moves to Skip
+  const skip = root.querySelector<HTMLElement>(".gen-skip")!;
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element).closest("[data-resume-go], #resume-again")) skip.focus();
+  });
+
+  document.getElementById("print-resume")!.addEventListener("click", () => window.print());
 </script>

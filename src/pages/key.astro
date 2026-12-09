@@ -1,0 +1,220 @@
+---
+import Guide from "../layouts/Guide.astro";
+import { getGuide, COLORS, plural } from "../components/guide/routes.js";
+import { glyph } from "../components/guide/topo.js";
+
+const { routes, sectors, headline } = await getGuide();
+const sample = sectors.find((s) => s.routes.length >= 4 && s.routes.length <= 6) ?? sectors[0];
+const COLOR_NAMES: Record<string, string> = { red: "red", blue: "blue", yellow: "yellow", green: "green", orange: "orange", ink: "black" };
+const colorList = COLORS.map((c) => COLOR_NAMES[c]);
+
+const title = "Key | London C.";
+const description =
+  "How to read the guide on londo.me: route numbers, line colours, the rack, tags and dates on each route, filtering, and the keyboard shortcuts.";
+---
+
+<Guide title={title} description={description} section="Key to the guide" current="key" field="/field/">
+  <div class="wrap page key">
+    <header class="page-head">
+      <h1 class="page-h">Key</h1>
+      <p class="page-lede">
+        This site is laid out like a climbing guidebook: every project is a route, grouped into sectors by what it is
+        for. Here is what the numbers, lines and words on a route mean, and how to find your way around.
+      </p>
+    </header>
+
+    <section class="part" aria-labelledby="sym-h">
+      <h2 class="part-h" id="sym-h">Symbols</h2>
+      <dl class="legend">
+        <div>
+          <dt>
+            <span class="sample" aria-hidden="true">
+              {headline.slice(0, 3).map((r) => <span class:list={["num", `c-${r.color}`]}>{r.n}</span>)}
+            </span>
+            Route number
+          </dt>
+          <dd>
+            Every project has one number, and it is the same everywhere: on the main wall, in its sector, on its own
+            page, in the <a href="/routes/">route index</a> and in search. Routes 1 to {headline.length} are on the main
+            wall; the other {routes.length - headline.length} follow sector by sector.
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <span class="sample" aria-hidden="true">
+              {COLORS.map((c) => <span class:list={["swatch", `c-${c}`]}></span>)}
+            </span>
+            Line colours
+          </dt>
+          <dd>
+            Colours only tell neighbouring lines apart; they don't grade anything. They go {colorList.slice(0, -1).join(", ")}
+            and {colorList.at(-1)} in number order, then start again.
+          </dd>
+        </div>
+        <div>
+          <dt>Main wall</dt>
+          <dd>
+            The drawing at the top of the <a href="/">home page</a>: {headline.length} routes to start on, numbered left
+            to right, each with a short entry beside it. Point at a line or an entry and the two light up together.
+          </dd>
+        </div>
+        <div>
+          <dt>
+            <svg class="glyph topo sample-glyph" viewBox="0 0 120 90" aria-hidden="true" set:html={glyph(sample)} />
+            Sector crag
+          </dt>
+          <dd>
+            Each sector has a small crag with one line per route, in route order. When a filter hides a route, its line
+            fades.
+          </dd>
+        </div>
+        <div>
+          <dt>Area map</dt>
+          <dd>
+            One cliff per sector, in the order the sectors come. A longer cliff has more routes, and the count is
+            written beside it. Pick a sector on the map to go to it.
+          </dd>
+        </div>
+        <div>
+          <dt><span class="sample" aria-hidden="true"><span class="proj-mark"></span></span>Project</dt>
+          <dd>
+            In climbing, a project is a route someone has started on but not climbed yet. Here it is something named and
+            started, not released.
+          </dd>
+        </div>
+        <div>
+          <dt><span class="sample" aria-hidden="true"><span class="chip chip-lang">Rust</span></span>Rack</dt>
+          <dd>The languages a route is written in, main one first.</dd>
+        </div>
+        <div>
+          <dt><span class="sample" aria-hidden="true"><span class="chip">tray</span></span>Tags</dt>
+          <dd>What the route is about or what it uses.</dd>
+        </div>
+        <div>
+          <dt>Stars</dt>
+          <dd>GitHub stars, counted when the site was last built.</dd>
+        </div>
+        <div>
+          <dt>FA</dt>
+          <dd>First ascent: the day the repository was created.</dd>
+        </div>
+        <div>
+          <dt>Last push</dt>
+          <dd>The last day code was pushed to it.</dd>
+        </div>
+        <div>
+          <dt><span class="sample" aria-hidden="true"><code class="cmd">pip install</code></span>Install line</dt>
+          <dd>For routes on PyPI. Press it to copy the command.</dd>
+        </div>
+        <div>
+          <dt>Main wall, route N</dt>
+          <dd>In a sector, a route from the main wall gets a one-line entry that points back to its full one.</dd>
+        </div>
+        <div>
+          <dt>Running head</dt>
+          <dd>
+            The line at the very top of each page. The section is on the left; on the right is either my name or the
+            page's place in the book, like "Route 12 of {routes.length}". On the home page it follows the sector you are
+            reading.
+          </dd>
+        </div>
+        <div>
+          <dt><span class="sample" aria-hidden="true"><span class="cross"><i></i><i></i><i></i><i></i></span></span>Reticle</dt>
+          <dd>
+            With a mouse, a small red crosshair follows the pointer over a drawing and thickens the line nearest to it.
+            It stays off on touch screens and when your system asks for reduced motion.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="part" aria-labelledby="filter-h">
+      <h2 class="part-h" id="filter-h">Filtering and sorting</h2>
+      <div class="prose">
+        <p>
+          On the home page, press a language in a route's rack, or one of its tags, to show only the routes that have
+          it. Press it again to drop it. A language and a tag can be on at once.
+        </p>
+        <p>
+          The Rack menu above the sectors filters by language too. Sort lists every route in one table, by stars, by
+          last push or from A to Z, instead of sector by sector. The line beside the menus says how many routes match,
+          and Clear puts everything back.
+        </p>
+        <p>
+          A filter is kept in the address, so a filtered list can be bookmarked or sent to someone:
+          <a href="/?lang=Rust#sectors"><code>/?lang=Rust</code></a>,
+          <a href="/?tag=windows#sectors"><code>/?tag=windows</code></a> or
+          <a href="/?sort=stars#sectors"><code>/?sort=stars</code></a>. The <a href="/routes/">route index</a> lists
+          every language and tag with links like these.
+        </p>
+      </div>
+    </section>
+
+    <section class="part" aria-labelledby="keys-h">
+      <h2 class="part-h" id="keys-h">Keyboard</h2>
+      <dl class="keys">
+        <div><dt><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Open search from any page. On a Mac, <kbd>Cmd</kbd> <kbd>K</kbd> works too.</dd></div>
+        <div><dt><kbd>Up</kbd> <kbd>Down</kbd></dt><dd>Move through the results.</dd></div>
+        <div><dt><kbd>Enter</kbd></dt><dd>Open the highlighted result. With <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> held, it opens in a new tab.</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close search. On the résumé, it also skips the generate show.</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>Moves through links and buttons as usual. The first stop on every page is a link that skips to the content.</dd></div>
+      </dl>
+      <p class="note">
+        Search covers all {plural(routes.length, "route")}, the sectors, the pages of this site and the blog posts,
+        with each route shown by its number and sector.
+      </p>
+    </section>
+  </div>
+</Guide>
+
+<style>
+  .key > * { max-width: 1040px; }
+
+  .legend { margin: 0; border-top: 2px solid var(--ink); }
+  .legend div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 760px) {
+    .legend div { grid-template-columns: 17rem minmax(0, 1fr); gap: 28px; align-items: start; }
+  }
+  .legend dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font: 700 1.25rem/1.3 var(--display);
+    letter-spacing: .01em;
+  }
+  .legend dd { margin: 0; max-width: 62ch; }
+  .sample { display: inline-flex; align-items: center; gap: 6px; }
+  .sample .num { width: 28px; height: 28px; font-size: .9375rem; }
+  .swatch { width: 10px; height: 26px; border: 1.5px solid var(--cc, var(--case)); border-radius: 5px; background: var(--c); }
+  .sample-glyph { width: 80px; height: 60px; }
+  .sample .chip { cursor: default; }
+  .sample .chip:hover { background: transparent; }
+  .cmd { padding: 4px 8px; font-size: .8125rem; background: var(--paper-2); }
+
+  .cross { position: relative; display: inline-block; width: 26px; height: 26px; color: var(--red); }
+  .cross i { position: absolute; background: currentColor; }
+  .cross i:nth-child(-n+2) { left: 12.25px; width: 1.5px; height: 9px; }
+  .cross i:nth-child(n+3) { top: 12.25px; height: 1.5px; width: 9px; }
+  .cross i:nth-child(1) { top: 0; }
+  .cross i:nth-child(2) { bottom: 0; }
+  .cross i:nth-child(3) { left: 0; }
+  .cross i:nth-child(4) { right: 0; }
+
+  .key .prose p:last-child { margin-bottom: 0; }
+
+  .keys { margin: 0; border-top: 2px solid var(--ink); }
+  .keys div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  @media (min-width: 760px) {
+    .keys div { grid-template-columns: 17rem minmax(0, 1fr); gap: 28px; align-items: baseline; }
+  }
+  .keys dt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .9375rem; color: var(--ink-2); }
+  .keys dd { margin: 0; }
+  .note { margin: 16px 0 0; max-width: 62ch; color: var(--ink-2); }
+</style>

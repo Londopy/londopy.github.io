@@ -1,0 +1,65 @@
+---
+import Gear from "./Gear.astro";
+import Install from "./Install.astro";
+import RouteLinks from "./RouteLinks.astro";
+import { wall, WALL_VIEW } from "./topo.js";
+import { plural, firstSentence, awardText, datesOf } from "./routes.js";
+import type { Route } from "./routes.js";
+
+interface Props {
+  routes: Route[];
+}
+
+const { routes } = Astro.props;
+const { svg, tops } = wall(routes);
+
+const COLOR_NAMES: Record<string, string> = { red: "red", blue: "blue", yellow: "yellow", green: "green", orange: "orange", ink: "black" };
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const desc =
+  `Line drawing of a rock face with ${routes.length} routes climbing it, left to right: ` +
+  routes.map((r) => `${r.n} ${r.name} in ${COLOR_NAMES[r.color]}`).join(", ") +
+  ".";
+const at = ([x, y]: number[]) =>
+  `left:${(((x - WALL_VIEW.x) / WALL_VIEW.w) * 100).toFixed(2)}%;top:${(((y - WALL_VIEW.y) / WALL_VIEW.h) * 100).toFixed(2)}%`;
+---
+
+<section class="wall" aria-labelledby="wall-h">
+  <div class="wall-head">
+    <h2 id="wall-h">The main wall</h2>
+    <p>{WORDS[routes.length] ?? routes.length} routes to start on, described left to right.</p>
+  </div>
+  <figure class="topo-hero">
+    <svg
+      class="topo"
+      viewBox={`${WALL_VIEW.x} ${WALL_VIEW.y} ${WALL_VIEW.w} ${WALL_VIEW.h}`}
+      role="img"
+      aria-labelledby="crag-t crag-d"
+      set:html={`<title id="crag-t">Topo of the main wall</title><desc id="crag-d">${esc(desc)}</desc>${svg}`}
+    />
+    {routes.map((r, i) => (
+      <a class:list={["tn", `c-${r.color}`]} href={`#route-${r.name}`} data-hot={`wall:${r.n}`} style={at(tops[i])} aria-label={`Route ${r.n}, ${r.name}`}>{r.n}</a>
+    ))}
+  </figure>
+  <div class="hl-wrap">
+    <ol class="hl-list">
+      {routes.map((r) => (
+        <li class:list={["hl", `c-${r.color}`]} id={`route-${r.name}`} data-hot={`wall:${r.n}`}>
+          <div class="hl-head">
+            <span class="num" aria-hidden="true">{r.n}</span>
+            <div>
+              <h3 class="hl-name"><a href={r.href}><span class="sr">Route {r.n}, </span>{r.name}</a></h3>
+              <p class="hl-stars">{plural(r.p.stars ?? 0, "star")}</p>
+            </div>
+          </div>
+          <p class="hl-desc">{firstSentence(r.p.tagline)}</p>
+          {datesOf(r) && <p class="dates">{datesOf(r)}</p>}
+          <Gear langs={r.langs} />
+          {r.pip && <Install cmd={`pip install ${r.pip}`} />}
+          {r.p.award && <p class="hl-award">{awardText(r.p.award)}</p>}
+          <RouteLinks p={r.p} />
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

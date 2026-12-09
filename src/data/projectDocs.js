@@ -1,5 +1,5 @@
 // Long-form docs bodies for the projects that warrant a full writeup.
-// Keyed by project `name`. Rendered as HTML inside the ProjectDoc prose area.
+// Keyed by project `name`. Rendered as HTML in the body of each project page.
 // Projects without an entry get an auto-generated page that points at the README.
 
 export const projectDocs = {

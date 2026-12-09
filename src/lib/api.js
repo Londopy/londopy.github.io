@@ -35,7 +35,7 @@ export const DESCRIPTION =
   "languages and tags, awards, pull requests to other people's projects, blog posts, and the numbers. " +
   "Static files, rebuilt with the site on every push and every night; read-only, no key, CORS-open.";
 
-// hex per language — mirrors the --lang-* tokens in global.css
+// hex per language, as GitHub colours them
 export const LANG_COLORS = {
   Rust: "#dea584", Python: "#3572a5", TypeScript: "#3178c6", "C++": "#f34b7d",
   Bash: "#89e051", JavaScript: "#f1e05a", "x86 ASM": "#c9a227", Astro: "#ff5a03",

@@ -4,7 +4,7 @@
 // Keep it to one printed page: after an edit, check with "print / save as PDF".
 
 export const resume = {
-  headline: "Engineering student · security & systems",
+  headline: "Engineering student, security & systems",
   summary:
     "First-year engineering student at Cal Poly, heading into OT / XIoT security. I build low-level Windows tools, ship libraries on PyPI, and wrote my own programming language, then a TLS 1.3 client in it.",
 

@@ -1,48 +1,35 @@
 ---
-import Base from "../layouts/Base.astro";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
+import Guide from "../layouts/Guide.astro";
 
 const title = "Page not found | London C.";
 const description = "That page doesn't exist on londo.me.";
 ---
 
-<Base title={title} description={description}>
-  <Nav />
+<Guide title={title} description={description} section="Off route" field="/field/">
+  <div class="wrap page lost">
+    <header class="page-head">
+      <h1 class="page-h">Off route</h1>
+      <p class="page-lede">
+        Nothing lives at <code id="lost-path">this address</code>. It may have moved when the site did.
+      </p>
+    </header>
+    <ul class="ways">
+      <li><a href="/">Back to the main wall</a> and the sectors under it.</li>
+      <li><a href="/routes/">The route index</a> lists every project from A to Z.</li>
+      <li>Or press <kbd>/</kbd> to search, or read <a href="/blog/">the blog</a>.</li>
+    </ul>
+  </div>
+</Guide>
 
-  <main class="container notfound">
-    <h1>Page not found</h1>
-    <p>
-      Nothing lives at <code>{Astro.url.pathname}</code>. It may have moved when
-      the site did. Try the <a href="/">project list</a>, the
-      <a href="/blog/">blog</a>, or press <kbd>/</kbd> to search.
-    </p>
-  </main>
-
-  <Footer />
-</Base>
+<script>
+  // the page is served for any missing path, so name the one that was asked for
+  document.getElementById("lost-path")!.textContent = location.pathname;
+</script>
 
 <style>
-  .notfound {
-    padding: 4rem 1.25rem 2rem;
-    min-height: 46vh;
-  }
-
-  h1 {
-    font-size: clamp(1.8rem, 4vw, 2.4rem);
-    margin-bottom: 1rem;
-  }
-
-  p {
-    color: var(--text-dim);
-    max-width: 56ch;
-  }
-
-  code,
-  kbd {
-    font-family: var(--mono);
-    font-size: 0.9em;
-    color: var(--text);
-    overflow-wrap: anywhere;
-  }
+  .lost { min-height: 52vh; }
+  .lost code { overflow-wrap: anywhere; }
+  .ways { list-style: none; margin: 36px 0 0; padding: 0; max-width: 62ch; border-top: 2px solid var(--ink); }
+  .ways li { padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 1.0625rem; }
+  .ways a { font: 700 1.25rem/1.3 var(--display); }
 </style>
