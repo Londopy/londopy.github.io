@@ -3,6 +3,8 @@ import Field from "../../../layouts/Field.astro";
 import { getField, bandData, plural, ymd, awardText } from "../../../components/field/projects.js";
 import { barCount, weightCount, heightOf } from "../../../components/field/band.js";
 import { fieldLinks } from "../../../components/field/paths.js";
+import { redact, redactHtml } from "../../../components/field/redact.js";
+import Redact from "../../../components/field/Redact.astro";
 import { projectDocs } from "../../../data/projectDocs.js";
 import { pipOf } from "../../../lib/api.js";
 
@@ -35,13 +37,16 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 
 <Field title={`${p.name} | London C.`} description={p.tagline} ogImage={`/og/${p.name}.png`}>
   <main id="main">
-    <div class="pj-band"><canvas class="big" {...bandData(p)} aria-hidden="true"></canvas></div>
+    <div class="pj-band">
+      <canvas class="big" {...bandData(p)} aria-hidden="true"></canvas>
+      <p class="stamp" aria-hidden="true">Field copy, do not cite</p>
+    </div>
     <p class="legend">{legend}</p>
 
     <div class="pj-head">
       <div class="pj-main">
         <h1>{p.name}</h1>
-        <p class="line">{p.tagline}</p>
+        <p class="line" set:html={redact(p.tagline, 1)} />
         {p.award && <p class="award">{awardText(p.award)}</p>}
         <div class="inst" data-copy={p.install.cmd}>
           <span class="inst-k">{p.install.kind}</span><code>{p.install.cmd}</code><button type="button" class="cp">copy</button>
@@ -73,9 +78,9 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 
     <article class="doc">
       {body ? (
-        <Fragment set:html={body} />
+        <Fragment set:html={redactHtml(body)} />
       ) : (
-        <Fragment>
+        <Redact>
           <h2>At a glance</h2>
           <ul>
             <li><strong>Language:</strong> {p.language}</li>
@@ -88,7 +93,7 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
               <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
             )}.
           </p>
-        </Fragment>
+        </Redact>
       )}
     </article>
 
@@ -105,7 +110,8 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 </Field>
 
 <style>
-  .pj-band { margin: 0 var(--pad); padding-bottom: 4px; border-bottom: 1px solid var(--fg); }
+  .pj-band { position: relative; margin: 0 var(--pad); padding-bottom: 4px; border-bottom: 1px solid var(--fg); }
+  .pj-band .stamp { top: 22%; right: 6%; }
   .big { display: block; width: 100%; height: clamp(140px, 26svh, 300px); }
 
   .pj-head {

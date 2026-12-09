@@ -1,6 +1,7 @@
 ---
 import Field from "../../layouts/Field.astro";
 import { getField, bandData, plural, ymd, awardText } from "../../components/field/projects.js";
+import { redact } from "../../components/field/redact.js";
 import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../../data/profile.js";
 import { resume } from "../../data/resume.js";
 
@@ -53,13 +54,14 @@ const description =
             ></a>
           ))}
         </nav>
+        <p class="stamp" aria-hidden="true">Not for distribution<br />Field copy, do not cite</p>
       </div>
       <p class="legend">bars encode each repo's name, stars, languages, tags and last push</p>
       <div class="hero-body">
         <div>
           <h1 id="name">{profile.name}</h1>
           <p class="aka">handle <b>{profile.handle}</b></p>
-          <p class="line">{profile.headline}</p>
+          <p class="line" set:html={redact(profile.headline, 1)} />
           {OPEN_TO_WORK && <p class="status">{status}</p>}
           <div class="acts">
             <a class="block" href="/field/resume/">Résumé</a>
@@ -84,7 +86,7 @@ const description =
     <section class="sec sheet" aria-labelledby="about-h">
       <h2 id="about-h">About</h2>
       <div>
-        <p class="lead">{resume.summary}</p>
+        <p class="lead" set:html={redact(resume.summary)} />
         <p class="more"><a href="/field/about/">more about me</a><a href="/field/now/">what I'm on now</a><a href="/blog/">the blog</a></p>
       </div>
     </section>
@@ -97,7 +99,7 @@ const description =
           <article class="hl" id={`h-${p.name}`} aria-labelledby={`hn-${p.name}`}>
             <div>
               <h3 class="hl-name" id={`hn-${p.name}`}><a href={`/field/projects/${p.name}/`}>{p.name}</a></h3>
-              <p class="hl-tag">{p.tagline}</p>
+              <p class="hl-tag" set:html={redact(p.tagline)} />
               {p.award && <p class="award">{awardText(p.award)}</p>}
               <div class="inst" data-copy={p.install.cmd}>
                 <span class="inst-k">{p.install.kind}</span><code>{p.install.cmd}</code><button type="button" class="cp">copy</button>
@@ -170,7 +172,7 @@ const description =
         {clusters.map((c) => (
           <section class="dom" id={c.id} aria-labelledby={`dh-${c.id}`}>
             <div class="dom-h"><h3 id={`dh-${c.id}`}>{c.title}</h3><span class="dom-n">{plural(membersOf(c.id).length, "repo")}</span></div>
-            <p class="dom-b">{c.blurb}</p>
+            <p class="dom-b" set:html={redact(c.blurb)} />
             <ul class="rows">
               {membersOf(c.id).map((p) => (
                 <li
@@ -189,7 +191,7 @@ const description =
                   </div>
                   <div class="r-what">
                     <p class="r-tl">
-                      {p.featured ? `${firstSentence(p.tagline)} ` : p.tagline}
+                      <Fragment set:html={redact(p.featured ? `${firstSentence(p.tagline)} ` : p.tagline)} />
                       {p.featured && <a href={`#h-${p.name}`}>full entry above</a>}
                     </p>
                     <ul class="r-tags" aria-label="tags">
@@ -232,7 +234,7 @@ const description =
         <p><b>{prStats.count}</b> pull requests to other projects, <b>{prStats.merged}</b> merged</p>
       </div>
       <div class="pr-body">
-        <p class="sub">Fixes I've sent to projects I use. Most are small doc and dead-link fixes, a few are code changes.</p>
+        <p class="sub" set:html={redact("Fixes I've sent to projects I use. Most are small doc and dead-link fixes, a few are code changes.")} />
         <ul class="prl" aria-label="Merged">
           {merged.map((p) => (
             <li class="pr">
@@ -294,6 +296,7 @@ const description =
   .band:hover { background: none; }
   /* the focused band is drawn inverted, so the ring takes the paper colour */
   .band:focus-visible { outline: 2px solid var(--bg); outline-offset: -4px; }
+  .field .stamp { top: 16%; right: 5%; }
 
   .hero-body {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem);
@@ -426,6 +429,7 @@ const description =
   }
   @media (max-width: 699px) {
     .field { height: clamp(170px, 32svh, 300px); }
+    .field .stamp { top: 12%; right: 3%; }
     .row {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas: "id stars" "what what" "langs langs" "push links";

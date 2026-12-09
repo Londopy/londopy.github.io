@@ -1,0 +1,12 @@
+---
+// Its contents, with a few words under black bars (see redact.js).
+import { redactHtml } from "./redact.js";
+
+interface Props {
+  min?: number;
+}
+
+const html = await Astro.slots.render("default");
+---
+
+<Fragment set:html={redactHtml(html, Astro.props.min)} />
