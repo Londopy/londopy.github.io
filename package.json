@@ -11,11 +11,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
-    "@fontsource-variable/jetbrains-mono": "^5.2.5",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/courier-prime": "^5.3.1",
-    "@fontsource/ibm-plex-sans": "^5.2.5",
     "@fontsource/martian-mono": "^5.3.1",
     "astro": "^5.7.0"
   }
