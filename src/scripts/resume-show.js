@@ -17,7 +17,7 @@
 
 import { escapeHtml } from "../lib/ansi.js";
 
-const SPIN = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
+const SPIN = "|/-\\";
 
 // typed against the clock, not the frame rate: the whole program takes this
 // long at 30, 60 or 144 Hz, and still finishes in a background tab (timers
@@ -107,7 +107,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     for (;;) {
       if (t !== token) return;
       const n = Math.min(code.length, Math.ceil(((performance.now() - start) / TYPE_MS) * code.length));
-      codeEl.innerHTML = nx(code.slice(0, n)) + (n < code.length ? '<span class="caret">▌</span>' : "");
+      codeEl.innerHTML = nx(code.slice(0, n)) + (n < code.length ? '<span class="caret">_</span>' : "");
       if (n >= code.length) return;
       await wait(16);
     }
@@ -130,7 +130,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     if (t !== token) return;
     const offline = result.startsWith("offline");
     lines[at] =
-      `  <span class="${offline ? "warn" : "ok"}">${offline ? "!" : "✓"}</span> ${escapeHtml(step.label)}` +
+      `  <span class="${offline ? "warn" : "ok"}">${offline ? "!" : "ok"}</span> ${escapeHtml(step.label)}` +
       `<span class="dim">${dots}</span>${sep}${escapeHtml(result)}`;
     paint();
   }
@@ -142,7 +142,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     } catch {
       // no storage: the show comes back on every visit
     }
-    setStatus(started ? `✓ built in ${((performance.now() - started) / 1000).toFixed(1)}s` : "✓ built");
+    setStatus(started ? `built in ${((performance.now() - started) / 1000).toFixed(1)}s` : "built");
     live.textContent = "Résumé ready.";
     idle.hidden = false;
     runBox.hidden = true;
@@ -168,7 +168,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     await typeCode(t);
     if (t !== token) return;
 
-    setTitle("~/resume · nx run");
+    setTitle("~/resume: nx run");
     lines.push(`<span class="pr">$</span> nx run resume.nx`);
     paint();
     await wait(reduce ? 0 : 220);
@@ -176,7 +176,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
       await logStep(t, step);
       if (t !== token) return;
     }
-    lines.push(`  <span class="ok">✓</span> resume.pdf <span class="dim">· 1 page · printing…</span>`);
+    lines.push(`  <span class="ok">ok</span> resume.pdf <span class="dim">(1 page, printing…)</span>`);
     paint();
     await wait(reduce ? 0 : 420);
     if (t !== token) return;
