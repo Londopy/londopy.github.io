@@ -287,6 +287,11 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .ban { gap: 0 1.4ch; }
   .ban-r { flex-wrap: nowrap; gap: 0 1.4ch; white-space: nowrap; }
 }
+@media (max-width: 374px) {
+  .gc-y { display: none; }
+  .ban, .ban-r { gap: 0 1ch; }
+  .ban-k { letter-spacing: .08em; }
+}
 @media (pointer: coarse) {
   .kbtn kbd, .pal-x kbd, .pal-help, .keys { display: none; }
   button.rd::after { content: ""; position: absolute; inset: -8px -3px; }

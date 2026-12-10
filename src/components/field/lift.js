@@ -92,7 +92,7 @@ export function initBars({ count, switches, say }) {
 
   function sync() {
     const m = texts.size;
-    count.textContent = m ? `${up.size} of ${m} lifted` : "nothing redacted";
+    count.textContent = m ? `${up.size} of ${m} lifted` : "no redactions";
     count.classList.add("on");
     for (const s of switches) {
       s.hidden = !m;
