@@ -1,0 +1,64 @@
+---
+import { getCommits } from "../../lib/commits.js";
+
+const data = await getCommits();
+const days = data?.days ?? [];
+const total = days.reduce((s, d) => s + d.n, 0);
+const peak = days.reduce((a, d) => (d.n > a.n ? d : a), days[0]);
+const num = (x: number) => x.toLocaleString("en-US");
+const fix = (x: number) => +x.toFixed(2);
+const utc = (date: string) => new Date(`${date}T00:00:00Z`);
+
+// one swing per day around the line at y 42; the square root keeps a quiet day visible beside the busiest
+const amp = (n: number) => (total ? 40 * Math.sqrt(n / peak.n) : 0);
+const trace =
+  "M0 42" +
+  days.map((d, i) => `L${fix(i + 0.25)} ${fix(42 - amp(d.n))}L${fix(i + 0.75)} ${fix(42 + amp(d.n))}L${i + 1} 42`).join("");
+// the base line, a tick under each Monday and a longer one under the first of a month
+const axis =
+  `M0 92H${days.length}` +
+  days.map((d, i) => (d.date.endsWith("-01") ? `M${i} 92V100` : utc(d.date).getUTCDay() === 1 ? `M${i} 92V96` : "")).join("");
+const months = days.flatMap((d, i) =>
+  d.date.endsWith("-01") && i / days.length <= 0.9
+    ? [{ x: fix((i / days.length) * 100), name: utc(d.date).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }) }]
+    : []
+);
+---
+
+{data ? (
+  <figure class="seis" data-plot>
+    <svg viewBox={`0 0 ${days.length} 100`} preserveAspectRatio="none" aria-hidden="true">
+      <path class="tr" d={trace} />
+      <path d={axis} />
+    </svg>
+    <ol class="mo" aria-hidden="true">
+      {months.map((m) => <li style={`left: ${m.x}%`}>{m.name}</li>)}
+    </ol>
+    <figcaption>
+      <b>Commits per day</b> to my {data.repos} public repos, forks left out, {days[0].date} to {days[days.length - 1].date}.
+      {total ? (
+        <Fragment>
+          {num(total)} in all, {num(peak.n)} on the busiest day ({peak.date}). Each swing is a day, its height the square
+          root of that day's count.
+        </Fragment>
+      ) : (
+        "None in that time."
+      )}
+      {data.missing > 0 && <Fragment> GitHub sent no stats for {data.missing} of them, so their commits are missing here.</Fragment>}
+    </figcaption>
+  </figure>
+) : (
+  <p class="seis-none">No commit trace in this build: GitHub's commit stats couldn't be fetched when the page was built.</p>
+)}
+
+<style>
+  .seis, .seis-none { padding-top: clamp(20px, 3vw, 36px); }
+  svg { display: block; width: 100%; height: clamp(84px, 11vw, 150px); overflow: visible; }
+  path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tr { stroke-width: 1.25; stroke-linejoin: round; }
+  .mo { position: relative; height: 18px; font-size: 11px; }
+  .mo li { position: absolute; top: 3px; white-space: nowrap; }
+  figcaption { max-width: 96ch; margin-top: 6px; font-size: 12px; line-height: 1.5; }
+  figcaption b { font-weight: 800; }
+  .seis-none { font-size: 12px; }
+</style>

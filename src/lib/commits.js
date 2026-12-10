@@ -1,0 +1,90 @@
+// Build-time fetch of the commits per day across @Londopy's public repos (forks
+// left out) for the last DAYS days, from each repo's commit activity stats.
+// GitHub works those out on demand and answers 202 until they're ready, so a
+// repo gets a few tries before it counts as missing. Offline, rate-limited or
+// with no stats back at all, the trace is unknown (null) and the page says so.
+
+const TIMEOUT_MS = 8000;
+const DAYS = 84;
+const DAY_MS = 86400000;
+// waits before asking again for the repos GitHub is still counting
+const RETRY_MS = [3000, 6000];
+
+let cache = null;
+// set once GitHub can't be reached or rate-limits us, to stop asking
+let down = false;
+
+async function get(path) {
+  if (down) return null;
+  const headers = { "User-Agent": "londo.me", Accept: "application/vnd.github+json" };
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  try {
+    const res = await fetch(`https://api.github.com${path}`, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status === 403 || res.status === 429) down = true;
+    return { status: res.status, body: res.status === 200 ? await res.json() : null };
+  } catch (e) {
+    // offline, DNS or a reset connection (TypeError), or a slow API
+    if (!(e instanceof TypeError) && e?.name !== "TimeoutError") throw e;
+    down = true;
+    return null;
+  }
+}
+
+const ymd = (t) => new Date(t).toISOString().slice(0, 10);
+
+// public repos the account owns, forks left out
+async function repos() {
+  const out = [];
+  for (let page = 1; ; page++) {
+    const res = await get(`/users/Londopy/repos?per_page=100&type=owner&page=${page}`);
+    if (res?.status !== 200) return null;
+    out.push(...res.body.filter((r) => !r.fork && !r.private));
+    if (res.body.length < 100) return out;
+  }
+}
+
+// { days: [{ date, n }] oldest first, ending on the build day (UTC), repos, missing }
+// where missing counts the repos whose stats never came back
+async function load() {
+  const list = await repos();
+  if (!list) return null;
+  const today = new Date();
+  const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const start = end - (DAYS - 1) * DAY_MS;
+  // a repo last pushed before the window opened has no commits in it
+  let waiting = list.filter((r) => Date.parse(r.pushed_at) >= start).map((r) => r.name);
+  const asked = waiting.length;
+
+  const counts = new Map();
+  let missing = 0;
+  for (const wait of [0, ...RETRY_MS]) {
+    if (!waiting.length) break;
+    await new Promise((done) => setTimeout(done, wait));
+    const replies = await Promise.all(waiting.map((name) => get(`/repos/Londopy/${name}/stats/commit_activity`)));
+    const again = [];
+    replies.forEach((res, i) => {
+      if (res?.status === 202) again.push(waiting[i]);
+      // 204 is an empty repo: nothing to add
+      else if (res?.status === 200) {
+        for (const w of res.body) {
+          w.days.forEach((n, d) => {
+            const date = ymd(w.week * 1000 + d * DAY_MS);
+            counts.set(date, (counts.get(date) ?? 0) + n);
+          });
+        }
+      } else if (res?.status !== 204) missing++;
+    });
+    waiting = again;
+  }
+  missing += waiting.length;
+  if (asked && missing === asked) return null;
+
+  const days = [];
+  for (let t = start; t <= end; t += DAY_MS) days.push({ date: ymd(t), n: counts.get(ymd(t)) ?? 0 });
+  return { days, repos: list.length, missing };
+}
+
+export function getCommits() {
+  cache ??= load();
+  return cache;
+}
