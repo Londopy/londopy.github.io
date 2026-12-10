@@ -9,10 +9,9 @@ interface Props {
 }
 
 const { s } = Astro.props;
-const wide = s.routes.length >= 4;
 ---
 
-<section class:list={["sector", wide ? "wide" : "short"]} id={s.id} aria-labelledby={`${s.id}-h ${s.id}-sub`} data-runhead={s.crag}>
+<section class="sector" id={s.id} aria-labelledby={`${s.id}-h ${s.id}-sub`} data-runhead={s.crag}>
   <div class="s-head">
     <svg class="glyph topo" viewBox="0 0 120 90" aria-hidden="true" set:html={glyph(s)} />
     <div>
@@ -22,7 +21,7 @@ const wide = s.routes.length >= 4;
     </div>
     <p class="s-approach"><b>Approach.</b> {s.blurb}</p>
   </div>
-  <ol class:list={["routes", wide ? "list-table" : "list-stack"]}>
+  <ol class="routes list-table">
     {s.routes.map((r) => <RouteRow r={r} />)}
   </ol>
 </section>
