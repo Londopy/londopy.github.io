@@ -281,8 +281,9 @@ function climb(x0, lane, h, topAt, rnd) {
 // A sector's crag drawn large for its route pages: the glyph's outline at
 // size, inked like the main wall, one line per route, and `steps` numbered
 // markers on route `cur` from the ground to the top. Returns the markup, the
-// box around the whole drawing, and that route's line and its markers' places
-// along it (0 at the ground, 1 at the top) for the camera to follow.
+// box around the whole drawing, the face's left and right edges, and that
+// route's line and its markers' places along it (0 at the ground, 1 at the
+// top) for the camera to follow.
 export function crag(sector, cur, steps) {
   const sx = (x) => 30 + ((x - 4) / 112) * (CRAG_W - 60);
   const sy = (y) => CRAG_G - ((84 - y) / 75) * (CRAG_G - CRAG_TOP);
@@ -393,6 +394,7 @@ export function crag(sector, cur, steps) {
   return {
     svg: `<g class="rock">${rock}</g><g>${lines}</g><g class="mks c-${color}">${markers}</g>`,
     box: [0, f1(top - 46), CRAG_W, f1(h + 96)],
+    face: [f1(Math.min(...out.map((p) => p[0]))), f1(Math.max(...out.map((p) => p[0])))],
     line: pts,
   };
 }

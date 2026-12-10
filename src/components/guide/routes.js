@@ -54,6 +54,9 @@ export function datesOf(r) {
   return parts.length ? `${parts.join(". ")}.` : "";
 }
 
+// "Front Face, route 4, in Fall Factor Crag" or "Route 12, in Compiler Cliffs"
+export const whereOf = (r) => `${r.headline ? "Front Face, route" : "Route"} ${r.n}, in ${r.sector.crag}`;
+
 // the tagline's first sentence, for short entries like those on the Front Face
 export const firstSentence = (s) => s.split(/(?<=\.) /)[0];
 

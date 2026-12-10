@@ -2,6 +2,7 @@
 import Gear from "./Gear.astro";
 import Install from "./Install.astro";
 import RouteLinks from "./RouteLinks.astro";
+import Tick from "./Tick.astro";
 import { plural, firstSentence, datesOf } from "./routes.js";
 import type { Route } from "./routes.js";
 
@@ -29,6 +30,7 @@ const dates = datesOf(r);
     <span class="stars">{plural(r.p.stars ?? 0, "star")}</span>
     <span class="route-sector">{r.sector.crag}</span>
   </div>
+  <Tick name={r.name} />
   {r.headline ? (
     <p class="r-desc">{firstSentence(r.p.tagline)} <a href={`#route-${r.name}`}>Front Face, route {r.n}</a></p>
   ) : (

@@ -1,5 +1,6 @@
 ---
 import Guide from "../layouts/Guide.astro";
+import TickBox from "../components/guide/TickBox.astro";
 import { getGuide, COLORS, COLOR_NAMES, plural } from "../components/guide/routes.js";
 import { glyph } from "../components/guide/topo.js";
 
@@ -106,6 +107,13 @@ const description =
           <dd>For routes on PyPI. Press it to copy the command.</dd>
         </div>
         <div>
+          <dt><span class="sample" aria-hidden="true"><TickBox on /></span>Tick box</dt>
+          <dd>
+            Climbers tick off the routes they have done. Tick the ones you have tried and each sector keeps count. Ticks
+            stay in this browser and are never sent anywhere.
+          </dd>
+        </div>
+        <div>
           <dt>Front Face, route N</dt>
           <dd>In a sector, a route from the Front Face gets a one-line entry that points back to its full one.</dd>
         </div>
@@ -191,6 +199,14 @@ const description =
             the line, stopping at each marker in turn, and pulls back to the whole crag at the top out. When your system
             asks for reduced motion, the whole crag stays in view, and the step you are reading and its marker are
             picked out.
+          </dd>
+        </div>
+        <div>
+          <dt>New ascents</dt>
+          <dd>
+            The latest releases across every route, newest first, as an Atom feed for a feed reader at
+            <a href="/ascents.xml" type="application/atom+xml"><code>/ascents.xml</code></a>. Version tags stand in for
+            a route with no releases, as they do in its beta.
           </dd>
         </div>
       </dl>

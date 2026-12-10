@@ -1,4 +1,6 @@
 ---
+import data from "../data/projects.json";
+
 interface Props {
   title: string;
   description: string;
@@ -9,9 +11,15 @@ interface Props {
   themeDark: string;
 }
 
-const { title, description, ogImage: ogImagePath, jsonLd, canonicalPath, themeLight, themeDark } = Astro.props;
-const ogImage = new URL(ogImagePath ?? "/og-image.png", Astro.site);
+const { title, description, ogImage: ogImagePath = "/og/default.png", jsonLd, canonicalPath, themeLight, themeDark } = Astro.props;
+const ogImage = new URL(ogImagePath, Astro.site);
 const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
+// what the preview shows: a route on its crag, or the Front Face
+const crags = Object.fromEntries(data.clusters.map((c) => [c.id, c.crag]));
+const drawn = data.projects.find((p) => ogImagePath === `/og/${p.name}.png`);
+const ogAlt = drawn
+  ? `${drawn.name}, beside a drawing of ${crags[drawn.cluster]} with its route line picked out.`
+  : "London C., beside a drawing of a rock face with numbered route lines in colour.";
 ---
 
 <meta charset="utf-8" />
@@ -26,10 +34,14 @@ const canonical = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogAlt} />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content={themeLight} />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeDark} />
 {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
