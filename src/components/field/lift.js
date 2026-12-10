@@ -70,7 +70,7 @@ export function initBars({ count, switches, say }) {
     b.type = "button";
     b.className = "rd";
     b.dataset.i = i;
-    b.setAttribute("aria-label", "redacted, lift");
+    b.setAttribute("aria-label", `redacted ${i + 1} of ${texts.size}, lift`);
     b.textContent = texts.get(i);
     return b;
   }
@@ -102,9 +102,10 @@ export function initBars({ count, switches, say }) {
     }
   }
 
-  for (const el of document.querySelectorAll(".rd")) {
+  const found = [...document.querySelectorAll(".rd")];
+  for (const el of found) texts.set(Number(el.dataset.i), el.textContent);
+  for (const el of found) {
     const i = Number(el.dataset.i);
-    texts.set(i, el.textContent);
     if (up.has(i)) el.classList.add("up");
     else el.replaceWith(bar(i));
   }
