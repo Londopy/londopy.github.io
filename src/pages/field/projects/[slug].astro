@@ -76,26 +76,29 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
       </div>
     </div>
 
-    <article class="doc">
-      {body ? (
-        <Fragment set:html={redactHtml(body)} />
-      ) : (
-        <Redact>
-          <h2>At a glance</h2>
-          <ul>
-            <li><strong>Language:</strong> {p.language}</li>
-            <li><strong>Tags:</strong> {p.tags.join(", ")}</li>
-            {pip && <li><strong>Install:</strong> <code>pip install {pip}</code></li>}
-          </ul>
-          <h2>Docs</h2>
-          <p>
-            Usage and examples are in the <a href={p.repo}>README on GitHub</a>{p.demo && !pypiDemo && (
-              <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
-            )}.
-          </p>
-        </Redact>
-      )}
-    </article>
+    <div class="pj-body">
+      <article class="doc">
+        {body ? (
+          <Fragment set:html={redactHtml(body)} />
+        ) : (
+          <Redact>
+            <h2>At a glance</h2>
+            <ul>
+              <li><strong>Language:</strong> {p.language}</li>
+              <li><strong>Tags:</strong> {p.tags.join(", ")}</li>
+              {pip && <li><strong>Install:</strong> <code>pip install {pip}</code></li>}
+            </ul>
+            <h2>Docs</h2>
+            <p>
+              Usage and examples are in the <a href={p.repo}>README on GitHub</a>{p.demo && !pypiDemo && (
+                <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
+              )}.
+            </p>
+          </Redact>
+        )}
+      </article>
+      <div class="log-home"></div>
+    </div>
 
     <nav class="pn" aria-label="Neighbouring projects in the field">
       {[{ rel: "prev", label: "previous", q: prev }, { rel: "next", label: "next", q: next }].map(({ rel, label, q }) => (
@@ -125,7 +128,8 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
   .readout .ro { margin-top: 18px; }
   .lst { display: flex; flex-wrap: wrap; gap: 0 12px; }
 
-  .doc { max-width: 78ch; margin-top: clamp(56px, 7vw, 96px); padding: 0 var(--pad); font-size: 14px; line-height: 1.7; }
+  .pj-body { margin-top: clamp(56px, 7vw, 96px); }
+  .doc { max-width: 78ch; padding: 0 var(--pad); font-size: 14px; line-height: 1.7; }
   .doc :global(h2) { margin: 44px 0 14px; font-size: clamp(17px, 1.6vw, 21px); padding: 4px 10px 6px; }
   .doc :global(h2:first-child) { margin-top: 0; }
   .doc :global(h3) { margin: 28px 0 10px; font-size: 15px; font-weight: 800; }
@@ -153,6 +157,11 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 
   @media (max-width: 899px) {
     .pj-head { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 1200px) {
+    .pj-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; }
+    .doc { flex: 0 1 78ch; min-width: 0; }
+    .log-home { display: block; flex: 0 0 18rem; margin-right: var(--pad); }
   }
   @media (pointer: coarse) {
     .lst a, .ro a { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; }

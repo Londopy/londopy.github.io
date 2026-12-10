@@ -127,7 +127,13 @@ const NAV = [
     </dl>
 
     <Fragment set:html={body} />
-    <p class="vh" id="said" role="status"></p>
+
+    <aside class="alog" id="alog" aria-labelledby="alog-h" hidden>
+      <h2 class="alog-h" id="alog-h">Access log</h2>
+      <ol></ol>
+      <p data-screen></p>
+      <p class="alog-note">kept in your browser, sent nowhere</p>
+    </aside>
 
     <footer class="foot">
       <p>
@@ -147,6 +153,7 @@ const NAV = [
       <p class="ban-k">Restricted</p>
       <p>End of file {file}</p>
     </div>
+    <p class="vh" id="said" role="status"></p>
 
     <div class="pal-root" id="pal" hidden>
       <div class="scrim" data-palette-close></div>
@@ -174,7 +181,7 @@ const NAV = [
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
   import { initBars } from "../components/field/lift.js";
-  import { clock, openedAt } from "../components/field/visit.js";
+  import { clock, openedAt, initLog } from "../components/field/visit.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -184,6 +191,16 @@ const NAV = [
   function say(text: string) {
     said.textContent = "";
     requestAnimationFrame(() => (said.textContent = text));
+  }
+  const alog = $("alog");
+  initLog(alog);
+  // a page can give the log a spot in its margin, shown only where there is room for it
+  const home = document.querySelector<HTMLElement>(".log-home");
+  if (home) {
+    const foot = document.querySelector(".foot") as HTMLElement;
+    const place = () => (home.offsetParent ? home.append(alog) : foot.before(alog));
+    place();
+    new ResizeObserver(place).observe(home);
   }
   initBars({ count: $("lifted"), switches: [...document.querySelectorAll<HTMLElement>("[data-lift]")], say });
   $("opened").textContent = clock(openedAt());

@@ -80,6 +80,7 @@ const description =
             <dt>domain</dt><dd data-ro="dom">a gap between groups</dd>
           </dl>
         </div>
+        <div class="log-home"></div>
       </div>
     </section>
 
@@ -408,6 +409,10 @@ const description =
   .cpw .cp { min-height: 32px; }
   .contact .acts { margin-top: 30px; }
 
+  @media (min-width: 1400px) {
+    .hero-body { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem) 18rem; column-gap: 48px; }
+    .log-home { display: block; }
+  }
   @media (max-width: 1099px) {
     .cols { display: none; }
     .u { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }

@@ -188,6 +188,7 @@ resume.nx   data/
           </dl>
         </section>
       </article>
+      <div class="log-home"></div>
     </div>
 
     <p class="aside">
@@ -276,6 +277,9 @@ resume.nx   data/
   .skills dt { font-weight: 700; }
   .aside { margin-top: 32px; font-size: 12px; }
 
+  @media screen and (min-width: 1400px) {
+    .log-home { display: block; position: absolute; top: 0; right: 0; width: 18rem; }
+  }
   @media (max-width: 699px) {
     .skills div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   }

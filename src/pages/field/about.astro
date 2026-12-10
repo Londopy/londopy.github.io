@@ -119,6 +119,7 @@ const description =
         </p>
       </div>
     </section>
+    <div class="log-home"></div>
   </main>
 </Field>
 
@@ -132,6 +133,13 @@ const description =
   .txt p + p { margin-top: 14px; }
   .reach { align-items: baseline; }
 
+  @media (min-width: 1400px) {
+    .ab { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: 48px; align-items: start; }
+    .ab > * { grid-column: 1; }
+    .ab > .ab-head { grid-column: 1 / -1; }
+    /* beside the sections, spanning them so it never stretches a row */
+    .ab > .log-home { display: block; grid-column: 2; grid-row: 2 / span 6; margin-top: clamp(40px, 5vw, 64px); }
+  }
   @media (pointer: coarse) {
     .txt a { padding-block: 8px; }
     .reach a { display: inline-flex; align-items: center; min-height: 32px; }
