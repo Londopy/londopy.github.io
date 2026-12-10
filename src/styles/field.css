@@ -51,17 +51,29 @@ kbd { font-weight: 700; }
 }
 .skip:focus { transform: none; }
 .skip[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); }
-/* the dossier needs script: without it there is nothing to lift and no count to report */
+/* the dossier needs script: without it there is nothing to lift, no count to report and no visit to log */
 html:not([data-redact]) :is([data-lift], .gc) { display: none; }
+html:not([data-js]) .js-only { display: none; }
 
-.fbar {
-  position: relative; z-index: 45;
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px;
-  padding: 6px var(--pad); font-size: 11px; font-weight: 600; line-height: 1.5;
-  letter-spacing: .06em; text-transform: uppercase;
+.ban {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 2ch;
+  padding: 5px var(--pad); font-size: 11px; font-weight: 700; line-height: 1.6;
+  letter-spacing: .08em; text-transform: uppercase;
 }
+.ban-k { letter-spacing: .3em; }
 .gc { text-transform: none; letter-spacing: .02em; }
 .gc:not(.on) { visibility: hidden; }
+
+.file {
+  display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: auto auto; grid-auto-flow: column;
+  justify-content: space-between; gap: 2px 32px;
+  margin: 4px var(--pad) 0; padding: 9px 14px 10px; border: 2px solid var(--fg);
+  font-size: 11px; line-height: 1.6; letter-spacing: .06em; text-transform: uppercase;
+}
+.file div { display: flex; flex-wrap: wrap; gap: 0 1.2ch; min-width: 0; }
+.file dd { font-weight: 700; overflow-wrap: anywhere; }
+.file a { text-transform: none; letter-spacing: .02em; }
+#opened { min-width: 8ch; }
 
 .stamp {
   position: absolute; z-index: 41; pointer-events: none;
@@ -227,7 +239,7 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
 }
 
 @media print {
-  .gate, .fbar, .stamp { display: none; }
+  .gate, .ban, .file, .stamp { display: none; }
 }
 
 @media (max-width: 899px) {
@@ -243,6 +255,10 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .pal-bar { gap: 10px; }
   .pal-k { display: none; }
   .stamp { padding: 5px 8px 6px; border-width: 2px; font-size: 10px; }
+  .ban { font-size: 10px; letter-spacing: .04em; }
+  .ban-k { letter-spacing: .16em; }
+  .file { grid-template-columns: repeat(2, auto); grid-template-rows: none; grid-auto-flow: row; gap: 2px 16px; padding: 8px 12px; font-size: 10px; }
+  .file div:nth-child(n + 5) { grid-column: 1 / -1; }
 }
 @media (pointer: coarse) {
   .kbtn kbd, .pal-x kbd, .pal-help, .keys { display: none; }

@@ -6,7 +6,8 @@ import "@fontsource/martian-mono/700.css";
 import "@fontsource/martian-mono/800.css";
 import "../styles/field.css";
 import Head from "../components/Head.astro";
-import { getField } from "../components/field/projects.js";
+import { getField, ymd } from "../components/field/projects.js";
+import { fnv } from "../components/field/band.js";
 import { toGuide } from "../components/field/paths.js";
 import gate from "../components/field/gate.js?raw";
 
@@ -21,6 +22,10 @@ const path = Astro.url.pathname;
 const guide = toGuide(path);
 const { projects } = await getField();
 const stars = JSON.stringify(Object.fromEntries(projects.map((p) => [p.name, p.stars])));
+
+// the file number is four hex digits of a hash of the page's path
+const file = `LDN-${(fnv(path) & 0xffff).toString(16).toUpperCase().padStart(4, "0")}`;
+const lastPush = projects.reduce((a, p) => (p.pushed && p.pushed > a ? p.pushed : a), "");
 
 const NAV = [
   ["index", "/field/"],
@@ -49,6 +54,7 @@ const NAV = [
       // which shows on a visitor's first field page only
       (() => {
         const d = document.documentElement.dataset;
+        d.js = "";
         d.redact = "on";
         try {
           const f = localStorage.getItem("londo-frame");
@@ -80,8 +86,8 @@ const NAV = [
     <a class="skip" href="#main">Skip to content</a>
     <button type="button" class="skip" data-lift aria-pressed="false">lift redaction</button>
 
-    <div class="fbar inv">
-      <p>Field copy / not in the sitemap / canonical points elsewhere</p>
+    <div class="ban inv">
+      <p class="ban-k">Restricted</p>
       <p class="gc" id="gc">your visit was counted</p>
     </div>
 
@@ -99,6 +105,15 @@ const NAV = [
       </nav>
     </header>
 
+    <dl class="file">
+      <div><dt>file</dt><dd>{file}</dd></div>
+      <div class="js-only"><dt>opened</dt><dd id="opened"></dd></div>
+      <div><dt>on record</dt><dd>{projects.length} items</dd></div>
+      <div><dt>last entry</dt><dd>{lastPush ? <time datetime={ymd(lastPush)}>{ymd(lastPush)}</time> : "unknown"}</dd></div>
+      <div><dt>copy</dt><dd>field, not in the sitemap</dd></div>
+      <div><dt>canonical</dt><dd><a href={guide}>londo.me{guide}</a></dd></div>
+    </dl>
+
     <slot />
 
     <footer class="foot">
@@ -114,6 +129,11 @@ const NAV = [
       </p>
       <p>London C. (Londopy), {new Date().getFullYear()}</p>
     </footer>
+
+    <div class="ban inv">
+      <p class="ban-k">Restricted</p>
+      <p>End of file {file}</p>
+    </div>
 
     <div class="pal-root" id="pal" hidden>
       <div class="scrim" data-palette-close></div>
@@ -141,11 +161,13 @@ const NAV = [
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
   import { initRedaction } from "../components/field/dossier.js";
+  import { clock, openedAt } from "../components/field/visit.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
   initRedaction([...document.querySelectorAll<HTMLElement>("[data-lift]")]);
+  $("opened").textContent = clock(openedAt());
 
   // filter() names the reason count.js would skip a hit (localhost, a frame,
   // opted out), or is false when it counts one
