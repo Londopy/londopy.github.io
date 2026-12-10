@@ -63,7 +63,7 @@ const NAV = [
           const f = localStorage.getItem("londo-frame");
           if (f === "dark" || f === "light") d.frame = f;
           if (!localStorage.getItem("field-gate")) d.gate = "";
-          const up = JSON.parse(localStorage.getItem("field-lifted") || "{}")[location.pathname];
+          const up = JSON.parse(localStorage.getItem("field-lifted"))?.[location.pathname];
           const ids = Array.isArray(up) ? up.filter(Number.isInteger) : [];
           if (ids.length) {
             const s = document.createElement("style");

@@ -12,7 +12,9 @@ const page = location.pathname;
 
 function stored() {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || "{}");
+    const all = JSON.parse(localStorage.getItem(KEY));
+    // null when nothing is stored yet; anything but a plain object is junk
+    return all?.constructor === Object ? all : {};
   } catch {
     // blocked or unreadable storage: nothing lifted yet
     return {};
