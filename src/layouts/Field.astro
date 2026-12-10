@@ -198,9 +198,14 @@ const NAV = [
   const home = document.querySelector<HTMLElement>(".log-home");
   if (home) {
     const foot = document.querySelector(".foot") as HTMLElement;
-    const place = () => (home.offsetParent ? home.append(alog) : foot.before(alog));
+    const place = () => {
+      const room = home.offsetParent !== null;
+      if (room && alog.parentElement !== home) home.append(alog);
+      if (!room && alog.parentElement === home) foot.before(alog);
+    };
     place();
-    new ResizeObserver(place).observe(home);
+    // a frame later, as moving the log resizes the spot being observed
+    new ResizeObserver(() => requestAnimationFrame(place)).observe(home);
   }
   initBars({ count: $("lifted"), switches: [...document.querySelectorAll<HTMLElement>("[data-lift]")], say });
   $("opened").textContent = clock(openedAt());
