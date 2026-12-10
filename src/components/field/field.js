@@ -169,12 +169,6 @@ export function initField(fieldEl, readoutEl) {
       : key;
     for (const k in parts) parts[k].textContent = v[k];
     readoutEl.classList.toggle("on", !!d);
-    readoutEl.classList.remove("in");
-    if (!still.matches) {
-      // restart the sharpen animation
-      void readoutEl.offsetWidth;
-      readoutEl.classList.add("in");
-    }
   }
 
   function setHover(i) {

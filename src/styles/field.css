@@ -120,10 +120,6 @@ h2 {
 .ro { display: grid; grid-template-columns: 10ch minmax(0, 1fr); gap: 3px 14px; margin-top: 8px; }
 .ro dd { font-weight: 600; overflow-wrap: anywhere; }
 .readout.on .ro dd { font-weight: 700; }
-@media (prefers-reduced-motion: no-preference) {
-  .readout.in .ro-t, .readout.in dd { animation: sharpen .24s cubic-bezier(.16, 1, .3, 1); }
-}
-@keyframes sharpen { from { filter: blur(3px); } }
 
 .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }
 .nums > div { container-type: inline-size; min-width: 0; }
@@ -198,17 +194,15 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
 .pal-help { padding: 9px var(--pad); border-top: 1px solid var(--fg); font-size: 12px; }
 
 .xh { position: fixed; inset: 0; z-index: 90; pointer-events: none; mix-blend-mode: difference; }
-.xh-v, .xh-h, .xh-r { position: absolute; left: 0; top: 0; will-change: transform; }
+.xh-v, .xh-h { position: absolute; left: 0; top: 0; will-change: transform; }
 .xh-v { width: 1px; height: 100%; background: #fff; }
 .xh-h { width: 100%; height: 1px; background: #fff; }
-.xh-r { color: #fff; font: 600 11px/1 var(--mono); white-space: nowrap; }
 .flash { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
 
 .gate {
   position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none;
   margin: 0; padding: var(--pad); border: 0; overflow: auto; overscroll-behavior: contain;
-  background: color-mix(in srgb, var(--bg) 66%, transparent); color: var(--fg);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  background: var(--bg); color: var(--fg);
 }
 .gate::backdrop { background: none; }
 .gate-in { margin: auto; width: min(100%, 46rem); }
@@ -220,8 +214,6 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
 .gate .gate-acts { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
 .gate-acts a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
 
-.veil { display: none; }
-
 @media screen {
   html[data-gate] { overflow: hidden; scrollbar-gutter: stable; }
   html[data-gate] .xh { display: none; }
@@ -229,27 +221,9 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
 
   html[data-redact="on"] .rd { position: relative; white-space: nowrap; }
   html[data-redact="on"] .rd:is(:hover, :focus, .on) { background: var(--fg); color: var(--bg); }
-}
-
-/* a pointer to follow (or only a keyboard): the page sits under a blur with a clear circle */
-@media screen and (pointer: fine), screen and (pointer: none) {
-  html[data-redact="on"]:not([data-gate]) .veil {
-    display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none;
-    --r: clamp(130px, 12vw, 190px);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    -webkit-mask: radial-gradient(circle max(var(--r), var(--fit, 0px)) at var(--x, 50%) var(--y, 40%), transparent 94%, #000);
-    mask: radial-gradient(circle max(var(--r), var(--fit, 0px)) at var(--x, 50%) var(--y, 40%), transparent 94%, #000);
-  }
   html[data-redact="on"] .rd:not(:hover, :focus, .on)::after {
     content: ""; position: absolute; inset: 0 -1px; background: var(--fg);
   }
-}
-
-/* touch: no veil, the barred words are blurred instead and a tap brings one back */
-@media screen and (pointer: coarse) {
-  html[data-redact="on"] .rd { display: inline-block; }
-  html[data-redact="on"] .rd:not(:focus, .on) { filter: blur(4px); }
-  html[data-redact="on"] .rd::after { content: ""; position: absolute; inset: -9px -4px; }
 }
 
 @media print {

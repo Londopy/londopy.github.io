@@ -130,8 +130,7 @@ const NAV = [
       </div>
     </div>
 
-    <div class="veil" id="veil" aria-hidden="true"></div>
-    <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div><div class="xh-r"></div></div>
+    <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div></div>
     <div class="flash" id="flash" aria-hidden="true" hidden></div>
     <script type="application/json" id="pal-stars" is:inline set:html={stars} />
   </body>
@@ -141,12 +140,11 @@ const NAV = [
   import { createPalette } from "../scripts/palette.js";
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
-  import { initVeil, initRedaction } from "../components/field/dossier.js";
+  import { initRedaction } from "../components/field/dossier.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
-  initVeil($("veil"));
   initRedaction([...document.querySelectorAll<HTMLElement>("[data-lift]")]);
 
   // filter() names the reason count.js would skip a hit (localhost, a frame,
@@ -249,20 +247,13 @@ const NAV = [
   document.addEventListener("copy-failed", (e) => copyLabel(e, "ctrl-c", 1800));
 
   const xh = $("xh");
-  const [xv, xhh, xr] = [...xh.children] as HTMLElement[];
-  const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
+  const [xv, xhh] = [...xh.children] as HTMLElement[];
   // whole device pixels keep the 1px lines crisp instead of smeared grey
   const snap = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio;
   trackPointer((e: PointerEvent) => {
-    const x = e.clientX;
-    const y = e.clientY;
     xh.hidden = false;
-    xv.style.transform = `translateX(${snap(x)}px)`;
-    xhh.style.transform = `translateY(${snap(y)}px)`;
-    const left = x > innerWidth - 120;
-    const up = y > innerHeight - 36;
-    xr.style.transform = `translate(${left ? x - 10 : x + 10}px, ${up ? y - 18 : y + 8}px)${left ? " translateX(-100%)" : ""}`;
-    xr.textContent = `x${pad4(x)} y${pad4(y)}`;
+    xv.style.transform = `translateX(${snap(e.clientX)}px)`;
+    xhh.style.transform = `translateY(${snap(e.clientY)}px)`;
   });
   const hideXh = () => (xh.hidden = true);
   document.addEventListener("pointerout", (e) => {
