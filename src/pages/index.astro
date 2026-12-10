@@ -4,6 +4,7 @@ import Wall from "../components/guide/Wall.astro";
 import AreaMap from "../components/guide/AreaMap.astro";
 import Sector from "../components/guide/Sector.astro";
 import Pulls from "../components/guide/Pulls.astro";
+import TickBox from "../components/guide/TickBox.astro";
 import { getGuide, langCounts, plural } from "../components/guide/routes.js";
 import { profile, OPEN_TO_WORK, OPEN_TO_WORK_TEXT } from "../data/profile.js";
 
@@ -51,6 +52,7 @@ const jsonLd = {
         <a class="btn btn-solid" href="/resume/">Résumé</a>
         <a class="btn btn-line" href="/contact/">Contact</a>
       </div>
+      <p class="ticked" id="ticked" hidden><TickBox on /><span id="ticked-n"></span></p>
     </section>
     <Wall routes={headline} />
     <AreaMap sectors={sectors} />
@@ -189,6 +191,7 @@ const jsonLd = {
       a.querySelector(".am-n")!.textContent = tally(shown, list.length, filtered);
       a.classList.toggle("is-empty", !shown);
     }
+    countTicks();
 
     const flat = state.sort !== "domain";
     $("sector-list").hidden = flat;
@@ -256,6 +259,24 @@ const jsonLd = {
     const lead = shown ? `${plural(shown, "route")} ${shown === 1 ? "matches" : "match"} ` : "No routes match ";
     out.replaceChildren(lead, ...(terms.length === 2 ? [terms[0], " and ", terms[1]] : terms), ". ", clear);
   }
+
+  const isTicked = (r: HTMLElement) => r.querySelector<HTMLInputElement>("input[data-tick]")!.checked;
+
+  // a sector counts the ticks among the routes it lists, so a filter narrows
+  // its count too; the total up top counts every route
+  function countTicks() {
+    for (const sec of sectorEls) {
+      const shown = own.get(sec.id)!.filter((r) => !r.hidden);
+      const n = shown.filter(isTicked).length;
+      const out = sec.querySelector<HTMLElement>(".s-ticks")!;
+      out.hidden = !n;
+      out.textContent = `${n} of ${shown.length} ticked`;
+    }
+    const n = rows.filter(isTicked).length;
+    $("ticked").hidden = !n;
+    $("ticked-n").textContent = `${n} of ${plural(rows.length, "route")} ticked in this browser.`;
+  }
+  document.addEventListener("ticks", countTicks);
 
   const catalog = createCatalog({ items: rows, onChange: render });
 

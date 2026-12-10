@@ -1,0 +1,73 @@
+---
+// A route's tick box, a real checkbox named "Tick <route>". The name shows
+// beside the box with `label`, else only to screen readers.
+import TickBox from "./TickBox.astro";
+
+interface Props {
+  name: string;
+  label?: boolean;
+}
+
+const { name, label = false } = Astro.props;
+---
+
+<label class:list={["tick", { "tick-named": label }]}>
+  <input class="tick-in" type="checkbox" data-tick={name} />
+  <TickBox />
+  <span class={label ? "tick-name" : "sr"}>Tick {name}</span>
+</label>
+
+<script>
+  // The ticklist is a list of route names in this browser's localStorage and
+  // is never sent anywhere. Every box for a route shows it, a change in
+  // another tab shows here too, and "ticks" fires on the document whenever
+  // the boxes change, for pages that count them.
+  const KEY = "guide-ticks";
+  const boxes = [...document.querySelectorAll<HTMLInputElement>("input[data-tick]")];
+
+  // null when the browser keeps this site from storing anything
+  function storage() {
+    try {
+      return window.localStorage;
+    } catch (e) {
+      if (e instanceof DOMException) return null;
+      throw e;
+    }
+  }
+
+  function load(store: Storage) {
+    try {
+      const list: unknown = JSON.parse(store.getItem(KEY) ?? "[]");
+      return new Set(Array.isArray(list) ? list.filter((n): n is string => typeof n === "string") : []);
+    } catch (e) {
+      // something other than this page wrote the key
+      if (e instanceof SyntaxError) return new Set<string>();
+      throw e;
+    }
+  }
+
+  function show(ticks: Set<string>) {
+    for (const box of boxes) box.checked = ticks.has(box.dataset.tick!);
+    document.dispatchEvent(new Event("ticks"));
+  }
+
+  const store = storage();
+  if (store) {
+    show(load(store));
+    document.addEventListener("change", (e) => {
+      const box = e.target;
+      if (!(box instanceof HTMLInputElement) || !box.dataset.tick) return;
+      const ticks = load(store);
+      if (box.checked) ticks.add(box.dataset.tick);
+      else ticks.delete(box.dataset.tick);
+      store.setItem(KEY, JSON.stringify([...ticks]));
+      show(ticks);
+    });
+    addEventListener("storage", (e) => {
+      if (e.key === KEY || e.key === null) show(load(store));
+    });
+  } else {
+    // a tick that can't be kept would be gone on the next page
+    document.querySelectorAll<HTMLElement>(".tick").forEach((t) => (t.hidden = true));
+  }
+</script>

@@ -1,0 +1,13 @@
+---
+// The printed tick box, with a pen tick that runs out past its corner when
+// ticked: inside a route's checkbox, or drawn ticked as a sample.
+interface Props {
+  on?: boolean;
+}
+
+const { on = false } = Astro.props;
+---
+
+<span class:list={["tick-box", { "is-on": on }]} aria-hidden="true"
+  ><svg viewBox="0 0 30 32"><path d="M7.5 19.5c1.9 1.8 3.4 3.8 4.7 6.3C15.4 18.7 20.3 10.6 27.5 3.6" /></svg></span
+>

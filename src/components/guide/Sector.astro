@@ -18,6 +18,7 @@ const { s } = Astro.props;
       <h3 class="s-title" id={`${s.id}-h`} tabindex="-1">{s.crag}</h3>
       <p class="s-sub" id={`${s.id}-sub`}>{s.title}</p>
       <p class="s-count">{plural(s.routes.length, "route")}</p>
+      <p class="s-ticks" hidden></p>
     </div>
     <p class="s-approach"><b>Approach.</b> {s.blurb}</p>
   </div>

@@ -1,5 +1,6 @@
 ---
 import Guide from "../layouts/Guide.astro";
+import Tick from "../components/guide/Tick.astro";
 import { getGuide, langCounts, tagCounts, plural } from "../components/guide/routes.js";
 import type { Route } from "../components/guide/routes.js";
 
@@ -52,6 +53,7 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
             <ul class="ix">
               {list.map((r) => (
                 <li class:list={[`c-${r.color}`]}>
+                  <Tick name={r.name} />
                   <a class="ix-route" href={r.href}>
                     <span class="num" aria-hidden="true">{r.n}</span>
                     <span class="ix-name"><span class="sr">Route {r.n}, </span>{words(r.name).map((w, i) => <Fragment>{i > 0 && <wbr />}{w}</Fragment>)}</span>
@@ -117,9 +119,11 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
   .letter { break-inside: avoid; padding-bottom: 14px; }
   .l-h { margin: 0; padding: 6px 0 4px; border-bottom: 2px solid var(--ink); font: 700 1.625rem/1 var(--display); }
   .ix { list-style: none; margin: 0; padding: 0; }
-  /* the hanging indent lines a wrapped leader and sector up under the name */
-  .ix li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 5px 0 5px 36px; border-bottom: 1px solid var(--rule); }
-  .ix-route { display: inline-flex; align-items: center; gap: 10px; min-width: 0; margin-left: -36px; text-decoration: none; }
+  /* the hanging indent, past the tick box and the number, lines a wrapped
+     leader and sector up under the name */
+  .ix li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 3px 0 3px 76px; border-bottom: 1px solid var(--rule); }
+  .ix li > :global(.tick) { margin-left: -76px; }
+  .ix-route { display: inline-flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; }
   .ix-route .num { width: 26px; height: 26px; font-size: .875rem; }
   .ix-name { font: 700 1.125rem/1.3 var(--display); overflow-wrap: anywhere; }
   .ix-route:hover .ix-name { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
