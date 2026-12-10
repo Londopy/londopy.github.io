@@ -3,10 +3,10 @@ import Field from "../../../layouts/Field.astro";
 import { getField, bandData, plural, ymd, awardText } from "../../../components/field/projects.js";
 import { barCount, weightCount, heightOf } from "../../../components/field/band.js";
 import { fieldLinks } from "../../../components/field/paths.js";
-import { redact, redactHtml } from "../../../components/field/redact.js";
-import Redact from "../../../components/field/Redact.astro";
+import { redact, redactHtml, namesIn } from "../../../components/field/redact.js";
 import { projectDocs } from "../../../data/projectDocs.js";
 import { pipOf } from "../../../lib/api.js";
+import { escapeHtml } from "../../../lib/ansi.js";
 
 export async function getStaticPaths() {
   const { projects } = await getField();
@@ -20,6 +20,10 @@ const prev = projects[(i - 1 + projects.length) % projects.length];
 const next = projects[(i + 1) % projects.length];
 
 const body = projectDocs[p.name] ? fieldLinks(projectDocs[p.name]) : null;
+// what the page shows outside the tagline and writeup, which a bar would hide for nothing
+const shown = [p.name, prev.name, next.name, ...p.langs, ...p.tags, p.clusterTitle, p.install.cmd, ...p.links.map((l) => l.label)];
+if (p.award) shown.push(awardText(p.award));
+const hide = namesIn([escapeHtml(p.tagline), body ?? ""], shown);
 const pip = pipOf(p);
 const pypiDemo = !!p.demo?.includes("pypi.org");
 
@@ -35,7 +39,7 @@ const legend = [
 const filter = (key: string, value: string) => `/field/?${key}=${encodeURIComponent(value)}#index`;
 ---
 
-<Field title={`${p.name} | London C.`} description={p.tagline} ogImage={`/og/${p.name}.png`}>
+<Field title={`${p.name} | London C.`} description={p.tagline} ogImage={`/og/${p.name}.png`} hide={hide}>
   <main id="main">
     <div class="pj-band" data-plot>
       <canvas class="big" {...bandData(p)} aria-hidden="true"></canvas>
@@ -46,7 +50,7 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
     <div class="pj-head">
       <div class="pj-main">
         <h1>{p.name}</h1>
-        <p class="line" set:html={redact(p.tagline, 1)} />
+        <p class="line" set:html={redact(p.tagline, hide)} />
         {p.award && <p class="award">{awardText(p.award)}</p>}
         <div class="inst" data-copy={p.install.cmd}>
           <span class="inst-k">{p.install.kind}</span><code>{p.install.cmd}</code><button type="button" class="cp">copy</button>
@@ -79,9 +83,9 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
     <div class="pj-body">
       <article class="doc">
         {body ? (
-          <Fragment set:html={redactHtml(body)} />
+          <Fragment set:html={redactHtml(body, hide)} />
         ) : (
-          <Redact>
+          <Fragment>
             <h2>At a glance</h2>
             <ul>
               <li><strong>Language:</strong> {p.language}</li>
@@ -94,7 +98,7 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
                 <Fragment>, and there's a <a href={p.demo}>live demo</a></Fragment>
               )}.
             </p>
-          </Redact>
+          </Fragment>
         )}
       </article>
       <div class="log-home"></div>

@@ -18,14 +18,16 @@ const longDate = (iso: string) =>
 const title = "Now | London C.";
 const description =
   "What London C. is focused on this month: Nexium 1.4's standard library, getting nxtls reviewed, the-long-fork, the blog, and school.";
+// from now.js, so they need changing when it does
+const hide = ["WebAssembly", "TLS 1.3", "OT / XIoT", "Sierras", "trad climbing"];
 ---
 
-<Field title={title} description={description}>
+<Field title={title} description={description} hide={hide}>
   <main id="main" class="nw">
     <Seismograph />
     <header class="nw-head">
       <h1>Now</h1>
-      <p class="lead" set:html={redact("What I'm focused on at the moment. Not everything, just this month.", 1)} />
+      <p class="lead" set:html={redact("What I'm focused on at the moment. Not everything, just this month.", hide)} />
       <p class="upd">
         updated <time datetime={now.updated}>{longDate(now.updated)}</time>{doc.stale && <span>. It's been a while, so this may be out of date.</span>}
       </p>
@@ -35,7 +37,7 @@ const description =
       <section class="sheet part">
         <h2>{sec.title}</h2>
         <ul class="items">
-          {sec.items.map((it) => <li set:html={redactHtml(fieldLinks(inlineToHtml(it)))} />)}
+          {sec.items.map((it) => <li set:html={redactHtml(fieldLinks(inlineToHtml(it)), hide)} />)}
         </ul>
       </section>
     ))}

@@ -33,9 +33,18 @@ const restOther = rest.length - restDocs;
 const title = "London C. | Projects";
 const description =
   "London C.'s open-source projects: tools for climbing, emergency medicine, Windows, security and amateur radio, mostly in Rust and Python.";
+const hide = [
+  "emergency medicine",
+  "Cal Poly",
+  "OT / XIoT",
+  "Katy Youth Hacks 2026",
+  "UIAA 101 / EN 892",
+  "Keep a Changelog",
+  "CCE1 and CCE2 moorings",
+];
 ---
 
-<Field title={title} description={description}>
+<Field title={title} description={description} hide={hide}>
   <main id="main">
     <section class="hero" aria-labelledby="name">
       <div class="field" id="field" data-plot>
@@ -61,7 +70,7 @@ const description =
         <div>
           <h1 id="name">{profile.name}</h1>
           <p class="aka">handle <b>{profile.handle}</b></p>
-          <p class="line" set:html={redact(profile.headline, 1)} />
+          <p class="line" set:html={redact(profile.headline, hide)} />
           {OPEN_TO_WORK && <p class="status">{status}</p>}
           <div class="acts">
             <a class="block" href="/field/resume/">Résumé</a>
@@ -87,7 +96,7 @@ const description =
     <section class="sec sheet" aria-labelledby="about-h">
       <h2 id="about-h">About</h2>
       <div>
-        <p class="lead" set:html={redact(resume.summary)} />
+        <p class="lead" set:html={redact(resume.summary, hide)} />
         <p class="more"><a href="/field/about/">more about me</a><a href="/field/now/">what I'm on now</a><a href="/blog/">the blog</a></p>
       </div>
     </section>
@@ -100,7 +109,7 @@ const description =
           <article class="hl" id={`h-${p.name}`} aria-labelledby={`hn-${p.name}`}>
             <div>
               <h3 class="hl-name" id={`hn-${p.name}`}><a href={`/field/projects/${p.name}/`}>{p.name}</a></h3>
-              <p class="hl-tag" set:html={redact(p.tagline)} />
+              <p class="hl-tag" set:html={redact(p.tagline, hide)} />
               {p.award && <p class="award">{awardText(p.award)}</p>}
               <div class="inst" data-copy={p.install.cmd}>
                 <span class="inst-k">{p.install.kind}</span><code>{p.install.cmd}</code><button type="button" class="cp">copy</button>
@@ -173,7 +182,7 @@ const description =
         {clusters.map((c) => (
           <section class="dom" id={c.id} aria-labelledby={`dh-${c.id}`}>
             <div class="dom-h"><h3 id={`dh-${c.id}`}>{c.title}</h3><span class="dom-n">{plural(membersOf(c.id).length, "repo")}</span></div>
-            <p class="dom-b" set:html={redact(c.blurb)} />
+            <p class="dom-b" set:html={redact(c.blurb, hide)} />
             <ul class="rows">
               {membersOf(c.id).map((p) => (
                 <li
@@ -192,7 +201,7 @@ const description =
                   </div>
                   <div class="r-what">
                     <p class="r-tl">
-                      <Fragment set:html={redact(p.featured ? `${firstSentence(p.tagline)} ` : p.tagline)} />
+                      <Fragment set:html={redact(p.featured ? `${firstSentence(p.tagline)} ` : p.tagline, hide)} />
                       {p.featured && <a href={`#h-${p.name}`}>full entry above</a>}
                     </p>
                     <ul class="r-tags" aria-label="tags">
@@ -235,7 +244,7 @@ const description =
         <p><b>{prStats.count}</b> pull requests to other projects, <b>{prStats.merged}</b> merged</p>
       </div>
       <div class="pr-body">
-        <p class="sub" set:html={redact("Fixes I've sent to projects I use. Most are small doc and dead-link fixes, a few are code changes.")} />
+        <p class="sub" set:html={redact("Fixes I've sent to projects I use. Most are small doc and dead-link fixes, a few are code changes.", hide)} />
         <ul class="prl" aria-label="Merged">
           {merged.map((p) => (
             <li class="pr">

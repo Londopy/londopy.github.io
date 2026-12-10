@@ -1,4 +1,4 @@
-// The black bars over a few words of each page (redact.js picks them, the
+// The black bars over a few words of each page (redact.js puts them in, the
 // field layout numbers them). Each bar becomes a button that lifts it, the
 // words decoding out of scrambled glyphs, and the page remembers which bars
 // are up. The lift switches lift or restore every bar on the page.

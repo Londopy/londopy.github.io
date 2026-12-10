@@ -6,14 +6,23 @@ import Redact from "../../components/field/Redact.astro";
 const title = "About | London C.";
 const description =
   "London C. is an engineering student who writes software for climbing, emergency medicine, Windows, security and amateur radio.";
+const hide = [
+  "Cal Poly",
+  "Wilderness First Responder",
+  "Reverie Hacks 2026",
+  "avalanche bulletins",
+  "DLL injection",
+  "OT and XIoT",
+  "Winlink",
+];
 ---
 
-<Field title={title} description={description}>
+<Field title={title} description={description} hide={hide}>
   <main id="main" class="ab">
     <header class="ab-head">
       <h1>About</h1>
       <p class="lead">
-        <Redact min={1}>
+        <Redact hide={hide}>
           I'm London, an engineering student at Cal Poly. When I'm not writing code I'm usually climbing, surfing or
           skiing.
         </Redact>
@@ -23,7 +32,7 @@ const description =
     <section class="sheet part" aria-labelledby="start-h">
       <h2 id="start-h">How the projects start</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             Most of them start with a question I couldn't let go of. How much force does a rope take in a fall? Why does
             Windows blank some windows in a screen capture? Can I check a weight-based dose faster than with the field
@@ -40,7 +49,7 @@ const description =
     <section class="sheet part" aria-labelledby="med-h">
       <h2 id="med-h">Emergency medicine</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             I'm a Wilderness First Responder, and a lot of my work comes from pre-hospital care, where dosing math and
             triage scores have to be right the first time. That's where
@@ -60,7 +69,7 @@ const description =
     <section class="sheet part" aria-labelledby="climb-h">
       <h2 id="climb-h">Climbing and the outdoors</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             Climbing, surfing and skiing keep turning into physics problems.
             <a href="https://github.com/Londopy/ropesim">ropesim</a> came from wanting to understand fall forces
@@ -74,7 +83,7 @@ const description =
     <section class="sheet part" aria-labelledby="sys-h">
       <h2 id="sys-h">Systems and security</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             On Windows I like the low-level parts: DLL injection, tray daemons, undocumented corners of the API.
             <a href="https://github.com/Londopy/capture-bypass">capture-bypass</a> is the biggest of those. I want to
@@ -91,7 +100,7 @@ const description =
     <section class="sheet part" aria-labelledby="radio-h">
       <h2 id="radio-h">Amateur radio</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             Lately I've been working on digital modes for slow radio links:
             <a href="/field/projects/netcast/">netcast</a> sends one Winlink message to a whole net with fountain codes,
@@ -106,7 +115,7 @@ const description =
     <section class="sheet part" aria-labelledby="touch-h">
       <h2 id="touch-h">Get in touch</h2>
       <div class="txt">
-        <Redact>
+        <Redact hide={hide}>
           <p>
             I'm looking for internships in security, systems or anything low-level. What I'm working on this month is
             on the <a href="/field/now/">now page</a>.
