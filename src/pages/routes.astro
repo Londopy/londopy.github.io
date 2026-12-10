@@ -54,7 +54,7 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
                   </a>
                   <span class="ix-tail">
                     <span class="ix-lead" aria-hidden="true"></span>
-                    <a class="ix-where" href={`/#${r.sector.id}`}>{r.sector.title}</a>
+                    <a class="ix-where" href={`/#${r.sector.id}`}>{r.sector.crag}</a>
                   </span>
                 </li>
               ))}
@@ -96,7 +96,7 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
 
     <p class="sectors-note">
       {plural(sectors.length, "sector")}: {sectors.map((s, i) => (
-        <Fragment><a href={`/#${s.id}`}>{s.title}</a>{i < sectors.length - 1 ? "; " : "."}</Fragment>
+        <Fragment><a href={`/#${s.id}`}>{s.crag}</a> ({s.title}){i < sectors.length - 1 ? "; " : "."}</Fragment>
       ))}
     </p>
   </div>

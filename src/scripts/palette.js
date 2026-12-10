@@ -62,7 +62,7 @@ function rank(items, query) {
   return out.sort((a, b) => b.score - a.score).slice(0, 40);
 }
 
-export function createPalette({ root, input, list, renderItem, onStatus, prefix = "" }) {
+export function createPalette({ root, input, list, renderItem, onStatus, prefix = "", keywords = () => [] }) {
   let items = [];
   let loading = null;
   let results = [];
@@ -86,7 +86,7 @@ export function createPalette({ root, input, list, renderItem, onStatus, prefix 
       // without the index, the main pages still work
       .catch(() => PAGES.map((p) => ({ kind: "page", ...p })))
       .then((all) => {
-        items = all.map((item) => ({ ...item, path: local(item.path) }));
+        items = all.map((item) => ({ ...item, keywords: [...(item.keywords ?? []), ...keywords(item)], path: local(item.path) }));
       });
     return loading;
   }

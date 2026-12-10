@@ -92,6 +92,23 @@ const jsonLd = {
           <textarea id="message" name="message" rows="7" required placeholder="What's on your mind?"></textarea>
         </div>
 
+        <div class="f">
+          <label for="reply-key">Your public key (optional)</label>
+          <textarea
+            id="reply-key"
+            name="reply_key"
+            rows="4"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="reply-key-hint"
+          ></textarea>
+          <span class="hint" id="reply-key-hint">
+            Leave your public key, or a link to it (keys.openpgp.org, github.com/you.gpg), and I'll reply in
+            ciphertext. Otherwise you get a plain email, and nobody wants that.
+          </span>
+        </div>
+
         {PGP_PUBLIC_KEY && (
           <div class="pgp">
             <label class="pgp-toggle">
@@ -184,6 +201,8 @@ const jsonLd = {
     border-radius: 0;
   }
   .f textarea { min-height: 10rem; resize: vertical; line-height: 1.5; }
+  #reply-key { min-height: 6.5rem; font: .875rem/1.45 var(--mono); }
+  .f textarea[aria-invalid="true"] { border-color: var(--t-red); }
   .f input::placeholder, .f textarea::placeholder { color: var(--ink-2); opacity: 1; }
   .f input:focus-visible, .f textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
   .hint { margin: 0; font-size: .875rem; color: var(--ink-2); }

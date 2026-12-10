@@ -1,8 +1,9 @@
 // Build-time topo drawings as SVG markup: the main wall, one small crag per
-// sector and the area map. Every stroke is seeded, so each build draws the
-// same picture.
+// sector, the same crag drawn large for its route pages, and the area map.
+// Every stroke is seeded, so each build draws the same picture.
 
 import { plural } from "./routes.js";
+import { along } from "./along.js";
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -201,23 +202,31 @@ const SHAPES = [
   [[16,84],[14,66],[22,49],[40,37],[62,33],[82,39],[98,53],[104,70],[102,84]],
 ];
 
+// a sector's outline in glyph units, ground at y 84, nudged by its own seed
+function outlineOf(sector, rnd) {
+  return SHAPES[sector.index % SHAPES.length].map(([x, y]) => [
+    x + (rnd() - 0.5) * 5,
+    y === 84 ? 84 : y + (rnd() - 0.5) * 7,
+  ]);
+}
+
+// the y values where an open polyline crosses x
+function crossings(pts, x) {
+  const ys = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    if (x1 !== x2 && (x - x1) * (x - x2) <= 0) ys.push(y1 + ((y2 - y1) * (x - x1)) / (x2 - x1));
+  }
+  return ys;
+}
+
 // a sector's small crag (viewBox 0 0 120 90) with one line per route in it;
 // route number `cur`, if given, is drawn as the one being described
 export function glyph(sector, cur = 0) {
   const rnd = rng(hash(sector.id));
-  const out = SHAPES[sector.index % SHAPES.length].map(([x, y]) => [
-    x + (rnd() - 0.5) * 5,
-    y === 84 ? 84 : y + (rnd() - 0.5) * 7,
-  ]);
-  const topAt = (x) => {
-    let top = 84;
-    for (let i = 0; i < out.length - 1; i++) {
-      const [x1, y1] = out[i];
-      const [x2, y2] = out[i + 1];
-      if (x1 !== x2 && (x - x1) * (x - x2) <= 0) top = Math.min(top, y1 + ((y2 - y1) * (x - x1)) / (x2 - x1));
-    }
-    return top;
-  };
+  const out = outlineOf(sector, rnd);
+  const topAt = (x) => Math.min(84, ...crossings(out, x));
   const xs = out.map((p) => p[0]);
   const lo = Math.min(...xs) + 12;
   const hi = Math.max(...xs) - 12;
@@ -245,6 +254,150 @@ export function glyph(sector, cur = 0) {
   return `<g class="rock">${rock}</g><g>${lines}</g>`;
 }
 
+const CRAG_W = 600;
+const CRAG_G = 740;
+const CRAG_TOP = 90;
+// the rise between two points of a route line
+const PITCH = 22;
+
+// a route line from the ground at x0 to the crag's top, drifting within its lane
+function climb(x0, lane, h, topAt, rnd) {
+  const lean = (rnd() - 0.5) * lane * 0.6;
+  const pts = [[x0, CRAG_G]];
+  let wig = 0;
+  for (let y = CRAG_G - PITCH; ; y -= PITCH) {
+    wig = wig * 0.6 + (rnd() - 0.5) * Math.min(14, lane * 0.25);
+    const x = x0 + (lean * (CRAG_G - y)) / h + wig;
+    const end = topAt(x) + 14;
+    if (y < end + 2) {
+      if (pts.length > 1 && pts[pts.length - 1][1] - end < 10) pts.pop();
+      pts.push([x, end]);
+      return pts;
+    }
+    pts.push([x, y]);
+  }
+}
+
+// A sector's crag drawn large for its route pages: the glyph's outline at
+// size, inked like the main wall, one line per route, and `steps` numbered
+// markers on route `cur` from the ground to the top. Returns the markup, the
+// box around the whole drawing, and that route's line and its markers' places
+// along it (0 at the ground, 1 at the top) for the camera to follow.
+export function crag(sector, cur, steps) {
+  const sx = (x) => 30 + ((x - 4) / 112) * (CRAG_W - 60);
+  const sy = (y) => CRAG_G - ((84 - y) / 75) * (CRAG_G - CRAG_TOP);
+  const shape = outlineOf(sector, rng(hash(sector.id))).map(([x, y]) => [sx(x), sy(y)]);
+  const rnd = rng(hash(`${sector.id} crag`));
+  const out = wobble(shape, 16, 38, rnd);
+  const top = Math.min(...out.map((p) => p[1]));
+  const h = CRAG_G - top;
+  const topAt = (x) => Math.min(CRAG_G, ...crossings(out, x));
+  // the face's outer edges at height y
+  const span = (y) => {
+    const xs = crossings(out.map(([x, v]) => [v, x]), y);
+    return [Math.min(...xs), Math.max(...xs)];
+  };
+  const base = span(CRAG_G - 24);
+
+  const ground = [];
+  for (let x = 0; x <= CRAG_W; x += 75) ground.push([x, CRAG_G + 1 + (rnd() - 0.5) * 4]);
+  const trail = [];
+  for (let x = 0; x <= CRAG_W; x += 100) trail.push([x, CRAG_G + 34 + (rnd() - 0.5) * 6]);
+  let rock =
+    path("o", curve(wobble(out, 2, 9, rnd))) +
+    path("o2", curve(wobble(out, 2.6, 13, rnd))) +
+    path("g", curve(wobble(ground, 1.4, 16, rnd))) +
+    path("p", curve(trail));
+
+  // shade down both sides of the face, as on the main wall
+  for (const side of [-1, 1]) {
+    const band = [];
+    for (const p of side < 0 ? out : [...out].reverse()) {
+      if (p[1] < CRAG_G - h * 0.7) break;
+      band.push(p);
+    }
+    const inner = band.map(([x, y]) => [x - side * (22 + rnd() * 8), y]).reverse();
+    rock += path("h", hatch([...band, ...inner], 7, rnd));
+  }
+
+  // ledges, each with the shadow under its lip
+  for (const f of [0.3, 0.52, 0.72]) {
+    const y = CRAG_G - (f + (rnd() - 0.5) * 0.08) * h;
+    const [l, r] = span(y);
+    if (r - l < 140) continue;
+    const len = (r - l) * (0.3 + rnd() * 0.25);
+    const x0 = l + 24 + rnd() * (r - l - 48 - len);
+    const dy = (rnd() - 0.5) * 16;
+    rock += path("f", curve(wobble([[x0, y], [x0 + len / 2, y + dy / 2 - 3], [x0 + len, y + dy]], 1.3, 8, rnd)));
+    rock += path("h", hatch([[x0 + 4, y + 2], [x0 + len, y + dy + 2], [x0 + len - 10, y + dy + 16 + rnd() * 6], [x0 + 10, y + 14 + rnd() * 6]], 4, rnd));
+  }
+
+  // a corner low on each side, shaded on its outer wall
+  for (const side of [-1, 1]) {
+    const x = base[0] + (base[1] - base[0]) * (side < 0 ? 0.2 + rnd() * 0.15 : 0.66 + rnd() * 0.15);
+    const stop = Math.max(CRAG_G - h * (0.45 + rnd() * 0.3), topAt(x) + 40);
+    const pts = [];
+    for (let y = CRAG_G; y > stop; y -= 30) pts.push([x + (rnd() - 0.5) * 8, y]);
+    if (pts.length < 3) continue;
+    const w = 14 + rnd() * 10;
+    rock += path("f", curve(wobble(pts, 1.3, 8, rnd)));
+    rock += path("h", hatch([...pts, ...[...pts].reverse().map(([px, py]) => [px + side * w, py])], 5.5, rnd));
+  }
+
+  for (let k = 0; k < 7; k++) {
+    const x = base[0] + 30 + rnd() * (base[1] - base[0] - 60);
+    const y0 = rnd() < 0.6 ? CRAG_G : CRAG_G - h * (0.2 + rnd() * 0.5);
+    const stop = Math.max(y0 - 60 - rnd() * 150, topAt(x) + 24);
+    const pts = [];
+    for (let y = y0; y > stop; y -= 24) pts.push([x + (rnd() - 0.5) * 10, y]);
+    if (pts.length > 1) rock += path("k", curve(wobble(pts, 1.6, 6, rnd)));
+  }
+  for (let k = 0; k < 6; k++) {
+    const y = top + 50 + rnd() * (h - 110);
+    const [l, r] = span(y);
+    const x = l + 30 + rnd() * Math.max(0, r - l - 60);
+    rock += path("k", `M${f1(x - 3)} ${f1(y)}a3 2.2 0 1 0 6 0a3 2.2 0 1 0 -6 0`);
+  }
+  const high = out.filter(([, y]) => y < top + h * 0.15);
+  for (let k = 0; k < 3; k++) {
+    const [x, y] = high[Math.floor(rnd() * high.length)];
+    rock += path("k", `M${f1(x - 4)} ${f1(y)}l-3 -7M${f1(x)} ${f1(y - 1)}v-9M${f1(x + 4)} ${f1(y)}l3 -7`);
+  }
+  for (let k = 0; k < 4; k++) {
+    const cx = 20 + ((k + 0.2 + rnd() * 0.6) / 4) * (CRAG_W - 40);
+    const cy = CRAG_G + 13 + rnd() * 5;
+    const rx = 10 + rnd() * 8;
+    const ry = 6 + rnd() * 3;
+    const b = [[cx - rx, cy + 2], [cx - rx * 0.6, cy - ry], [cx + rx * 0.3, cy - ry - 1], [cx + rx, cy - 1], [cx + rx * 0.7, cy + ry * 0.7], [cx - rx * 0.4, cy + ry * 0.8]];
+    rock += path("b", curve(wobble([...b, b[0]], 0.8, 6, rnd)));
+  }
+
+  const lo = base[0] + 46;
+  const lane = (base[1] - 46 - lo) / sector.routes.length;
+  let line = [];
+  const lines = sector.routes
+    .map((r, i) => {
+      const pts = climb(lo + lane * (i + 0.5), lane, h, topAt, rnd);
+      if (r.n === cur) line = pts;
+      return routeGroup(r, sector.id, pts, false, r.n === cur);
+    })
+    .join("");
+
+  const pts = line.map((p) => p.map(f1));
+  const markers = Array.from({ length: steps }, (_, i) => {
+    const [x, y] = along(pts, i / (steps - 1)).map(f1);
+    return `<g class="mk" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><circle r="11"/><text dy=".35em">${i + 1}</text></g>`;
+  }).join("");
+  const color = sector.routes.find((r) => r.n === cur).color;
+
+  return {
+    svg: `<g class="rock">${rock}</g><g>${lines}</g><g class="mks c-${color}">${markers}</g>`,
+    box: [0, f1(top - 46), CRAG_W, f1(h + 96)],
+    line: pts,
+  };
+}
+
+
 // a title in at most two lines of about `max` characters, balanced, never
 // leaving "&" at the end of the first line
 function wrap(title, max) {
@@ -270,7 +423,7 @@ const LINE = 17;
 // as long as its route count and labelled, each a link to its sector.
 export function areaMap(sectors) {
   const rnd = rng(hash("area map"));
-  const names = sectors.map((s) => wrap(s.title, 21));
+  const names = sectors.map((s) => wrap(s.crag, 21));
   const ys = [];
   // bottom of the name and count hanging under a crag's cliff
   const labelEnd = (i) => ys[i] + 24 + names[i].length * LINE;

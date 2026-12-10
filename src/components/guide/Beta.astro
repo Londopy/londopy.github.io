@@ -1,0 +1,345 @@
+---
+// A route's beta as numbered steps, and its sector's crag drawn large with a
+// marker on the route for each step: beside the steps on wide screens, in a
+// band above them on phones. Reading down the steps flies the view up the
+// route; with reduced motion the whole crag stays in view.
+import Install from "./Install.astro";
+import { crag } from "./topo.js";
+import { fmtDate, plural, COLOR_NAMES } from "./routes.js";
+import type { Route } from "./routes.js";
+import type { betaOf } from "./beta.js";
+
+interface Props {
+  r: Route;
+  beta: Awaited<ReturnType<typeof betaOf>>;
+  // whether the route's page has a write-up under the beta
+  writeup: boolean;
+}
+
+const { r, beta, writeup } = Astro.props;
+const { steps, history, cruxFrom } = beta;
+const s = r.sector;
+const { svg, box, line } = crag(s, r.n, steps.length);
+
+const LABELS: Record<string, string> = { start: "Start", move: "Move", crux: "Crux", crux2: "Second crux", top: "Top out" };
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const others = s.routes.length - 1;
+const desc =
+  `${r.name}, route ${r.n}, is the ${COLOR_NAMES[r.color]} line, with ${steps.length} numbered markers from ` +
+  `the ground to the top, one for each step of the beta.` +
+  (others ? ` The other ${plural(others, "route")} on the crag are drawn faint.` : "");
+
+const bare = Boolean(history && !history.kind && !writeup && !cruxFrom.length);
+const unit = history?.kind === "tag" ? "tag" : "release";
+const moves = !history
+  ? "GitHub couldn't be reached when this page was built, so the moves are missing."
+  : !history.kind
+    ? "No releases or tags on GitHub yet."
+    : `${plural(history.total, unit)} on GitHub${history.shown < history.total ? `, ${history.shown} of them here` : ""}.`;
+
+const dateOf = (st: (typeof steps)[number]) => {
+  const d = fmtDate(st.date);
+  if (!d) return null;
+  if (st.kind === "start") return `FA ${d}`;
+  return st.kind === "top" && !st.tag ? `Last push ${d}` : d;
+};
+const bareUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+---
+
+<div class="beta-head">
+  <h2 id="beta-h">Beta</h2>
+  <p class="beta-note">
+    {bare ? (
+      "No releases, tags or write-up yet, so this route is only a start and a top out."
+    ) : (
+      <Fragment>
+        {moves}{" "}
+        {cruxFrom[1] ? (
+          <Fragment>The crux is from <i>{cruxFrom[0]}</i> and the second crux from <i>{cruxFrom[1]}</i>, in the write-up below.</Fragment>
+        ) : cruxFrom[0] ? (
+          <Fragment>The crux is from <i>{cruxFrom[0]}</i> in the write-up below.</Fragment>
+        ) : cruxFrom.length ? null : writeup ? (
+          "The write-up below has no section to take a crux from."
+        ) : (
+          "No write-up yet, so no crux."
+        )}
+      </Fragment>
+    )}
+  </p>
+</div>
+
+<figure class="fly" data-cam={JSON.stringify({ box, line })}>
+  <div class="fly-frame">
+    <svg
+      class="topo has-cur"
+      viewBox={box.join(" ")}
+      preserveAspectRatio="xMidYMax meet"
+      role="img"
+      aria-labelledby="fly-t fly-d"
+      set:html={`<title id="fly-t">Topo of ${esc(s.crag)}</title><desc id="fly-d">${esc(desc)}</desc>${svg}`}
+    />
+  </div>
+  <figcaption class="fly-cap"><b>{s.crag}</b> {r.name} is the {COLOR_NAMES[r.color]} line, and its numbers are the steps of the beta.</figcaption>
+</figure>
+
+<ol class="steps" aria-labelledby="beta-h">
+  {steps.map((st, i) => (
+    <li class:list={["step", `c-${r.color}`]} tabindex="0">
+      <span class="step-n" aria-hidden="true">{i + 1}</span>
+      <div class="step-b">
+        <p class="step-h"><b>{LABELS[st.kind]}</b>{dateOf(st) && <span class="step-d">{dateOf(st)}</span>}</p>
+        {st.text && <p class="step-t">{st.text}</p>}
+        {st.tag && (
+          <p class="step-t">
+            {st.kind === "top" && `Latest ${unit} `}<a href={st.url}>{st.tag}</a>{st.to && (
+              <Fragment> to <a href={st.to.url}>{st.to.tag}</a></Fragment>
+            )}{st.name && `, ${st.name}`}
+          </p>
+        )}
+        {st.cmd && <div class="step-try"><Install cmd={st.cmd} /></div>}
+        {st.demo && <p class="step-t">Try it at <a href={st.demo}>{bareUrl(st.demo)}</a>.</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { along } from "./along.js";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  type Shot = { u?: number; z: number; k: number };
+
+  const fly = document.querySelector<HTMLElement>(".fly")!;
+  const frame = fly.querySelector<HTMLElement>(".fly-frame")!;
+  const svg = frame.querySelector<SVGSVGElement>("svg")!;
+  const list = document.querySelector<HTMLElement>(".steps")!;
+  const steps = [...list.querySelectorAll<HTMLElement>(".step")];
+  const marks = [...svg.querySelectorAll<SVGGElement>(".mk")];
+  const { box, line }: { box: number[]; line: number[][] } = JSON.parse(fly.dataset.cam!);
+  const [bx, by, bw, bh] = box;
+  const last = steps.length - 1;
+  const wide = matchMedia("(min-width: 1000px)");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const pos = marks.map((m) => [Number(m.dataset.x), Number(m.dataset.y)]);
+  // how close the two nearest markers are, in drawing units
+  const gap = Math.min(...pos.slice(1).map(([x, y], i) => Math.hypot(x - pos[i][0], y - pos[i][1])));
+
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  // the camera: u is how far up the line it looks, z pulls a close view back
+  // to the ground shot, and k pulls any view back to the whole crag
+  const cam = { u: 0, z: 0, k: 1 };
+
+  function render() {
+    const w = frame.clientWidth;
+    const h = frame.clientHeight;
+    if (!w || !h) return;
+    const aspect = w / h;
+    const whole = Math.max(bh, bw / aspect);
+    const close = Math.min(bh * 0.42, (bw * 0.6) / aspect);
+    const ground = Math.min(bh * 0.62, bw / aspect);
+    const vh = lerp(lerp(close, ground, cam.z), whole, cam.k);
+    const vw = vh * aspect;
+    const [px, py] = along(line, cam.u);
+    // the view stays on the drawing: centred across it when wider than it,
+    // and standing on its bottom when taller, as it does without script
+    const cx = vw >= bw ? bx + bw / 2 : Math.min(bx + bw - vw / 2, Math.max(bx + vw / 2, px));
+    const cy = Math.min(by + bh - vh / 2, Math.max(by + vh / 2, py));
+    svg.setAttribute("viewBox", [cx - vw / 2, cy - vh / 2, vw, vh].map((v) => v.toFixed(1)).join(" "));
+    // markers keep one size on screen, smaller where they'd crowd, so at
+    // least half the line from one to the next shows
+    const unit = vh / h;
+    const r = Math.min(12, Math.max(6, gap / unit / 4 - 1));
+    const scale = ((r * unit) / 11).toFixed(3);
+    marks.forEach((m, i) => m.setAttribute("transform", `translate(${pos[i][0]} ${pos[i][1]}) scale(${scale})`));
+  }
+
+  const WHOLE: Shot = { z: 0, k: 1 };
+  const GROUND: Shot = { u: 0, z: 1, k: 0 };
+  const markAt = (i: number): Shot => ({ u: i / last, z: 0, k: 0 });
+
+  let shot = "whole";
+  let flight: gsap.core.Timeline | undefined;
+  // until the reader scrolls, a new shot (as the page settles on load, say)
+  // is cut to rather than flown to; capture, since ScrollTrigger's own wheel
+  // handler updates the shot before a bubbling listener would hear of it
+  let cut = true;
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    addEventListener(type, () => (cut = false), { once: true, passive: true, capture: true });
+  }
+
+  // fly through each leg in turn, unless already headed for this shot
+  function flyTo(name: string, ...legs: Shot[]) {
+    if (name === shot) return;
+    shot = name;
+    flight?.kill();
+    if (cut) {
+      Object.assign(cam, legs[legs.length - 1]);
+      return render();
+    }
+    flight = gsap.timeline({ onUpdate: render });
+    let from = { ...cam };
+    legs.forEach((leg, i) => {
+      const to = { u: from.u, ...leg };
+      const d = 0.5 + Math.abs(to.u - from.u) * 1.2 + Math.abs(to.k - from.k) * 0.6 + Math.abs(to.z - from.z) * 0.3;
+      flight!.to(cam, { ...to, duration: Math.min(d, 1.6), ease: "power2.inOut" }, i ? "+=0.3" : 0);
+      from = to;
+    });
+  }
+
+  let active = -2;
+  function setActive(i: number) {
+    if (i === active) return;
+    active = i;
+    steps.forEach((st, k) => (k === i ? st.setAttribute("aria-current", "step") : st.removeAttribute("aria-current")));
+    marks.forEach((m, k) => m.classList.toggle("is-on", k === i));
+  }
+
+  // where a step is being read: mid-screen beside the drawing, or a little
+  // under where the band sticks on a phone (not under the band itself, which
+  // the first step follows closely until it sticks)
+  function readLine() {
+    if (wide.matches) return innerHeight * 0.5;
+    const band = parseFloat(getComputedStyle(fly).top) + fly.offsetHeight;
+    return band + (innerHeight - band) * 0.3;
+  }
+
+  // the step on the reading line picks the shot: the whole crag until the
+  // steps are near, then the ground, each marker in turn, and the top and the
+  // whole crag again at the top out, which holds through the run-out under it
+  function sync(near: boolean) {
+    const y = readLine();
+    const i = steps.findIndex((st, k) => (k === last ? list : st).getBoundingClientRect().bottom > y);
+    const before = i === 0 && steps[0].getBoundingClientRect().top > y;
+    setActive(i < 0 || before ? -1 : i);
+    if (reduce.matches) return;
+    if (i < 0) flyTo("whole", WHOLE);
+    else if (before) flyTo(near ? "ground" : "whole", near ? GROUND : WHOLE);
+    else if (i === last) flyTo("top", markAt(last), WHOLE);
+    else flyTo(`m${i}`, markAt(i));
+  }
+
+  const START = 0.85;
+  const zone = ScrollTrigger.create({
+    trigger: list,
+    start: `top ${START * 100}%`,
+    end: "bottom top",
+    onUpdate: (self) => sync(self.isActive),
+    onToggle: (self) => sync(self.isActive),
+  });
+
+  new ResizeObserver(render).observe(frame);
+  // before the trigger's first refresh, the same test by hand
+  sync(list.getBoundingClientRect().top < innerHeight * START);
+  // the web fonts move the steps once they load
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+  reduce.addEventListener("change", () => {
+    flight?.kill();
+    Object.assign(cam, { u: 0, z: 0, k: 1 });
+    shot = "whole";
+    render();
+    sync(zone.isActive);
+  });
+
+  // a step reached with the keyboard comes to the reading line, which moves
+  // the view to its marker
+  list.addEventListener("focusin", (e) => {
+    const t = e.target as HTMLElement;
+    const step = t.closest<HTMLElement>(".step");
+    if (!step || !t.matches(":focus-visible") || steps.indexOf(step) === active) return;
+    scrollBy({ top: step.getBoundingClientRect().top - readLine() + 2, behavior: reduce.matches ? "instant" : "smooth" });
+  });
+</script>
+
+<style>
+  .beta-head {
+    grid-area: head;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+  }
+  .beta-head h2 { margin: 0; font: 700 clamp(1.75rem, 1.5rem + .8vw, 2.125rem)/1.05 var(--display); }
+  .beta-note { margin: 8px 0 0; max-width: 62ch; color: var(--ink-2); }
+  .beta-note i { color: var(--ink); }
+
+  .fly {
+    grid-area: fly;
+    position: sticky;
+    top: var(--rh);
+    z-index: 5;
+    margin: 16px calc(-1 * clamp(16px, 4vw, 40px)) 0;
+    padding: 8px;
+    background: var(--paper);
+    border-block: 1px solid var(--ink);
+  }
+  .fly-frame { height: clamp(180px, 28vh, 250px); overflow: hidden; }
+  .fly svg { display: block; width: 100%; height: 100%; }
+  .fly-cap { display: none; }
+
+  .steps { grid-area: steps; list-style: none; margin: 0; padding: 0; }
+  .step {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 16px 10px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .step:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .step[aria-current="step"] { background: var(--paper-2); }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 1px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+    font: 700 1rem/1 var(--display);
+    font-variant-numeric: tabular-nums;
+  }
+  .step[aria-current="step"] .step-n { background: var(--cf); border-color: var(--cc, var(--case)); color: var(--co); }
+  .step[aria-current="step"] :global(.install) { background: var(--paper); }
+  .step-b { min-width: 0; }
+  .step-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0; }
+  .step-h b { font: 700 1.3125rem/1.25 var(--display); letter-spacing: .01em; }
+  .step-d { font-size: .875rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .step-t { margin: 6px 0 0; max-width: 62ch; overflow-wrap: anywhere; }
+  .step-try { max-width: 28rem; margin-top: 10px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .step { transition: background-color .2s ease-out; }
+  }
+
+  /* with no camera to follow, a phone's band is tall enough for the whole crag */
+  @media (max-width: 999px) and (prefers-reduced-motion: reduce) {
+    .fly-frame { height: clamp(220px, 40vh, 340px); }
+  }
+
+  @media (min-width: 1000px) {
+    .fly, .steps {
+      --top: calc(var(--rh) + 24px);
+      /* 4:5 in the drawing's 460px column, or what the screen leaves */
+      --tall: min(575px, 100vh - var(--rh) - 140px);
+    }
+    .fly {
+      top: var(--top);
+      align-self: start;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+    }
+    .fly-frame { height: var(--tall); }
+    /* a run-out under the top out, so the drawing stays in full view while
+       the top out is read, until it's about 30vh from the top */
+    .steps { padding-bottom: max(0px, var(--top) + var(--tall) - 30vh); }
+    .fly-cap { display: block; padding-top: 10px; border-top: 2px solid var(--ink); color: var(--ink-2); }
+    .fly-cap b { display: block; font: 700 1.5rem/1.1 var(--display); color: var(--ink); }
+  }
+</style>

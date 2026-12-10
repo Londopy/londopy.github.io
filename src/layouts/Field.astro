@@ -8,6 +8,7 @@ import "../styles/field.css";
 import Head from "../components/Head.astro";
 import { getField } from "../components/field/projects.js";
 import { toGuide } from "../components/field/paths.js";
+import gate from "../components/field/gate.js?raw";
 
 interface Props {
   title: string;
@@ -44,16 +45,45 @@ const NAV = [
     />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      try {
-        const f = localStorage.getItem("londo-frame");
-        if (f === "dark" || f === "light") document.documentElement.dataset.frame = f;
-      } catch {
-        // storage blocked: the frame follows the system setting
-      }
+      // decided before the first paint: the frame, the redaction, and the gate,
+      // which shows on a visitor's first field page only
+      (() => {
+        const d = document.documentElement.dataset;
+        d.redact = "on";
+        try {
+          const f = localStorage.getItem("londo-frame");
+          if (f === "dark" || f === "light") d.frame = f;
+          if (localStorage.getItem("field-redact") === "off") d.redact = "off";
+          if (!localStorage.getItem("field-gate")) d.gate = "";
+        } catch {
+          // storage blocked: the frame follows the system, and no gate, as passing it couldn't be remembered
+        }
+      })();
     </script>
   </head>
   <body>
+    <dialog class="gate" id="gate" aria-labelledby="gate-h" aria-describedby="gate-p">
+      <div class="gate-in">
+        <h2 id="gate-h">You are not supposed to be here.</h2>
+        <p id="gate-p">
+          This is the field copy of londo.me. It isn't in the sitemap, and every page points search engines to the
+          guidebook instead. Same portfolio, read as raw instrument data.
+        </p>
+        <p class="gate-acts">
+          <button type="button" class="block" data-look>Look anyway</button>
+          <a href={guide} data-away>Take me to the guidebook</a>
+        </p>
+      </div>
+    </dialog>
+    <script is:inline set:html={gate} />
+
     <a class="skip" href="#main">Skip to content</a>
+    <button type="button" class="skip" data-lift aria-pressed="false">lift redaction</button>
+
+    <div class="fbar inv">
+      <p>Field copy / not in the sitemap / canonical points elsewhere</p>
+      <p class="gc" id="gc">your visit was counted</p>
+    </div>
 
     <header class="top">
       <a class="me" href="/field/">Londopy</a>
@@ -72,7 +102,9 @@ const NAV = [
     <slot />
 
     <footer class="foot">
-      <p><span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button></p>
+      <p>
+        <span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button><button type="button" class="inv-btn" data-lift aria-pressed="false">lift redaction</button>
+      </p>
       <p class="keys">press <kbd>/</kbd> or <kbd>ctrl-k</kbd> to search</p>
       <p>
         <a href="https://github.com/Londopy">GitHub</a>
@@ -98,6 +130,7 @@ const NAV = [
       </div>
     </div>
 
+    <div class="veil" id="veil" aria-hidden="true"></div>
     <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div><div class="xh-r"></div></div>
     <div class="flash" id="flash" aria-hidden="true" hidden></div>
     <script type="application/json" id="pal-stars" is:inline set:html={stars} />
@@ -108,9 +141,25 @@ const NAV = [
   import { createPalette } from "../scripts/palette.js";
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
+  import { initVeil, initRedaction } from "../components/field/dossier.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
+
+  initVeil($("veil"));
+  initRedaction([...document.querySelectorAll<HTMLElement>("[data-lift]")]);
+
+  // filter() names the reason count.js would skip a hit (localhost, a frame,
+  // opted out), or is false when it counts one
+  type Counter = { filter?: () => string | false };
+  const gc = $("gc");
+  function counted() {
+    const counter = (window as Window & { goatcounter?: Counter }).goatcounter;
+    gc.textContent = counter?.filter?.() === false ? "your visit was counted" : "your visit was not counted";
+    gc.classList.add("on");
+  }
+  if (document.readyState === "complete") counted();
+  else addEventListener("load", counted);
   const dark = matchMedia("(prefers-color-scheme: dark)");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

@@ -5,6 +5,7 @@ import { getSnapshot, nowDoc } from "../../lib/api.js";
 import { inlineToHtml } from "../../lib/inline.js";
 import { fieldLinks } from "../../components/field/paths.js";
 import { ymd } from "../../components/field/projects.js";
+import { redact, redactHtml } from "../../components/field/redact.js";
 
 const doc = nowDoc(await getSnapshot());
 const post = doc.lately.latest_post;
@@ -22,8 +23,8 @@ const description =
   <main id="main" class="nw">
     <header class="nw-head">
       <h1>Now</h1>
-      <p class="lead">What I'm focused on at the moment. Not everything, just this month.</p>
-      <p class="stamp">
+      <p class="lead" set:html={redact("What I'm focused on at the moment. Not everything, just this month.", 1)} />
+      <p class="upd">
         updated <time datetime={now.updated}>{longDate(now.updated)}</time>{doc.stale && <span>. It's been a while, so this may be out of date.</span>}
       </p>
     </header>
@@ -32,7 +33,7 @@ const description =
       <section class="sheet part">
         <h2>{sec.title}</h2>
         <ul class="items">
-          {sec.items.map((it) => <li set:html={fieldLinks(inlineToHtml(it))} />)}
+          {sec.items.map((it) => <li set:html={redactHtml(fieldLinks(inlineToHtml(it)))} />)}
         </ul>
       </section>
     ))}
@@ -71,8 +72,8 @@ const description =
   .nw { padding: 0 var(--pad); }
   .nw-head { padding-top: clamp(28px, 5vw, 64px); padding-bottom: clamp(28px, 4vw, 48px); border-bottom: 2px solid var(--fg); }
   .nw-head .lead { margin-top: 18px; }
-  .stamp { margin-top: 14px; font-size: 12px; }
-  .stamp time { font-weight: 700; }
+  .upd { margin-top: 14px; font-size: 12px; }
+  .upd time { font-weight: 700; }
   .part { margin-top: clamp(40px, 5vw, 64px); }
   .part h2 { font-size: clamp(18px, 1.8vw, 24px); }
   .items { max-width: 72ch; border-top: 1px solid var(--fg); }

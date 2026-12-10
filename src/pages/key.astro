@@ -1,16 +1,15 @@
 ---
 import Guide from "../layouts/Guide.astro";
-import { getGuide, COLORS, plural } from "../components/guide/routes.js";
+import { getGuide, COLORS, COLOR_NAMES, plural } from "../components/guide/routes.js";
 import { glyph } from "../components/guide/topo.js";
 
 const { routes, sectors, headline } = await getGuide();
 const sample = sectors.find((s) => s.routes.length >= 4 && s.routes.length <= 6) ?? sectors[0];
-const COLOR_NAMES: Record<string, string> = { red: "red", blue: "blue", yellow: "yellow", green: "green", orange: "orange", ink: "black" };
 const colorList = COLORS.map((c) => COLOR_NAMES[c]);
 
 const title = "Key | London C.";
 const description =
-  "How to read the guide on londo.me: route numbers, line colours, the rack, tags and dates on each route, filtering, and the keyboard shortcuts.";
+  "How to read the guide on londo.me: route numbers, line colours, crag names, the rack, tags and dates on each route, the beta on a route's page, filtering, and the keyboard shortcuts.";
 ---
 
 <Guide title={title} description={description} section="Key to the guide" current="key" field="/field/">
@@ -34,9 +33,9 @@ const description =
             Route number
           </dt>
           <dd>
-            Every project has one number, and it is the same everywhere: on the main wall, in its sector, on its own
-            page, in the <a href="/routes/">route index</a> and in search. Routes 1 to {headline.length} are on the main
-            wall; the other {routes.length - headline.length} follow sector by sector.
+            Every project has one number, and it is the same everywhere: on the Front Face, in its sector, on its own
+            page, in the <a href="/routes/">route index</a> and in search. Routes 1 to {headline.length} are on the
+            Front Face; the other {routes.length - headline.length} follow sector by sector.
           </dd>
         </div>
         <div>
@@ -52,7 +51,7 @@ const description =
           </dd>
         </div>
         <div>
-          <dt>Main wall</dt>
+          <dt>Front Face</dt>
           <dd>
             The drawing at the top of the <a href="/">home page</a>: {headline.length} routes to start on, numbered left
             to right, each with a short entry beside it. Point at a line or an entry and the two light up together.
@@ -65,7 +64,7 @@ const description =
           </dt>
           <dd>
             Each sector has a small crag with one line per route, in route order. When a filter hides a route, its line
-            fades.
+            fades. A route's own page draws the same crag large.
           </dd>
         </div>
         <div>
@@ -107,15 +106,15 @@ const description =
           <dd>For routes on PyPI. Press it to copy the command.</dd>
         </div>
         <div>
-          <dt>Main wall, route N</dt>
-          <dd>In a sector, a route from the main wall gets a one-line entry that points back to its full one.</dd>
+          <dt>Front Face, route N</dt>
+          <dd>In a sector, a route from the Front Face gets a one-line entry that points back to its full one.</dd>
         </div>
         <div>
           <dt>Running head</dt>
           <dd>
             The line at the very top of each page. The section is on the left; on the right is either my name or the
             page's place in the book, like "Route 12 of {routes.length}". On the home page it follows the sector you are
-            reading.
+            reading, by its crag's name.
           </dd>
         </div>
         <div>
@@ -123,6 +122,75 @@ const description =
           <dd>
             With a mouse, a small red crosshair follows the pointer over a drawing and thickens the line nearest to it.
             It stays off on touch screens and when your system asks for reduced motion.
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="part" aria-labelledby="crags-h">
+      <h2 class="part-h" id="crags-h">Crag names</h2>
+      <p class="note">
+        The {headline.length} routes on the home page's drawing are the Front Face. Every sector is a crag named for
+        what its routes do, with the plain name of the field under it.
+      </p>
+      <ol class="crags">
+        {sectors.map((s) => (
+          <li>
+            <a href={`/#${s.id}`}>{s.crag}</a>
+            <span>{s.title}, {plural(s.routes.length, "route")}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="part" aria-labelledby="beta-h">
+      <h2 class="part-h" id="beta-h">Beta</h2>
+      <p class="note">
+        Each route's page has its beta: the climb from the ground to the top in numbered steps, taken from GitHub and
+        from the route's write-up when the site is built. Nothing is filled in where those have nothing to say.
+      </p>
+      <dl class="legend">
+        <div>
+          <dt>Start</dt>
+          <dd>The first ascent, the day the repository was created, with the first sentence of the route's description.</dd>
+        </div>
+        <div>
+          <dt>Move</dt>
+          <dd>
+            A day's releases on GitHub, oldest first: one release with its name if it has one, or several from the
+            same day as "v1.0.0 to v1.0.2". Where there are no releases, the version tags stand in, dated by their
+            commits, and only the twelve highest versions are looked at. With more than five days before the latest
+            release, the page keeps the first and picks the rest from days with a major version, then a minor one,
+            then patches, spread across the history.
+          </dd>
+        </div>
+        <div>
+          <dt>Crux</dt>
+          <dd>
+            From the route's write-up: the first paragraph of its "Why it's hard" section, or else of "How it works" or
+            "How it's built", or else of "How it's tested" or "Status". A crux can also be written for a route by hand;
+            a route with neither has no crux.
+          </dd>
+        </div>
+        <div>
+          <dt>Second crux</dt>
+          <dd>The next of those sections, when the write-up has more than one.</dd>
+        </div>
+        <div>
+          <dt>Top out</dt>
+          <dd>
+            The latest release, or the last push when there isn't one, with the install line or a link to try it. A
+            route with no releases and no write-up has only a start and a top out.
+          </dd>
+        </div>
+        <div>
+          <dt>Flyover</dt>
+          <dd>
+            Beside the steps, or in a band above them on a phone, the route's crag is drawn large with its line in its
+            colour and a numbered marker for each step. Reading down the steps flies the view in from the ground and up
+            the line, stopping at each marker in turn, and pulls back to the whole crag at the top out. When your system
+            asks for reduced motion, the whole crag stays in view, and the step you are reading and its marker are
+            picked out.
           </dd>
         </div>
       </dl>
@@ -156,12 +224,12 @@ const description =
         <div><dt><kbd>/</kbd> or <kbd>Ctrl</kbd> <kbd>K</kbd></dt><dd>Open search from any page. On a Mac, <kbd>Cmd</kbd> <kbd>K</kbd> works too.</dd></div>
         <div><dt><kbd>Up</kbd> <kbd>Down</kbd></dt><dd>Move through the results.</dd></div>
         <div><dt><kbd>Enter</kbd></dt><dd>Open the highlighted result. With <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> held, it opens in a new tab.</dd></div>
-        <div><dt><kbd>Esc</kbd></dt><dd>Close search. On the résumé, it also skips the generate show.</dd></div>
-        <div><dt><kbd>Tab</kbd></dt><dd>Moves through links and buttons as usual. The first stop on every page is a link that skips to the content.</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>Close search.</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>Moves through links and buttons as usual. The first stop on every page is a link that skips to the content. On a route's page it also stops on each step of the beta, and the drawing moves to that step's marker.</dd></div>
       </dl>
       <p class="note">
         Search covers all {plural(routes.length, "route")}, the sectors, the pages of this site and the blog posts,
-        with each route shown by its number and sector.
+        with each route shown by its number and crag.
       </p>
     </section>
   </div>
@@ -208,6 +276,12 @@ const description =
   .cross i:nth-child(4) { right: 0; }
 
   .key .prose p:last-child { margin-bottom: 0; }
+  .part > .note:first-of-type { margin: 0 0 16px; }
+
+  .crags { list-style: none; margin: 0; padding: 0; columns: 2 400px; column-gap: 40px; border-top: 1px solid var(--rule); }
+  .crags li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+  .crags a { display: inline-flex; align-items: center; min-height: 32px; font: 700 1.1875rem/1.2 var(--display); }
+  .crags span { font-size: .9375rem; color: var(--ink-2); }
 
   .keys { margin: 0; border-top: 2px solid var(--ink); }
   .keys div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--rule); }

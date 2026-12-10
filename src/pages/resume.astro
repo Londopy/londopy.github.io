@@ -82,7 +82,7 @@ const jsonLd = {
   <div class="wrap page resume">
     <section class="gen" id="gen" aria-labelledby="gen-h">
       <div class="gen-head">
-        <h2 id="gen-h">Approach notes</h2>
+        <h2 id="gen-h" tabindex="-1">Approach notes</h2>
         <p class="gen-file" data-resume-title>~/resume</p>
       </div>
 
@@ -97,12 +97,10 @@ resume.nx   data/
         </p>
         <div class="gen-actions">
           <button class="btn btn-solid" type="button" data-resume-go>Generate the résumé</button>
-          <button class="btn btn-line" type="button" data-resume-skip>Skip to the résumé</button>
         </div>
       </div>
 
       <div class="gen-run" data-resume-run hidden>
-        <button class="gen-skip" type="button" data-resume-skip aria-keyshortcuts="Escape">Skip <kbd>Esc</kbd></button>
         <pre class="gen-code" data-resume-code aria-hidden="true"></pre>
         <pre class="gen-log" data-resume-log aria-hidden="true"></pre>
       </div>
@@ -227,6 +225,7 @@ resume.nx   data/
 
   .gen-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-top: 14px; }
   .gen-head h2 { margin: 0; font: 700 clamp(1.875rem, 1.6rem + 1vw, 2.375rem)/1 var(--display); }
+  .gen-head h2:focus { outline: none; }
   .gen-file { margin: 0; font: 400 1rem/1 var(--mono); color: var(--ink-2); }
 
   .gen-term, .gen-code, .gen-log {
@@ -241,21 +240,6 @@ resume.nx   data/
   .gen-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 
   .gen-run { padding: 16px 0 22px; }
-  .gen-skip {
-    float: right;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 36px;
-    margin: 0 0 8px 16px;
-    padding: 0 8px 0 12px;
-    font-size: .9375rem;
-    color: var(--ink);
-    background: transparent;
-    border: 1px solid var(--ink-2);
-    cursor: pointer;
-  }
-  .gen-skip:hover { background: var(--paper-2); }
   .gen-log { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); }
   .gen-log:empty { display: none; }
 
@@ -356,7 +340,6 @@ resume.nx   data/
 
   @media (max-width: 600px) {
     .skill { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .gen-skip { float: none; margin: 0 0 12px; }
   }
 
   /* the printed page: US Letter, black on white, one page */
@@ -407,10 +390,10 @@ resume.nx   data/
     heading: document.getElementById("resume-name"),
   });
 
-  // the button that started a run is hidden by it, so focus moves to Skip
-  const skip = root.querySelector<HTMLElement>(".gen-skip")!;
+  // the button that started a run is hidden by it, so focus moves to the show's heading
+  const genH = document.getElementById("gen-h")!;
   document.addEventListener("click", (e) => {
-    if ((e.target as Element).closest("[data-resume-go], #resume-again")) skip.focus();
+    if ((e.target as Element).closest("[data-resume-go], #resume-again")) genH.focus();
   });
 
   document.getElementById("print-resume")!.addEventListener("click", () => window.print());

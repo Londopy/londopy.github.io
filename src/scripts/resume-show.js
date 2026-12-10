@@ -1,19 +1,20 @@
 // The resume's "generate" show, client half: types out the resume.nx program
 // from lib/resume-show.js, "runs" it against the live API (real fetches, real
 // numbers in the log, the built ones when offline), then hands over to the
-// resume. The theme owns every element and all the styling. Progress lives
-// on <html data-resume>: "locked" (set by resume-lock.js, inlined before the
-// resume, on the first visit of a session), "generating", then "rendering"
-// for printMs while the theme's print-in plays, removed when done.
+// resume. With reduced motion it plays a short still version: the program
+// appears whole and the steps tick to done in about half a second. The theme
+// owns every element and all the styling. Progress lives on <html
+// data-resume>: "locked" (set by resume-lock.js, inlined before the resume,
+// on the first visit of a session), "generating", then "rendering" for
+// printMs while the theme's print-in plays, removed when done.
 //
-// Inside root: [data-resume-go] starts it, [data-resume-skip] skips it (so
-// does Esc), [data-resume-idle] shows between runs and [data-resume-run]
-// during one, the program types into [data-resume-code] (spans .nx-k|s|n|e|c),
-// the log fills [data-resume-log] (spans .pr|ok|warn|spin|dim|caret),
-// [data-resume-title] (optional) names the file and [data-resume-live]
-// announces start and finish. Outside root, all optional: `again` is unhidden
-// and replays it, `status` gets the build time, `heading` (tabindex="-1")
-// gets focus at the end, and onDone({ skipped }) runs last.
+// Inside root: [data-resume-go] starts it, [data-resume-idle] shows between
+// runs and [data-resume-run] during one, the program types into
+// [data-resume-code] (spans .nx-k|s|n|e|c), the log fills [data-resume-log]
+// (spans .pr|ok|warn|spin|dim|caret), [data-resume-title] (optional) names
+// the file and [data-resume-live] announces start and finish. Outside root,
+// all optional: `again` is unhidden and replays it, `status` gets the build
+// time and `heading` (tabindex="-1") gets focus at the end.
 
 import { escapeHtml } from "../lib/ansi.js";
 
@@ -80,7 +81,7 @@ function steps(f) {
   ];
 }
 
-export function initResumeShow({ root, code, fallback, again, status, heading, printMs = 1050, onDone }) {
+export function initResumeShow({ root, code, fallback, again, status, heading, printMs = 1050 }) {
   const html = document.documentElement;
   const part = (name) => root.querySelector(`[data-resume-${name}]`);
   const idle = part("idle");
@@ -91,7 +92,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
   const live = part("live");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let token = 0; // bumped by every run and skip, so a stale run stops where it is
+  let token = 0; // bumped by every run, so a stale one stops where it is
   let lines = [];
 
   const paint = () => (logEl.innerHTML = lines.join("\n"));
@@ -122,8 +123,10 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     let result = null;
     step.job.then((r) => (result = r));
     const started = performance.now();
+    // reduced motion: the spinner holds still and a ready step ticks to done after one 60ms wait
     for (let k = 0; (result === null || performance.now() - started < (reduce ? 0 : 130)) && t === token; k++) {
-      lines[at] = `  <span class="spin">${SPIN[k % SPIN.length]}</span> ${escapeHtml(step.label)}<span class="dim">${dots}</span>`;
+      const spin = SPIN[reduce ? 0 : k % SPIN.length];
+      lines[at] = `  <span class="spin">${spin}</span> ${escapeHtml(step.label)}<span class="dim">${dots}</span>`;
       paint();
       await wait(60);
     }
@@ -142,12 +145,11 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     } catch {
       // no storage: the show comes back on every visit
     }
-    setStatus(started ? `built in ${((performance.now() - started) / 1000).toFixed(1)}s` : "built");
+    setStatus(`built in ${((performance.now() - started) / 1000).toFixed(1)}s`);
     live.textContent = "Résumé ready.";
     idle.hidden = false;
     runBox.hidden = true;
     heading?.focus({ preventScroll: true });
-    onDone?.({ skipped: !started });
   }
 
   async function run() {
@@ -178,7 +180,7 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     }
     lines.push(`  <span class="ok">ok</span> resume.pdf <span class="dim">(1 page, printing…)</span>`);
     paint();
-    await wait(reduce ? 0 : 420);
+    await wait(reduce ? 150 : 420);
     if (t !== token) return;
 
     // show the resume and give the theme's print-in its time
@@ -190,22 +192,11 @@ export function initResumeShow({ root, code, fallback, again, status, heading, p
     finish(started);
   }
 
-  function skip() {
-    token++;
-    finish();
-  }
-
   root.addEventListener("click", (e) => {
     if (e.target.closest("[data-resume-go]")) run();
-    else if (e.target.closest("[data-resume-skip]")) skip();
   });
   if (again) {
     again.hidden = false;
     again.addEventListener("click", run);
   }
-  document.addEventListener("keydown", (e) => {
-    const state = html.dataset.resume;
-    // an Esc something else already handled (an open palette) isn't a skip
-    if (e.key === "Escape" && !e.defaultPrevented && (state === "generating" || state === "rendering")) skip();
-  });
 }

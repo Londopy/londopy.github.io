@@ -1,8 +1,8 @@
 ---
 import { getGuide, paletteIndex } from "./routes.js";
 
-const { routes } = await getGuide();
-const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
+const { routes, sectors } = await getGuide();
+const index = JSON.stringify(paletteIndex(routes, sectors)).replace(/</g, "\\u003c");
 ---
 
 <div class="pal" id="palette" role="dialog" aria-modal="true" aria-labelledby="pal-h" hidden>
@@ -31,9 +31,8 @@ const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
 
   const note = document.getElementById("pal-note")!;
   const status = document.getElementById("pal-status")!;
-  const routes: Record<string, [number, string, string]> = JSON.parse(
-    document.getElementById("pal-routes")!.textContent || "{}"
-  );
+  const { routes, sectors }: { routes: Record<string, [number, string, string]>; sectors: Record<string, string> } =
+    JSON.parse(document.getElementById("pal-routes")!.textContent!);
   const WHERE = { page: "Page", domain: "Sector", post: "Blog post", project: "" };
 
   function el(tag: string, cls: string, ...kids: (Node | string)[]) {
@@ -43,9 +42,9 @@ const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
     return e;
   }
 
-  // the title with the matched letters underlined, runs of them in one span
-  function title(text: string, hits: number[]) {
-    const out = el("span", "pal-name");
+  // the text with the matched letters underlined, runs of them in one span
+  function title(text: string, hits: number[], cls = "pal-name") {
+    const out = el("span", cls);
     const hit = new Set(hits);
     let run = "";
     let inHit = false;
@@ -66,13 +65,17 @@ const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
 
   function renderItem(item: Item, { hits }: { active: boolean; hits: number[] }) {
     const r = item.kind === "project" ? routes[item.title] : undefined;
+    // a sector goes by its crag's name, with the matched domain title under it
+    const crag = item.kind === "domain" ? sectors[item.path] : undefined;
     const li = el("li", r ? `pal-opt c-${r[1]}` : "pal-opt");
     const mark = r ? el("span", "num", el("span", "sr", "Route "), String(r[0])) : el("span", "pal-mark");
     if (!r) mark.setAttribute("aria-hidden", "true");
     const lead = el("span", "pal-lead");
     lead.setAttribute("aria-hidden", "true");
-    li.append(mark, title(item.title, hits), lead, el("span", "pal-where", r ? r[2] : WHERE[item.kind]));
-    if (item.subtitle) li.append(el("span", "pal-desc", item.subtitle));
+    const name = crag ? el("span", "pal-name", crag) : title(item.title, hits);
+    li.append(mark, name, lead, el("span", "pal-where", r ? r[2] : WHERE[item.kind]));
+    if (crag) li.append(title(item.title, hits, "pal-desc"));
+    else if (item.subtitle) li.append(el("span", "pal-desc", item.subtitle));
     return li;
   }
 
@@ -89,5 +92,10 @@ const index = JSON.stringify(paletteIndex(routes)).replace(/</g, "\\u003c");
     list: document.getElementById("pal-list")!,
     renderItem,
     onStatus,
+    // crag names only exist in the guidebook, so search.json does not carry them
+    keywords: (item: Item) => {
+      const crag = item.kind === "project" ? routes[item.title]?.[2] : item.kind === "domain" ? sectors[item.path] : undefined;
+      return crag ? [crag] : [];
+    },
   });
 </script>

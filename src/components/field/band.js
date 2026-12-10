@@ -3,7 +3,7 @@
 // bars come in, every tag past the first cuts a break, and the days since the
 // last push set the height (full height and dotted when there is no date).
 
-function fnv(s) {
+export function fnv(s) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -12,7 +12,7 @@ function fnv(s) {
   return h >>> 0;
 }
 
-function rng(seed) {
+export function rng(seed) {
   return () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
