@@ -37,7 +37,7 @@ const filter = (key: string, value: string) => `/field/?${key}=${encodeURICompon
 
 <Field title={`${p.name} | London C.`} description={p.tagline} ogImage={`/og/${p.name}.png`}>
   <main id="main">
-    <div class="pj-band">
+    <div class="pj-band" data-plot>
       <canvas class="big" {...bandData(p)} aria-hidden="true"></canvas>
       <p class="stamp" aria-hidden="true">Field copy, do not cite</p>
     </div>

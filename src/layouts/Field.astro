@@ -292,7 +292,9 @@ const NAV = [
   // whole device pixels keep the 1px lines crisp instead of smeared grey
   const snap = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio;
   trackPointer((e: PointerEvent) => {
-    xh.hidden = false;
+    // only over a plot: across text the line would strike through what is being read
+    xh.hidden = !(e.target as Element).closest("[data-plot]");
+    if (xh.hidden) return;
     xv.style.transform = `translateX(${snap(e.clientX)}px)`;
     xhh.style.transform = `translateY(${snap(e.clientY)}px)`;
   });
