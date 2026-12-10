@@ -3,6 +3,8 @@ import { getSnapshot, languagesOf, pipOf, clusterOf } from "../../lib/api.js";
 const DAY = 864e5;
 
 export const ymd = (iso) => (iso ? iso.slice(0, 10) : "");
+// the day of the latest push to anything in the field, "" when none is known
+export const lastEntry = (projects) => ymd(projects.reduce((a, p) => (p.pushed && p.pushed > a ? p.pushed : a), ""));
 export const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function awardText(a) {

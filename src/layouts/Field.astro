@@ -6,21 +6,36 @@ import "@fontsource/martian-mono/700.css";
 import "@fontsource/martian-mono/800.css";
 import "../styles/field.css";
 import Head from "../components/Head.astro";
-import { getField } from "../components/field/projects.js";
+import { getField, lastEntry } from "../components/field/projects.js";
+import { fnv } from "../components/field/band.js";
 import { toGuide } from "../components/field/paths.js";
+import { escapeHtml } from "../lib/ansi.js";
 import gate from "../components/field/gate.js?raw";
 
 interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  // the words the page's text is meant to hide (see redact.js)
+  hide?: string[];
 }
 
-const { title, description, ogImage } = Astro.props;
+const { title, description, ogImage, hide = [] } = Astro.props;
 const path = Astro.url.pathname;
 const guide = toGuide(path);
 const { projects } = await getField();
 const stars = JSON.stringify(Object.fromEntries(projects.map((p) => [p.name, p.stars])));
+
+// the file number is four hex digits of a hash of the page's path
+const file = `LDN-${(fnv(path) & 0xffff).toString(16).toUpperCase().padStart(4, "0")}`;
+const last = lastEntry(projects);
+
+// the page's bars in page order, so a lifted one can be remembered
+let bars = 0;
+const body = (await Astro.slots.render("default")).replace(/<span class="rd">/g, () => `<span class="rd" data-i="${bars++}">`);
+const barred = new Set([...body.matchAll(/<span class="rd" data-i="\d+">([^<]*)<\/span>/g)].map((m) => m[1]));
+const gone = hide.filter((w) => !barred.has(escapeHtml(w)));
+if (gone.length) throw new Error(`${path} hides "${gone.join('", "')}", but its text doesn't say that any more`);
 
 const NAV = [
   ["index", "/field/"],
@@ -45,18 +60,25 @@ const NAV = [
     />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      // decided before the first paint: the frame, the redaction, and the gate,
-      // which shows on a visitor's first field page only
+      // decided before the first paint: the frame, the bars already lifted on
+      // this page, and the gate, which shows on a visitor's first field page only
       (() => {
         const d = document.documentElement.dataset;
-        d.redact = "on";
+        d.js = "";
         try {
           const f = localStorage.getItem("londo-frame");
           if (f === "dark" || f === "light") d.frame = f;
-          if (localStorage.getItem("field-redact") === "off") d.redact = "off";
           if (!localStorage.getItem("field-gate")) d.gate = "";
+          const up = JSON.parse(localStorage.getItem("field-lifted"))?.[location.pathname];
+          const ids = Array.isArray(up) ? up.filter(Number.isInteger) : [];
+          if (ids.length) {
+            const s = document.createElement("style");
+            // spans only, so a bar put back down by restore all is black again
+            s.textContent = `${ids.map((i) => `span.rd[data-i="${i}"]`)}{background:none;color:inherit}`;
+            document.head.append(s);
+          }
         } catch {
-          // storage blocked: the frame follows the system, and no gate, as passing it couldn't be remembered
+          // storage blocked or unreadable: the frame follows the system, every bar starts down, and no gate, as passing it couldn't be remembered
         }
       })();
     </script>
@@ -78,11 +100,11 @@ const NAV = [
     <script is:inline set:html={gate} />
 
     <a class="skip" href="#main">Skip to content</a>
-    <button type="button" class="skip" data-lift aria-pressed="false">lift redaction</button>
+    <button type="button" class="skip" data-lift>lift all</button>
 
-    <div class="fbar inv">
-      <p>Field copy / not in the sitemap / canonical points elsewhere</p>
-      <p class="gc" id="gc">your visit was counted</p>
+    <div class="ban inv">
+      <p class="ban-k">Restricted</p>
+      <p class="ban-n" id="lifted"></p>
     </div>
 
     <header class="top">
@@ -99,11 +121,27 @@ const NAV = [
       </nav>
     </header>
 
-    <slot />
+    <dl class="file">
+      <div><dt>file</dt><dd>{file}</dd></div>
+      <div class="js-only"><dt>opened</dt><dd id="opened"></dd></div>
+      <div><dt>on record</dt><dd>{projects.length} items</dd></div>
+      <div><dt>last entry</dt><dd>{last ? <time datetime={last}>{last}</time> : "unknown"}</dd></div>
+      <div><dt>copy</dt><dd>field, not in the sitemap</dd></div>
+      <div><dt>canonical</dt><dd><a href={guide}>londo.me{guide}</a></dd></div>
+    </dl>
+
+    <Fragment set:html={body} />
+
+    <aside class="alog" id="alog" aria-labelledby="alog-h" hidden>
+      <h2 class="alog-h" id="alog-h">Access log</h2>
+      <ol></ol>
+      <p data-screen></p>
+      <p class="alog-note">kept in your browser, sent nowhere</p>
+    </aside>
 
     <footer class="foot">
       <p>
-        <span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button><button type="button" class="inv-btn" data-lift aria-pressed="false">lift redaction</button>
+        <span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button><button type="button" class="inv-btn" data-lift>lift all</button>
       </p>
       <p class="keys">press <kbd>/</kbd> or <kbd>ctrl-k</kbd> to search</p>
       <p>
@@ -114,6 +152,12 @@ const NAV = [
       </p>
       <p>London C. (Londopy), {new Date().getFullYear()}</p>
     </footer>
+
+    <div class="ban ban-end inv">
+      <p class="ban-k">Restricted</p>
+      <p class="gc" id="gc"><span class="gc-x">your </span>visit <span class="gc-x">was </span><span id="gc-v">counted</span></p>
+    </div>
+    <p class="vh" id="said" role="status"></p>
 
     <div class="pal-root" id="pal" hidden>
       <div class="scrim" data-palette-close></div>
@@ -130,8 +174,7 @@ const NAV = [
       </div>
     </div>
 
-    <div class="veil" id="veil" aria-hidden="true"></div>
-    <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div><div class="xh-r"></div></div>
+    <div class="xh" id="xh" aria-hidden="true" hidden><div class="xh-v"></div><div class="xh-h"></div></div>
     <div class="flash" id="flash" aria-hidden="true" hidden></div>
     <script type="application/json" id="pal-stars" is:inline set:html={stars} />
   </body>
@@ -141,13 +184,35 @@ const NAV = [
   import { createPalette } from "../scripts/palette.js";
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
-  import { initVeil, initRedaction } from "../components/field/dossier.js";
+  import { initBars } from "../components/field/lift.js";
+  import { clock, openedAt, initLog } from "../components/field/visit.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
-  initVeil($("veil"));
-  initRedaction([...document.querySelectorAll<HTMLElement>("[data-lift]")]);
+  const said = $("said");
+  // cleared first, so the same words lifted twice are still announced twice
+  function say(text: string) {
+    said.textContent = "";
+    requestAnimationFrame(() => (said.textContent = text));
+  }
+  const alog = $("alog");
+  initLog(alog);
+  // a page can give the log a spot in its margin, shown only where there is room for it
+  const home = document.querySelector<HTMLElement>(".log-home");
+  if (home) {
+    const foot = document.querySelector(".foot") as HTMLElement;
+    const place = () => {
+      const room = home.offsetParent !== null;
+      if (room && alog.parentElement !== home) home.append(alog);
+      if (!room && alog.parentElement === home) foot.before(alog);
+    };
+    place();
+    // a frame later, as moving the log resizes the spot being observed
+    new ResizeObserver(() => requestAnimationFrame(place)).observe(home);
+  }
+  initBars({ count: $("lifted"), switches: [...document.querySelectorAll<HTMLElement>("[data-lift]")], say });
+  $("opened").textContent = clock(openedAt());
 
   // filter() names the reason count.js would skip a hit (localhost, a frame,
   // opted out), or is false when it counts one
@@ -155,7 +220,7 @@ const NAV = [
   const gc = $("gc");
   function counted() {
     const counter = (window as Window & { goatcounter?: Counter }).goatcounter;
-    gc.textContent = counter?.filter?.() === false ? "your visit was counted" : "your visit was not counted";
+    $("gc-v").textContent = counter?.filter?.() === false ? "counted" : "not counted";
     gc.classList.add("on");
   }
   if (document.readyState === "complete") counted();
@@ -249,20 +314,15 @@ const NAV = [
   document.addEventListener("copy-failed", (e) => copyLabel(e, "ctrl-c", 1800));
 
   const xh = $("xh");
-  const [xv, xhh, xr] = [...xh.children] as HTMLElement[];
-  const pad4 = (n: number) => String(Math.max(0, Math.round(n))).padStart(4, "0");
+  const [xv, xhh] = [...xh.children] as HTMLElement[];
   // whole device pixels keep the 1px lines crisp instead of smeared grey
   const snap = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio;
   trackPointer((e: PointerEvent) => {
-    const x = e.clientX;
-    const y = e.clientY;
-    xh.hidden = false;
-    xv.style.transform = `translateX(${snap(x)}px)`;
-    xhh.style.transform = `translateY(${snap(y)}px)`;
-    const left = x > innerWidth - 120;
-    const up = y > innerHeight - 36;
-    xr.style.transform = `translate(${left ? x - 10 : x + 10}px, ${up ? y - 18 : y + 8}px)${left ? " translateX(-100%)" : ""}`;
-    xr.textContent = `x${pad4(x)} y${pad4(y)}`;
+    // only over a plot: across text the line would strike through what is being read
+    xh.hidden = !(e.target as Element).closest("[data-plot]");
+    if (xh.hidden) return;
+    xv.style.transform = `translateX(${snap(e.clientX)}px)`;
+    xhh.style.transform = `translateY(${snap(e.clientY)}px)`;
   });
   const hideXh = () => (xh.hidden = true);
   document.addEventListener("pointerout", (e) => {

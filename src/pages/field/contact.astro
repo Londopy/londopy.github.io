@@ -110,6 +110,7 @@ const description = "Send London C. a message. No account needed, with optional 
           on irc: <code>{irc.how}</code> from any client, or straight from <a href={irc.web_client}>web.libera.chat</a>, no
           account needed. I stay connected, so it reaches me even when I'm away from the keyboard.
         </p>
+        <div class="log-home"></div>
       </aside>
     </div>
   </main>
@@ -170,6 +171,9 @@ const description = "Send London C. a message. No account needed, with optional 
 
   @media (max-width: 899px) {
     .ct-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .log-home { display: block; margin-top: 40px; }
   }
   @media (max-width: 699px) {
     .ways { grid-template-columns: minmax(0, 1fr); gap: 2px; }

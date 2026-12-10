@@ -1,12 +1,12 @@
 ---
-// Its contents, with a few words under black bars (see redact.js).
+// Its contents, with the words in hide under black bars (see redact.js).
 import { redactHtml } from "./redact.js";
 
 interface Props {
-  min?: number;
+  hide: string[];
 }
 
 const html = await Astro.slots.render("default");
 ---
 
-<Fragment set:html={redactHtml(html, Astro.props.min)} />
+<Fragment set:html={redactHtml(html, Astro.props.hide)} />

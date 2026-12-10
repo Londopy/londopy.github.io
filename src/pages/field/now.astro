@@ -6,6 +6,7 @@ import { inlineToHtml } from "../../lib/inline.js";
 import { fieldLinks } from "../../components/field/paths.js";
 import { ymd } from "../../components/field/projects.js";
 import { redact, redactHtml } from "../../components/field/redact.js";
+import Seismograph from "../../components/field/Seismograph.astro";
 
 const doc = nowDoc(await getSnapshot());
 const post = doc.lately.latest_post;
@@ -17,13 +18,16 @@ const longDate = (iso: string) =>
 const title = "Now | London C.";
 const description =
   "What London C. is focused on this month: Nexium 1.4's standard library, getting nxtls reviewed, the-long-fork, the blog, and school.";
+// from now.js, so they need changing when it does
+const hide = ["WebAssembly", "TLS 1.3", "OT / XIoT", "Sierras", "trad climbing"];
 ---
 
-<Field title={title} description={description}>
+<Field title={title} description={description} hide={hide}>
   <main id="main" class="nw">
+    <Seismograph />
     <header class="nw-head">
       <h1>Now</h1>
-      <p class="lead" set:html={redact("What I'm focused on at the moment. Not everything, just this month.", 1)} />
+      <p class="lead" set:html={redact("What I'm focused on at the moment. Not everything, just this month.", hide)} />
       <p class="upd">
         updated <time datetime={now.updated}>{longDate(now.updated)}</time>{doc.stale && <span>. It's been a while, so this may be out of date.</span>}
       </p>
@@ -33,7 +37,7 @@ const description =
       <section class="sheet part">
         <h2>{sec.title}</h2>
         <ul class="items">
-          {sec.items.map((it) => <li set:html={redactHtml(fieldLinks(inlineToHtml(it)))} />)}
+          {sec.items.map((it) => <li set:html={redactHtml(fieldLinks(inlineToHtml(it)), hide)} />)}
         </ul>
       </section>
     ))}
@@ -65,6 +69,7 @@ const description =
       This is a <a href="https://nownownow.com/about">now page</a>. It's also JSON, at
       <a href="/api/v1/now.json"><code>/api/v1/now.json</code></a>.
     </p>
+    <div class="log-home" style={`--rows: ${now.sections.length + 2}`}></div>
   </main>
 </Field>
 
@@ -93,6 +98,13 @@ const description =
   .d { text-align: right; }
   .colophon { margin-top: clamp(48px, 6vw, 80px); font-size: 12px; }
 
+  @media (min-width: 1400px) {
+    .nw { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; column-gap: 48px; align-items: start; }
+    .nw > :global(*) { grid-column: 1 / -1; }
+    .nw > :is(.part, .colophon) { grid-column: 1; }
+    /* beside the sections and the colophon (--rows of them), spanning them so it never stretches a row */
+    .nw > .log-home { display: block; grid-column: 2; grid-row: 3 / span var(--rows); margin-top: clamp(40px, 5vw, 64px); }
+  }
   @media (max-width: 699px) {
     .lately li { grid-template-columns: minmax(0, 1fr) auto; }
     .lately a { grid-column: 1 / -1; grid-row: 2; }
