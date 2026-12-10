@@ -23,8 +23,9 @@ async function get(path) {
     if (res.status === 403 || res.status === 429) down = true;
     return { status: res.status, body: res.status === 200 ? await res.json() : null };
   } catch (e) {
-    // offline, DNS or a reset connection (TypeError), or a slow API
-    if (!(e instanceof TypeError) && e?.name !== "TimeoutError") throw e;
+    // offline, DNS or a reset connection (TypeError), a slow API, or a 200 that
+    // isn't JSON (SyntaxError), say from a proxy's error page
+    if (!(e instanceof TypeError || e instanceof SyntaxError) && e?.name !== "TimeoutError") throw e;
     down = true;
     return null;
   }
@@ -38,7 +39,7 @@ async function repos() {
   const out = [];
   for (let page = 1; ; page++) {
     const res = await get(`/users/Londopy/repos?per_page=100&type=owner&page=${page}`);
-    if (res?.status !== 200) return null;
+    if (res?.status !== 200 || !Array.isArray(res.body)) return null;
     out.push(...res.body.filter((r) => !r.fork && !r.private && r.name !== "Londopy"));
     if (res.body.length < 100) return out;
   }
