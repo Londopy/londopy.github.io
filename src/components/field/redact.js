@@ -47,9 +47,15 @@ function pattern(hide) {
 // hide: the words and phrases to bar, written as they read on the page
 export function redactHtml(html, hide = []) {
   if (!hide.length) return String(html);
-  const re = pattern(hide);
+  // punctuation touching a bar goes in a wrapper with it, so no line starts on a lone comma
+  const re = new RegExp(`(["'(\\u201c\\u2018]*)(${pattern(hide).source})([,.;:!?)"'\\u201d\\u2019\\u2026]*)`, "g");
   return eachText(html, (text, clear) =>
-    clear ? text : text.replace(re, (m) => `<span class="rd">${m.replace(/\s+/g, " ")}</span>`)
+    clear
+      ? text
+      : text.replace(re, (_, pre, m, post) => {
+          const bar = `<span class="rd">${m.replace(/\s+/g, " ")}</span>`;
+          return pre || post ? `<span class="rd-w">${pre}${bar}${post}</span>` : bar;
+        })
   );
 }
 

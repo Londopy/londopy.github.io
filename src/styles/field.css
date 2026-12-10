@@ -258,6 +258,8 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
     display: inline-block; position: relative; line-height: 1.3; white-space: nowrap; text-indent: 0;
     background: var(--fg); color: transparent;
   }
+  /* a line may break either side of a box, so the punctuation against a bar stays on its line */
+  :where(html[data-js]) .rd-w { white-space: nowrap; }
   /* at rest a bar's corner is turned back, as on a strip that peels off */
   button.rd { background: linear-gradient(-45deg, transparent 6px, var(--fg) 6px); }
   button.rd:is(:hover, :focus-visible) {
