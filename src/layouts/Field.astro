@@ -27,6 +27,10 @@ const stars = JSON.stringify(Object.fromEntries(projects.map((p) => [p.name, p.s
 const file = `LDN-${(fnv(path) & 0xffff).toString(16).toUpperCase().padStart(4, "0")}`;
 const lastPush = projects.reduce((a, p) => (p.pushed && p.pushed > a ? p.pushed : a), "");
 
+// the page's bars in page order, so a lifted one can be remembered
+let bars = 0;
+const body = (await Astro.slots.render("default")).replace(/<span class="rd">/g, () => `<span class="rd" data-i="${bars++}">`);
+
 const NAV = [
   ["index", "/field/"],
   ["résumé", "/field/resume/"],
@@ -50,19 +54,24 @@ const NAV = [
     />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      // decided before the first paint: the frame, the redaction, and the gate,
-      // which shows on a visitor's first field page only
+      // decided before the first paint: the frame, the bars already lifted on
+      // this page, and the gate, which shows on a visitor's first field page only
       (() => {
         const d = document.documentElement.dataset;
         d.js = "";
-        d.redact = "on";
         try {
           const f = localStorage.getItem("londo-frame");
           if (f === "dark" || f === "light") d.frame = f;
-          if (localStorage.getItem("field-redact") === "off") d.redact = "off";
           if (!localStorage.getItem("field-gate")) d.gate = "";
+          const up = JSON.parse(localStorage.getItem("field-lifted") || "{}")[location.pathname];
+          const ids = Array.isArray(up) ? up.filter(Number.isInteger) : [];
+          if (ids.length) {
+            const s = document.createElement("style");
+            s.textContent = `${ids.map((i) => `.rd[data-i="${i}"]`)}{background:none;color:inherit}`;
+            document.head.append(s);
+          }
         } catch {
-          // storage blocked: the frame follows the system, and no gate, as passing it couldn't be remembered
+          // storage blocked or unreadable: the frame follows the system, every bar starts down, and no gate, as passing it couldn't be remembered
         }
       })();
     </script>
@@ -84,11 +93,14 @@ const NAV = [
     <script is:inline set:html={gate} />
 
     <a class="skip" href="#main">Skip to content</a>
-    <button type="button" class="skip" data-lift aria-pressed="false">lift redaction</button>
+    <button type="button" class="skip" data-lift>lift all</button>
 
     <div class="ban inv">
       <p class="ban-k">Restricted</p>
-      <p class="gc" id="gc">your visit was counted</p>
+      <p class="ban-r">
+        <span class="ban-n" id="lifted"></span>
+        <span class="gc" id="gc"><span class="gc-x">your </span>visit <span class="gc-x">was </span><span id="gc-v">counted</span></span>
+      </p>
     </div>
 
     <header class="top">
@@ -114,11 +126,12 @@ const NAV = [
       <div><dt>canonical</dt><dd><a href={guide}>londo.me{guide}</a></dd></div>
     </dl>
 
-    <slot />
+    <Fragment set:html={body} />
+    <p class="vh" id="said" role="status"></p>
 
     <footer class="foot">
       <p>
-        <span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button><button type="button" class="inv-btn" data-lift aria-pressed="false">lift redaction</button>
+        <span class="keys">press <kbd>i</kbd> to invert the frame</span><button type="button" class="inv-btn" id="inv-btn" aria-pressed="false">invert</button><button type="button" class="inv-btn" data-lift>lift all</button>
       </p>
       <p class="keys">press <kbd>/</kbd> or <kbd>ctrl-k</kbd> to search</p>
       <p>
@@ -160,13 +173,19 @@ const NAV = [
   import { createPalette } from "../scripts/palette.js";
   import { trackPointer } from "../scripts/cursor.js";
   import { wireCopy } from "../scripts/catalog.js";
-  import { initRedaction } from "../components/field/dossier.js";
+  import { initBars } from "../components/field/lift.js";
   import { clock, openedAt } from "../components/field/visit.js";
 
   const root = document.documentElement;
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
 
-  initRedaction([...document.querySelectorAll<HTMLElement>("[data-lift]")]);
+  const said = $("said");
+  // cleared first, so the same words lifted twice are still announced twice
+  function say(text: string) {
+    said.textContent = "";
+    requestAnimationFrame(() => (said.textContent = text));
+  }
+  initBars({ count: $("lifted"), switches: [...document.querySelectorAll<HTMLElement>("[data-lift]")], say });
   $("opened").textContent = clock(openedAt());
 
   // filter() names the reason count.js would skip a hit (localhost, a frame,
@@ -175,7 +194,7 @@ const NAV = [
   const gc = $("gc");
   function counted() {
     const counter = (window as Window & { goatcounter?: Counter }).goatcounter;
-    gc.textContent = counter?.filter?.() === false ? "your visit was counted" : "your visit was not counted";
+    $("gc-v").textContent = counter?.filter?.() === false ? "counted" : "not counted";
     gc.classList.add("on");
   }
   if (document.readyState === "complete") counted();

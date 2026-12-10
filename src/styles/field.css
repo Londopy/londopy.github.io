@@ -50,10 +50,8 @@ kbd { font-weight: 700; }
   transform: translateY(-300%);
 }
 .skip:focus { transform: none; }
-.skip[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 2px var(--fg); }
 /* the dossier needs script: without it there is nothing to lift, no count to report and no visit to log */
-html:not([data-redact]) :is([data-lift], .gc) { display: none; }
-html:not([data-js]) .js-only { display: none; }
+html:not([data-js]) :is(.js-only, [data-lift]) { display: none; }
 
 .ban {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 2ch;
@@ -61,8 +59,9 @@ html:not([data-js]) .js-only { display: none; }
   letter-spacing: .08em; text-transform: uppercase;
 }
 .ban-k { letter-spacing: .3em; }
+.ban-r { display: flex; flex-wrap: wrap; gap: 0 2ch; }
 .gc { text-transform: none; letter-spacing: .02em; }
-.gc:not(.on) { visibility: hidden; }
+:is(.ban-n, .gc):not(.on) { visibility: hidden; }
 
 .file {
   display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: auto auto; grid-auto-flow: column;
@@ -231,11 +230,17 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   html[data-gate] .xh { display: none; }
   .gate[open] { display: grid; }
 
-  html[data-redact="on"] .rd { position: relative; white-space: nowrap; }
-  html[data-redact="on"] .rd:is(:hover, :focus, .on) { background: var(--fg); color: var(--bg); }
-  html[data-redact="on"] .rd:not(:hover, :focus, .on)::after {
-    content: ""; position: absolute; inset: 0 -1px; background: var(--fg);
+  /* a bar keeps the exact box of its words, lifted or not, so nothing around it moves */
+  :where(html[data-js]) .rd {
+    display: inline-block; position: relative; line-height: 1.3; white-space: nowrap; text-indent: 0;
+    background: var(--fg); color: transparent;
   }
+  button.rd:is(:hover, :focus-visible) {
+    background: repeating-linear-gradient(-45deg, var(--fg) 0 2px, var(--bg) 2px 4px);
+    box-shadow: inset 0 0 0 2px var(--fg);
+  }
+  .rd.up { background: none; color: inherit; outline: 1px dashed var(--fg); outline-offset: 1px; }
+  .rd.up:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 }
 
 @media print {
@@ -260,8 +265,15 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .file { grid-template-columns: repeat(2, auto); grid-template-rows: none; grid-auto-flow: row; gap: 2px 16px; padding: 8px 12px; font-size: 10px; }
   .file div:nth-child(n + 5) { grid-column: 1 / -1; }
 }
+/* the top banner stays one line on a phone */
+@media (max-width: 479px) {
+  .gc-x { display: none; }
+  .ban { gap: 0 1.4ch; }
+  .ban-r { flex-wrap: nowrap; gap: 0 1.4ch; white-space: nowrap; }
+}
 @media (pointer: coarse) {
   .kbtn kbd, .pal-x kbd, .pal-help, .keys { display: none; }
+  button.rd::after { content: ""; position: absolute; inset: -8px -3px; }
   .tg, .lg { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0 2px; }
   .links a, .top li a, .me, .foot a { display: inline-flex; align-items: center; min-height: 32px; }
   .po { min-height: 44px; }
