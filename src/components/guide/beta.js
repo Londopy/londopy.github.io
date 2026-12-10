@@ -92,7 +92,7 @@ function extra(name, tag, project) {
   return /[a-z]/i.test(rest) && !/^((latest|initial) )?release$/i.test(rest) ? rest : "";
 }
 
-const release = (r, project) => ({ tag: r.tag, name: extra(r.name, r.tag, project), url: r.url, date: r.date });
+export const release = (r, project) => ({ tag: r.tag, name: extra(r.name, r.tag, project), url: r.url, date: r.date });
 
 // a day's releases as one move: several read "v1.0.0 to v1.0.2", with their
 // names the same way when both ends have one

@@ -37,6 +37,10 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
         <a href="#by-tag">By tag</a>
         <a href="/#sectors">By sector</a>
       </nav>
+      <p class="feed">
+        The latest releases across every route are in the <a href="/ascents.xml" type="application/atom+xml">new ascents</a>
+        Atom feed.
+      </p>
     </header>
 
     <section class="part" id="a-z" aria-labelledby="az-h">
@@ -105,6 +109,8 @@ const description = `All ${routes.length} of London C.'s projects from A to Z, w
 <style>
   .jump { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 18px; }
   .jump a { display: inline-flex; align-items: center; min-height: 36px; font: 700 1.1875rem/1 var(--display); }
+  .feed { margin: 12px 0 0; color: var(--ink-2); }
+  .feed a { color: var(--ink); }
   .part-p { margin: 0 0 14px; max-width: 62ch; color: var(--ink-2); }
 
   .az { columns: 3 300px; column-gap: 48px; }

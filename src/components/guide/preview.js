@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { escapeHtml } from "../../lib/ansi.js";
 import { sfntFromWoff } from "../../lib/woff.js";
-import { getGuide, fmtDate, plural } from "./routes.js";
+import { getGuide, fmtDate, plural, whereOf } from "./routes.js";
 import { crag, wall, WALL_VIEW } from "./topo.js";
 
 const W = 1200;
@@ -142,7 +142,7 @@ function routeCard(r) {
   // whole block centred under the running head
   const col = 604;
   const name = fit(r.name, 700, col - 92, 116, 60, /[_-]/g);
-  const where = fit(`${r.headline ? "Front Face, route" : "Route"} ${r.n}, in ${r.sector.crag}`, 600, col, 38, 38, / (?=in )/g);
+  const where = fit(whereOf(r), 600, col, 38, 38, / (?=in )/g);
   const fa = fmtDate(r.p.created);
   const cap = name.size * 0.72;
   const lead = name.size * 0.94;
