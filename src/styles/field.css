@@ -285,15 +285,17 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .pal-bar { gap: 10px; }
   .pal-k { display: none; }
   .stamp { padding: 5px 8px 6px; border-width: 2px; font-size: 10px; }
-  .ban { font-size: 10px; letter-spacing: .04em; }
+  .ban { font-size: 12px; letter-spacing: .04em; }
   .ban-k { letter-spacing: .16em; }
-  .file { grid-template-columns: repeat(2, auto); grid-template-rows: none; grid-auto-flow: row; gap: 2px 16px; padding: 8px 12px; font-size: 10px; }
+  .file { grid-template-columns: repeat(2, auto); grid-template-rows: none; grid-auto-flow: row; gap: 2px 16px; padding: 8px 12px; font-size: 12px; }
   .file div:nth-child(n + 5) { grid-column: 1 / -1; }
 }
 /* each banner stays one line on a phone */
 @media (max-width: 479px) {
   .gc-x { display: none; }
   .ban { gap: 0 1.4ch; }
+  .file { letter-spacing: .02em; }
+  .file div:nth-child(n + 3) { grid-column: 1 / -1; }
 }
 @media (max-width: 389px) {
   .ban-x { display: none; }
