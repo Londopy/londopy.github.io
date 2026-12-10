@@ -8,6 +8,7 @@ const KEY = "field-lifted";
 const GLYPHS = "#%&@$/\\|=+<>?{}[]01";
 const DECODE_MS = 520;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+const touch = matchMedia("(pointer: coarse)");
 const page = location.pathname;
 
 function stored() {
@@ -94,7 +95,13 @@ export function initBars({ count, switches, say }) {
 
   function sync() {
     const m = texts.size;
-    count.textContent = m ? `${up.size} of ${m} lifted` : "no redactions";
+    if (!m) count.textContent = "no redactions";
+    else if (up.size) count.textContent = `${up.size} of ${m} lifted`;
+    else {
+      // until one is lifted the count says how, and on a narrow screen it drops "lifted" to fit
+      const word = Object.assign(document.createElement("span"), { className: "ban-x", textContent: " lifted" });
+      count.replaceChildren(`0 of ${m}`, word, `, ${touch.matches ? "tap" : "click"} a bar`);
+    }
     count.classList.add("on");
     for (const s of switches) {
       s.hidden = !m;

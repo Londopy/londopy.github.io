@@ -293,6 +293,9 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .gc-x { display: none; }
   .ban { gap: 0 1.4ch; }
 }
+@media (max-width: 389px) {
+  .ban-x { display: none; }
+}
 @media (max-width: 374px) {
   .ban { gap: 0 1ch; }
   .ban-k { letter-spacing: .08em; }
