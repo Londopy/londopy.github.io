@@ -35,7 +35,7 @@ const months = days.flatMap((d, i) =>
       {months.map((m) => <li style={`left: ${m.x}%`}>{m.name}</li>)}
     </ol>
     <figcaption>
-      <b>Commits per day</b> to my {data.repos} public repos, forks left out, {days[0].date} to {days[days.length - 1].date}.
+      <b>Commits per day</b> to my {data.repos} public repos, forks and the profile readme left out, {days[0].date} to {days[days.length - 1].date}.
       {total ? (
         <Fragment>
           {num(total)} in all, {num(peak.n)} on the busiest day ({peak.date}). Each swing is a day, its height the square

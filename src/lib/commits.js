@@ -32,13 +32,14 @@ async function get(path) {
 
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
 
-// public repos the account owns, forks left out
+// public repos the account owns, forks left out, and the profile repo, whose
+// commits are mostly automated readme updates
 async function repos() {
   const out = [];
   for (let page = 1; ; page++) {
     const res = await get(`/users/Londopy/repos?per_page=100&type=owner&page=${page}`);
     if (res?.status !== 200) return null;
-    out.push(...res.body.filter((r) => !r.fork && !r.private));
+    out.push(...res.body.filter((r) => !r.fork && !r.private && r.name !== "Londopy"));
     if (res.body.length < 100) return out;
   }
 }
