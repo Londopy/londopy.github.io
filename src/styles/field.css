@@ -4,6 +4,7 @@
   --fg: var(--a);
   --bg: var(--b);
   --pad: clamp(16px, 2.6vw, 40px);
+  --ban-h: 30px;
   --mono: "Martian Mono", ui-monospace, Consolas, monospace;
   color-scheme: light;
 }
@@ -54,12 +55,15 @@ kbd { font-weight: 700; }
 html:not([data-js]) :is(.js-only, [data-lift]) { display: none; }
 
 .ban {
-  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 2ch;
-  padding: 5px var(--pad); font-size: 11px; font-weight: 700; line-height: 1.6;
-  letter-spacing: .08em; text-transform: uppercase;
+  position: sticky; top: 0; z-index: 45;
+  display: flex; justify-content: space-between; align-items: center; gap: 0 2ch;
+  height: var(--ban-h); padding: 0 var(--pad);
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
 }
+.ban-end { position: fixed; inset: auto 0 0; }
 .ban-k { letter-spacing: .3em; }
-.ban-r { display: flex; flex-wrap: wrap; gap: 0 2ch; }
+.ban p { white-space: nowrap; }
+.ban p:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gc { text-transform: none; letter-spacing: .02em; }
 :is(.ban-n, .gc):not(.on) { visibility: hidden; }
 
@@ -242,6 +246,9 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
 .gate-acts a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; }
 
 @media screen {
+  /* the banners frame every screen, so anchors, focus and the page's end all keep clear of them */
+  html { scroll-padding-block: calc(var(--ban-h) + 8px); }
+  body { padding-bottom: var(--ban-h); }
   html[data-gate] { overflow: hidden; scrollbar-gutter: stable; }
   html[data-gate] .xh { display: none; }
   .gate[open] { display: grid; }
@@ -281,15 +288,13 @@ main:has(> .inv:last-child) + .foot { margin-top: 0; border-top: 0; }
   .file { grid-template-columns: repeat(2, auto); grid-template-rows: none; grid-auto-flow: row; gap: 2px 16px; padding: 8px 12px; font-size: 10px; }
   .file div:nth-child(n + 5) { grid-column: 1 / -1; }
 }
-/* the top banner stays one line on a phone */
+/* each banner stays one line on a phone */
 @media (max-width: 479px) {
   .gc-x { display: none; }
   .ban { gap: 0 1.4ch; }
-  .ban-r { flex-wrap: nowrap; gap: 0 1.4ch; white-space: nowrap; }
 }
 @media (max-width: 374px) {
-  .gc-y { display: none; }
-  .ban, .ban-r { gap: 0 1ch; }
+  .ban { gap: 0 1ch; }
   .ban-k { letter-spacing: .08em; }
 }
 @media (pointer: coarse) {
