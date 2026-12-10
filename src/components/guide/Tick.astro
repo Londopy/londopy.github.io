@@ -60,7 +60,14 @@ const { name, label = false } = Astro.props;
       const ticks = load(store);
       if (box.checked) ticks.add(box.dataset.tick);
       else ticks.delete(box.dataset.tick);
-      store.setItem(KEY, JSON.stringify([...ticks]));
+      try {
+        store.setItem(KEY, JSON.stringify([...ticks]));
+      } catch (e) {
+        // storage is full, or was turned off after the page loaded
+        if (!(e instanceof DOMException)) throw e;
+        box.checked = !box.checked;
+        return;
+      }
       show(ticks);
     });
     addEventListener("storage", (e) => {
