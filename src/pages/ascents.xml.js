@@ -13,7 +13,7 @@ const LATEST = 50;
 // text for XML 1.0: escaped, and without the control characters it can't hold
 const xml = (s) =>
   String(s)
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g, "")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\uFFFE\uFFFF]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
