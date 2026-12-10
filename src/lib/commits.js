@@ -9,6 +9,8 @@ const DAYS = 84;
 const DAY_MS = 86400000;
 // waits before asking again for the repos GitHub is still counting
 const RETRY_MS = [3000, 6000];
+// stats requests open at once; GitHub's secondary rate limit trips on bursts
+const IN_FLIGHT = 10;
 
 let cache = null;
 // set once GitHub can't be reached or rate-limits us, to stop asking
@@ -29,6 +31,20 @@ async function get(path) {
     down = true;
     return null;
   }
+}
+
+// replies in the order of paths, with at most IN_FLIGHT requests open at once
+async function getAll(paths) {
+  const replies = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < paths.length) {
+      const i = next++;
+      replies[i] = await get(paths[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: IN_FLIGHT }, worker));
+  return replies;
 }
 
 const ymd = (t) => new Date(t).toISOString().slice(0, 10);
@@ -71,7 +87,7 @@ async function load() {
   for (const wait of [0, ...RETRY_MS]) {
     if (!waiting.length) break;
     await new Promise((done) => setTimeout(done, wait));
-    const replies = await Promise.all(waiting.map((name) => get(`/repos/Londopy/${name}/stats/commit_activity`)));
+    const replies = await getAll(waiting.map((name) => `/repos/Londopy/${name}/stats/commit_activity`));
     const again = [];
     replies.forEach((res, i) => {
       if (res?.status === 202) again.push(waiting[i]);
