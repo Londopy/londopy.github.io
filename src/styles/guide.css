@@ -266,7 +266,9 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* a printed tick box, with the real checkbox laid over it as the target */
+/* a printed tick box, with the real checkbox laid over it as the target; it
+   holds its place but stays hidden until the tick script can keep ticks, so
+   nothing moves when it shows */
 .tick {
   position: relative;
   display: inline-grid;
@@ -274,7 +276,9 @@ kbd {
   width: 32px;
   height: 32px;
   cursor: pointer;
+  visibility: hidden;
 }
+.has-ticks .tick { visibility: visible; }
 .tick-in {
   position: absolute;
   z-index: 1;

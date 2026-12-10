@@ -51,8 +51,11 @@ const { name, label = false } = Astro.props;
     document.dispatchEvent(new Event("ticks"));
   }
 
+  // the boxes stay hidden without somewhere to keep ticks, as a tick that
+  // can't be kept would be gone on the next page
   const store = storage();
   if (store) {
+    document.documentElement.classList.add("has-ticks");
     show(load(store));
     document.addEventListener("change", (e) => {
       const box = e.target;
@@ -73,8 +76,5 @@ const { name, label = false } = Astro.props;
     addEventListener("storage", (e) => {
       if (e.key === KEY || e.key === null) show(load(store));
     });
-  } else {
-    // a tick that can't be kept would be gone on the next page
-    document.querySelectorAll<HTMLElement>(".tick").forEach((t) => (t.hidden = true));
   }
 </script>
