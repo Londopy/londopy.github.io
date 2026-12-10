@@ -67,7 +67,8 @@ const NAV = [
           const ids = Array.isArray(up) ? up.filter(Number.isInteger) : [];
           if (ids.length) {
             const s = document.createElement("style");
-            s.textContent = `${ids.map((i) => `.rd[data-i="${i}"]`)}{background:none;color:inherit}`;
+            // spans only, so a bar put back down by restore all is black again
+            s.textContent = `${ids.map((i) => `span.rd[data-i="${i}"]`)}{background:none;color:inherit}`;
             document.head.append(s);
           }
         } catch {
