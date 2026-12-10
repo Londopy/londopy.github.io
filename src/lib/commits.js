@@ -56,6 +56,15 @@ async function load() {
   const asked = waiting.length;
 
   const counts = new Map();
+  // weeks start on a Sunday, with a count for each of its days
+  const add = (weeks) => {
+    for (const w of weeks) {
+      w.days.forEach((n, d) => {
+        const date = ymd(w.week * 1000 + d * DAY_MS);
+        counts.set(date, (counts.get(date) ?? 0) + n);
+      });
+    }
+  };
   let missing = 0;
   for (const wait of [0, ...RETRY_MS]) {
     if (!waiting.length) break;
@@ -64,15 +73,10 @@ async function load() {
     const again = [];
     replies.forEach((res, i) => {
       if (res?.status === 202) again.push(waiting[i]);
+      // a reply that isn't a list of weeks counts as missing rather than failing the build
+      else if (res?.status === 200 && Array.isArray(res.body)) add(res.body);
       // 204 is an empty repo: nothing to add
-      else if (res?.status === 200) {
-        for (const w of res.body) {
-          w.days.forEach((n, d) => {
-            const date = ymd(w.week * 1000 + d * DAY_MS);
-            counts.set(date, (counts.get(date) ?? 0) + n);
-          });
-        }
-      } else if (res?.status !== 204) missing++;
+      else if (res?.status !== 204) missing++;
     });
     waiting = again;
   }
