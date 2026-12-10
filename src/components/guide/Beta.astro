@@ -91,7 +91,9 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, 
         {st.text && <p class="step-t">{st.text}</p>}
         {st.tag && (
           <p class="step-t">
-            {st.kind === "top" && `Latest ${unit} `}<a href={st.url}>{st.tag}</a>{st.name && `, ${st.name}`}
+            {st.kind === "top" && `Latest ${unit} `}<a href={st.url}>{st.tag}</a>{st.to && (
+              <Fragment> to <a href={st.to.url}>{st.to.tag}</a></Fragment>
+            )}{st.name && `, ${st.name}`}
           </p>
         )}
         {st.cmd && <div class="step-try"><Install cmd={st.cmd} /></div>}
@@ -148,9 +150,10 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, 
     const cx = vw >= bw ? bx + bw / 2 : Math.min(bx + bw - vw / 2, Math.max(bx + vw / 2, px));
     const cy = Math.min(by + bh - vh / 2, Math.max(by + vh / 2, py));
     svg.setAttribute("viewBox", [cx - vw / 2, cy - vh / 2, vw, vh].map((v) => v.toFixed(1)).join(" "));
-    // markers keep one size on screen, a little smaller when they'd touch
+    // markers keep one size on screen, smaller where they'd crowd, so at
+    // least half the line from one to the next shows
     const unit = vh / h;
-    const r = Math.min(12, Math.max(8, (0.4 * gap) / unit));
+    const r = Math.min(12, Math.max(6, gap / unit / 4 - 1));
     const scale = ((r * unit) / 11).toFixed(3);
     marks.forEach((m, i) => m.setAttribute("transform", `translate(${pos[i][0]} ${pos[i][1]}) scale(${scale})`));
   }
@@ -207,10 +210,10 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, 
 
   // the step on the reading line picks the shot: the whole crag until the
   // steps are near, then the ground, each marker in turn, and the top and the
-  // whole crag again at the top out
+  // whole crag again at the top out, which holds through the run-out under it
   function sync(near: boolean) {
     const y = readLine();
-    const i = steps.findIndex((st) => st.getBoundingClientRect().bottom > y);
+    const i = steps.findIndex((st, k) => (k === last ? list : st).getBoundingClientRect().bottom > y);
     const before = i === 0 && steps[0].getBoundingClientRect().top > y;
     setActive(i < 0 || before ? -1 : i);
     if (reduce.matches) return;
@@ -319,19 +322,23 @@ const bareUrl = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, 
   }
 
   @media (min-width: 1000px) {
+    .fly, .steps {
+      --top: calc(var(--rh) + 24px);
+      /* 4:5 in the drawing's 460px column, or what the screen leaves */
+      --tall: min(575px, 100vh - var(--rh) - 140px);
+    }
     .fly {
-      top: calc(var(--rh) + 24px);
+      top: var(--top);
       align-self: start;
       margin: 0;
       padding: 0;
       background: none;
       border: 0;
     }
-    .fly-frame {
-      height: auto;
-      aspect-ratio: 4 / 5;
-      max-height: calc(100vh - var(--rh) - 140px);
-    }
+    .fly-frame { height: var(--tall); }
+    /* a run-out under the top out, so the drawing stays in full view while
+       the top out is read, until it's about 30vh from the top */
+    .steps { padding-bottom: max(0px, var(--top) + var(--tall) - 30vh); }
     .fly-cap { display: block; padding-top: 10px; border-top: 2px solid var(--ink); color: var(--ink-2); }
     .fly-cap b { display: block; font: 700 1.5rem/1.1 var(--display); color: var(--ink); }
   }

@@ -1,15 +1,15 @@
 // A route's beta: the steps of the climb, ground to top. The start is the
 // first ascent (the repo's creation) with the tagline's first sentence; the
-// moves are releases, or tags when there are none; the crux and a second crux
-// are `beta` in projects.json if it's there, else the first paragraph of a
-// write-up section; the top out is the latest release, else the last push,
-// with how to try it. Nothing is made up: a route with no history and no
-// write-up is a start and a top out.
+// moves are each day's releases, or tags when there are none; the crux and a
+// second crux are `beta` in projects.json if it's there, else the first
+// paragraph of a write-up section; the top out is the latest release, else
+// the last push, with how to try it. Nothing is made up: a route with no
+// history and no write-up is a start and a top out.
 
 import { projectDocs } from "../../data/projectDocs.js";
 import { historyOf } from "../../lib/releases.js";
 import { htmlToText } from "../../lib/text.js";
-import { firstSentence } from "./routes.js";
+import { firstSentence, fmtDate } from "./routes.js";
 
 const MOVES = 5;
 
@@ -55,17 +55,28 @@ function rank(tag) {
 // n items spread evenly through a list
 const spread = (list, n) => Array.from({ length: n }, (_, i) => list[Math.round(((i + 0.5) * list.length) / n - 0.5)]);
 
-// up to MOVES of the releases before the latest, oldest first: the first one,
-// then new major versions, then minor ones, then patches
-function pick(earlier) {
-  if (earlier.length <= MOVES) return earlier;
-  const [first, ...rest] = earlier;
+// releases (oldest first) in runs, one for each day as the page dates them
+function byDay(list) {
+  const days = [];
+  for (const r of list) {
+    const day = days.at(-1);
+    if (day && r.date && fmtDate(r.date) === fmtDate(day[0].date)) day.push(r);
+    else days.push([r]);
+  }
+  return days;
+}
+
+// up to MOVES of the days before the latest release, oldest first: the first
+// one, then days with a new major version, then a minor one, then patches
+function pick(days) {
+  if (days.length <= MOVES) return days;
+  const [first, ...rest] = days;
   const out = [first];
   for (const r of [0, 1, 2]) {
-    const pool = rest.filter((x) => rank(x.tag) === r);
+    const pool = rest.filter((day) => Math.min(...day.map((x) => rank(x.tag))) === r);
     out.push(...spread(pool, Math.min(pool.length, MOVES - out.length)));
   }
-  return out.sort((a, b) => earlier.indexOf(a) - earlier.indexOf(b));
+  return out.sort((a, b) => days.indexOf(a) - days.indexOf(b));
 }
 
 // what a release's name says beyond its tag and the project's own name:
@@ -83,6 +94,19 @@ function extra(name, tag, project) {
 
 const release = (r, project) => ({ tag: r.tag, name: extra(r.name, r.tag, project), url: r.url, date: r.date });
 
+// a day's releases as one move: several read "v1.0.0 to v1.0.2", with their
+// names the same way when both ends have one
+function move(day, project) {
+  const first = release(day[0], project);
+  if (day.length === 1) return first;
+  const last = release(day.at(-1), project);
+  return {
+    ...first,
+    name: first.name && last.name ? `${first.name} to ${last.name}` : "",
+    to: { tag: last.tag, url: last.url },
+  };
+}
+
 /**
  * @param {import("./routes.js").Route} r
  */
@@ -91,11 +115,11 @@ export async function betaOf(r) {
   const history = await historyOf(p.repo);
   const list = history?.list ?? [];
   const latest = list.at(-1);
-  const moves = pick(list.slice(0, -1));
+  const days = pick(byDay(list.slice(0, -1)));
   const cruxes = cruxesOf(p);
   const steps = [
     { kind: "start", date: p.created, text: firstSentence(p.tagline) },
-    ...moves.map((m) => ({ kind: "move", ...release(m, p.name) })),
+    ...days.map((day) => ({ kind: "move", ...move(day, p.name) })),
     ...cruxes.map((c, i) => ({ kind: i ? "crux2" : "crux", text: c.text })),
     {
       kind: "top",
@@ -107,7 +131,7 @@ export async function betaOf(r) {
   return {
     steps,
     // null when GitHub couldn't be asked during the build
-    history: history && { kind: history.kind, total: history.total, shown: moves.length + (latest ? 1 : 0) },
+    history: history && { kind: history.kind, total: history.total, shown: days.flat().length + (latest ? 1 : 0) },
     cruxFrom: cruxes.map((c) => c.from),
   };
 }
