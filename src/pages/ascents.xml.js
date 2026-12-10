@@ -19,8 +19,8 @@ const xml = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-function entry({ r, kind, tag, name, url, date }) {
-  const when = new Date(date).toISOString();
+function entry({ r, kind, tag, name, url, at }) {
+  const when = new Date(at).toISOString();
   const what = `${kind === "tag" ? "Tag" : "Release"} ${tag} of ${r.name}`;
   return `  <entry>
     <id>${xml(url)}</id>
@@ -41,11 +41,13 @@ export async function GET() {
     const history = await historyOf(r.p.repo);
     if (!history?.kind) continue;
     for (const item of history.list) {
-      if (item.date) ascents.push({ r, kind: history.kind, ...release(item, r.name) });
+      // a release with no readable date has no place in the order
+      const at = Date.parse(item.date);
+      if (!Number.isNaN(at)) ascents.push({ r, kind: history.kind, at, ...release(item, r.name) });
     }
   }
-  const latest = ascents.sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, LATEST);
-  const updated = new Date(latest[0]?.date ?? s.generated).toISOString();
+  const latest = ascents.sort((a, b) => b.at - a.at).slice(0, LATEST);
+  const updated = new Date(latest[0]?.at ?? s.generated).toISOString();
 
   const body = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
