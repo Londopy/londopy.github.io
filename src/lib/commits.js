@@ -1,8 +1,9 @@
 // Build-time fetch of the commits per day across @Londopy's public repos (forks
-// left out) for the last DAYS days, from each repo's commit activity stats.
-// GitHub works those out on demand and answers 202 until they're ready, so a
-// repo gets a few tries before it counts as missing. Offline, rate-limited or
-// with no stats back at all, the trace is unknown (null) and the page says so.
+// left out) for the DAYS days up to a given day, from each repo's commit
+// activity stats. GitHub works those out on demand and answers 202 until
+// they're ready, so a repo gets a few tries before it counts as missing.
+// Offline, rate-limited or with no stats back at all, the trace is unknown
+// (null) and the page says so.
 
 const TIMEOUT_MS = 8000;
 const DAYS = 84;
@@ -61,13 +62,13 @@ async function repos() {
   }
 }
 
-// { days: [{ date, n }] oldest first, ending on the build day (UTC), repos, missing }
-// where missing counts the repos whose stats never came back
-async function load() {
+// { days: [{ date, n }] oldest first, ending on the day last (YYYY-MM-DD, UTC)
+// or on the build day without one, repos, missing } where missing counts the
+// repos whose stats never came back
+async function load(last) {
   const list = await repos();
   if (!list) return null;
-  const today = new Date();
-  const end = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  const end = Date.parse(last || ymd(Date.now()));
   const start = end - (DAYS - 1) * DAY_MS;
   // a repo last pushed before the window opened has no commits in it
   let waiting = list.filter((r) => Date.parse(r.pushed_at) >= start).map((r) => r.name);
@@ -106,7 +107,7 @@ async function load() {
   return { days, repos: list.length, missing };
 }
 
-export function getCommits() {
-  cache ??= load();
+export function getCommits(last) {
+  cache ??= load(last);
   return cache;
 }

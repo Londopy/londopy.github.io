@@ -1,7 +1,10 @@
 ---
 import { getCommits } from "../../lib/commits.js";
+import { getField, lastEntry } from "./projects.js";
 
-const data = await getCommits();
+// the trace ends on the file header's last entry, so the two dates agree
+const { projects } = await getField();
+const data = await getCommits(lastEntry(projects));
 const days = data?.days ?? [];
 const total = days.reduce((s, d) => s + d.n, 0);
 const peak = days.reduce((a, d) => (d.n > a.n ? d : a), days[0]);
