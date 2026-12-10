@@ -17,6 +17,8 @@ import { crag, wall, WALL_VIEW } from "./topo.js";
 const W = 1200;
 const H = 630;
 const M = 64;
+// the running head's rule; the text hangs from it
+const RULE = 86;
 const PAPER = "#f7f7f4";
 const INK = "#1a1a1a";
 const INK_2 = "#4f5257";
@@ -84,13 +86,17 @@ function fit(s, weight, width, max, min, at) {
   return best;
 }
 
+// big enough to read with the card shown 500 pixels wide in a chat
 function runningHead(left, right) {
   return (
-    text(M, 50, left, display(28, 600)) +
-    text(W - M, 50, right, `${display(28, 600, INK_2)} text-anchor="end"`) +
-    `<path d="M${M} 66H${W - M}" stroke="${INK}" stroke-width="1.5"/>`
+    text(M, RULE - 22, left, display(40, 600)) +
+    text(W - M, RULE - 22, right, `${display(40, 600, INK_2)} text-anchor="end"`) +
+    `<path d="M${M} ${RULE}H${W - M}" stroke="${INK}" stroke-width="2"/>`
   );
 }
+
+// the baseline for a first line of display type, hung under the running head
+const hung = (size) => RULE + 66 + size * 0.72;
 
 // a route number in its colour's circle
 function num(x, y, r, n, color) {
@@ -134,47 +140,46 @@ const card = (style, content) =>
 
 function routeCard(r) {
   const { svg, box, face, line } = crag(r.sector, r.n, 0);
-  // the face alone, with the ground cut where the drawing's room starts
-  const view = place([face[0] - 40, box[1], face[1] - face[0] + 80, box[3]], { x: 696, y: 84, w: 440, h: 520 });
+  // the face alone, with the ground cut where the drawing's room starts, and
+  // space above it for the number on the line's top
+  const view = place([face[0] - 40, box[1], face[1] - face[0] + 80, box[3]], { x: 696, y: RULE + 34, w: 440, h: 570 - RULE });
   const [topX, topY] = view.at(line.at(-1));
 
-  // the name beside its number, then where the route is and its FA, the
-  // whole block centred under the running head
+  // the name beside its number, then where the route is and its FA
   const col = 604;
   const name = fit(r.name, 700, col - 92, 116, 60, /[_-]/g);
-  const where = fit(whereOf(r), 600, col, 38, 38, / (?=in )/g);
+  const where = fit(whereOf(r), 600, col, 50, 46, / (?=in )/g);
   const fa = fmtDate(r.p.created);
-  const cap = name.size * 0.72;
   const lead = name.size * 0.94;
   const step = where.size * 1.1;
-  const height = cap + (name.lines.length - 1) * lead + 28 + where.lines.length * step + (fa ? 52 : 0);
-  const first = 66 + (H - 66 - height) / 2 + cap;
+  const first = hung(name.size);
   const below = first + (name.lines.length - 1) * lead + 28;
 
   return card(
     topoStyle(view.s),
     runningHead("London C.", "londo.me") +
-      `<clipPath id="room"><rect x="672" y="66" width="${W - 672}" height="${H - 66}"/></clipPath>` +
+      `<clipPath id="room"><rect x="672" y="${RULE}" width="${W - 672}" height="${H - RULE}"/></clipPath>` +
       `<g clip-path="url(#room)"><g class="topo has-cur" transform="${view.transform}">${svg}</g></g>` +
       num(topX, topY, 22, r.n, r.color) +
       num(M + 34, first - name.size * 0.36, 34, r.n, r.color) +
       name.lines.map((l, i) => text(M + 92, first + i * lead, l, display(name.size, 700))).join("") +
       where.lines.map((l, i) => text(M, below + (i + 1) * step, l, display(where.size, 600))).join("") +
-      (fa ? text(M, below + where.lines.length * step + 52, `FA ${fa}`, body(32, INK_2)) : "")
+      (fa ? text(M, below + where.lines.length * step + 66, `FA ${fa}`, body(42)) : "")
   );
 }
 
 function frontCard(routes, sectors, headline) {
   const { svg, tops } = wall(headline);
-  const view = place([WALL_VIEW.x, WALL_VIEW.y, WALL_VIEW.w, WALL_VIEW.h], { x: 470, y: 150, w: 666, h: 450 });
+  const view = place([WALL_VIEW.x, WALL_VIEW.y, WALL_VIEW.w, WALL_VIEW.h], { x: 520, y: 150, w: 616, h: 450 });
+  const first = hung(118);
   return card(
     topoStyle(view.s),
     runningHead("Front Face", "londo.me") +
       `<g class="topo" transform="${view.transform}">${svg}</g>` +
       headline.map((r, i) => num(...view.at(tops[i]), 19, r.n, r.color)).join("") +
-      text(M - 4, 300, "London C.", display(118, 700)) +
-      text(M, 362, "Londopy", display(46, 600, INK_2)) +
-      text(M, 446, `${plural(routes.length, "route")} in ${plural(sectors.length, "sector")}.`, body(32))
+      text(M - 4, first, "London C.", display(118, 700)) +
+      text(M, first + 62, "Londopy", display(46, 600, INK_2)) +
+      text(M, first + 146, `${plural(routes.length, "route")} in ${plural(sectors.length, "sector")}.`, body(42))
   );
 }
 
